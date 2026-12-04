@@ -1,0 +1,16 @@
+{
+  "name": "IDE Open Source — Púlpito",
+  "short_name": "IDE Púlpito",
+  "description": "App open source para pregadores com esboços, Bíblia offline e projeção.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
