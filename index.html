@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="./manifest.json">
     <title>IDE Open Source — Púlpito & Projeção</title>
     <script src="https://unpkg.com"></script>
     <style>
@@ -13,7 +15,6 @@
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --accent: #3b82f6;
-            --accent-hover: #2563eb;
             --success: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
@@ -50,18 +51,28 @@
         .sermon-item-title { font-weight: 600; font-size: 0.9rem; margin-bottom: 3px; }
         .sermon-item-meta { font-size: 0.72rem; color: var(--text-muted); }
         .box-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-        .verse-result { background: var(--bg-input); padding: 10px; border-radius: 6px; font-size: 0.88rem; line-height: 1.5; border-left: 3px solid var(--accent); }
+        .verse-result { background: var(--bg-input); padding: 10px; border-radius: 6px; font-size: 0.88rem; line-height: 1.5; border-left: 3px solid var(--accent); max-height: 220px; overflow-y: auto; }
         .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-panel); padding: 8px; border-radius: 6px; }
         input[type="text"], input[type="date"], input[type="number"], textarea { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 9px; border-radius: 6px; width: 100%; font-size: 0.9rem; }
-        textarea#sermonContent { flex: 1; min-height: 360px; line-height: 1.6; font-size: var(--pulpit-font-size); resize: none; }
+        textarea#sermonContent { flex: 1; min-height: 360px; line-height: 1.65; font-size: var(--pulpit-font-size); resize: none; }
         .slide-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; cursor: pointer; }
-        .slide-card:hover { border-color: var(--accent); }
         .slide-card.live { border-color: var(--success); box-shadow: 0 0 0 1px var(--success); }
         .slide-tag { font-size: 0.7rem; color: var(--accent); font-weight: bold; margin-bottom: 4px; display: block; }
         .slide-preview-text { font-size: 0.85rem; color: var(--text-main); white-space: pre-wrap; }
         .helper-text { font-size: 0.76rem; color: var(--text-muted); line-height: 1.4; }
         .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warning); margin-right: 5px; }
         .status-dot.online { background: var(--success); }
+
+        /* MODO LEITURA PURA (PÚLPITO LIMPO) */
+        body.pulpit-clean-mode main { grid-template-columns: 1fr; }
+        body.pulpit-clean-mode #col-left,
+        body.pulpit-clean-mode #col-right,
+        body.pulpit-clean-mode .editor-toolbar,
+        body.pulpit-clean-mode #dateInputBox { display: none !important; }
+        body.pulpit-clean-mode #col-center { max-width: 820px; width: 100%; margin: 0 auto; border: none; padding: 20px; }
+        body.pulpit-clean-mode textarea#sermonContent { background: transparent; border: none; font-size: calc(var(--pulpit-font-size) + 4px); }
+
+        /* TELA DE PROJEÇÃO */
         body.projection-mode { background-color: #000; color: #fff; justify-content: center; align-items: center; padding: 5vw; text-align: center; }
         body.projection-mode header, body.projection-mode main { display: none !important; }
         #projectionScreen { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; }
@@ -77,21 +88,21 @@
             <span class="badge-gpl">GPLv3</span>
         </div>
         <div class="timer-box">
-            <input type="number" id="timerMinutes" value="40" min="1" max="180" style="width: 60px; padding: 4px 6px;">
+            <input type="number" id="timerMinutes" value="40" min="1" max="180" style="width: 58px; padding: 4px 6px;">
             <span class="timer-display" id="timerDisplay">40:00</span>
-            <button class="success" onclick="startTimer()">▶ Iniciar</button>
+            <button class="success" onclick="startTimer()">▶</button>
             <button onclick="pauseTimer()">⏸</button>
             <button onclick="resetTimer()">↺</button>
         </div>
         <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button class="primary" onclick="openProjectionWindow()">📺 Abrir Telão</button>
-            <button onclick="clearProjection()">⬛ Limpar Telão</button>
-            <button onclick="showLicenseInfo()">⚖️ Licença</button>
+            <button class="success" id="btnPulpitMode" onclick="togglePulpitMode()">👁️ Modo Púlpito</button>
+            <button class="primary" onclick="openProjectionWindow()">📺 Telão</button>
+            <button onclick="clearProjection()">⬛ Limpar</button>
         </div>
     </header>
 
     <main>
-        <section class="column">
+        <section class="column" id="col-left">
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('sermons', this)">📁 Sermões</button>
                 <button class="tab-btn" onclick="switchTab('bible', this)">📜 Bíblia</button>
@@ -111,8 +122,12 @@
             </div>
 
             <div id="tab-bible" class="tab-content">
-                <h2><span>Buscar Versículo</span></h2>
-                <p class="helper-text">Digite a referência (ex: <strong>João 3:16</strong>):</p>
+                <h2><span>Bíblia Offline</span></h2>
+                <div class="box-card">
+                    <span id="bibleStatusBadge" style="font-size: 0.76rem; color: var(--warning);">⚠️ Bíblia completa não baixada</span>
+                    <button class="primary" id="btnDownloadBible" onclick="downloadFullBible()">⬇ Baixar Bíblia Completa (Offline)</button>
+                </div>
+                <p class="helper-text">Busque capítulo ou versículo (ex: <strong>João 3:16</strong> ou <strong>Salmos 23</strong>):</p>
                 <div style="display: flex; gap: 6px;">
                     <input type="text" id="bibleQuery" placeholder="Ex: João 3:16" onkeydown="if(event.key==='Enter') searchBible()">
                     <button class="primary" onclick="searchBible()">Buscar</button>
@@ -122,15 +137,6 @@
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
                         <button onclick="insertVerseToSermon()">➕ No Esboço</button>
                         <button class="success" onclick="projectFoundVerse()">📺 Projetar</button>
-                    </div>
-                </div>
-                <div class="box-card" style="margin-top: auto;">
-                    <span style="font-size: 0.78rem; font-weight: bold;">Versículos Rápidos (Offline):</span>
-                    <div style="display: flex; flex-wrap: wrap; gap: 4px;">
-                        <button style="font-size: 0.72rem; padding: 4px 7px;" onclick="quickVerse('João 3:16')">João 3:16</button>
-                        <button style="font-size: 0.72rem; padding: 4px 7px;" onclick="quickVerse('Salmos 23:1')">Salmos 23:1</button>
-                        <button style="font-size: 0.72rem; padding: 4px 7px;" onclick="quickVerse('Filipenses 4:13')">Filipenses 4:13</button>
-                        <button style="font-size: 0.72rem; padding: 4px 7px;" onclick="quickVerse('Jeremias 29:11')">Jeremias 29:11</button>
                     </div>
                 </div>
             </div>
@@ -153,7 +159,7 @@
             </div>
         </section>
 
-        <section class="column">
+        <section class="column" id="col-center">
             <h2>
                 <span>Esboço & Púlpito</span>
                 <div style="display: flex; gap: 6px;">
@@ -162,7 +168,7 @@
                     <button class="danger" onclick="deleteCurrentSermon()">Excluir</button>
                 </div>
             </h2>
-            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+            <div id="dateInputBox" style="display: grid; grid-template-columns: 2fr 1fr; gap: 8px;">
                 <input type="text" id="sermonTitle" placeholder="Título da Mensagem..." oninput="saveCurrentSermon()">
                 <input type="date" id="sermonDate" onchange="saveCurrentSermon()">
             </div>
@@ -170,10 +176,10 @@
                 <button onclick="insertTemplate()">📋 Estrutura Padrão</button>
                 <button onclick="projectSelectedText()">⚡ Projetar Seleção</button>
             </div>
-            <textarea id="sermonContent" placeholder="Escreva seu esboço aqui. Separe cada slide pulando uma linha em branco (Enter duas vezes)..." oninput="saveCurrentSermon()"></textarea>
+            <textarea id="sermonContent" placeholder="Escreva seu esboço aqui. Pule uma linha em branco entre os parágrafos para criar slides..." oninput="saveCurrentSermon()"></textarea>
         </section>
 
-        <section class="column">
+        <section class="column" id="col-right">
             <h2><span>Slides Gerados</span><span id="slideCount" style="font-size: 0.75rem;">0 slides</span></h2>
             <p class="helper-text">Clique em qualquer bloco abaixo para enviá-lo ao telão.</p>
             <div id="slidesContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
@@ -185,15 +191,22 @@
         <div id="projectionHint">IDE Open Source (GPLv3) • Pressione F11 para Tela Cheia</div>
     </div>
     <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        function togglePulpitMode() {
+            const isClean = document.body.classList.toggle('pulpit-clean-mode');
+            const btn = document.getElementById('btnPulpitMode');
+            btn.textContent = isClean ? '✏️ Voltar à Edição' : '👁️ Modo Púlpito';
+            btn.className = isClean ? 'primary' : 'success';
+        }
+
         function switchTab(tabName, btn) {
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             btn.classList.add('active');
             document.getElementById('tab-' + tabName).classList.add('active');
-        }
-
-        function showLicenseInfo() {
-            alert("IDE Open Source — Licença GNU GPLv3\n\nLiberdade total para usar, estudar, modificar e compartilhar mantendo o código aberto.");
         }
 
         const channel = new BroadcastChannel('ide_opensource_projection');
@@ -266,32 +279,98 @@
             remoteConnection.on('open', () => alert('Conectado ao computador!'));
         }
 
-        const offlineVerses = {
-            'joão 3:16': '"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna." (João 3:16)',
-            'salmos 23:1': '"O Senhor é o meu pastor; nada me faltará." (Salmos 23:1)',
-            'filipenses 4:13': '"Posso todas as coisas naquele que me fortalece." (Filipenses 4:13)',
-            'jeremias 29:11': '"Porque eu bem sei os pensamentos que tenho a vosso respeito, diz o Senhor; pensamentos de paz, e não de mal, para vos dar o fim que esperais." (Jeremias 29:11)'
-        };
+        // ==========================================
+        // BÍBLIA COMPLETA OFFLINE (INDEXEDDB)
+        // ==========================================
+        let fullBibleData = null;
         let lastFoundVerse = '';
 
-        function quickVerse(ref) {
-            document.getElementById('bibleQuery').value = ref;
-            searchBible();
+        function openBibleDB() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('IDE_Bible_DB', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('bible');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function loadOfflineBible() {
+            try {
+                const db = await openBibleDB();
+                const tx = db.transaction('bible', 'readonly');
+                const req = tx.objectStore('bible').get('acf');
+                req.onsuccess = () => {
+                    if (req.result) {
+                        fullBibleData = req.result;
+                        document.getElementById('bibleStatusBadge').textContent = '✅ Bíblia Completa Offline (66 livros prontos)';
+                        document.getElementById('bibleStatusBadge').style.color = 'var(--success)';
+                        document.getElementById('btnDownloadBible').style.display = 'none';
+                    }
+                };
+            } catch (e) {}
+        }
+
+        async function downloadFullBible() {
+            const btn = document.getElementById('btnDownloadBible');
+            btn.textContent = '⏳ Baixando Bíblia (aguarde)...';
+            btn.disabled = true;
+            try {
+                const res = await fetch('https://githubusercontent.com');
+                const data = await res.json();
+                const db = await openBibleDB();
+                const tx = db.transaction('bible', 'readwrite');
+                tx.objectStore('bible').put(data, 'acf');
+                fullBibleData = data;
+                document.getElementById('bibleStatusBadge').textContent = '✅ Bíblia Completa Offline (66 livros prontos)';
+                document.getElementById('bibleStatusBadge').style.color = 'var(--success)';
+                btn.style.display = 'none';
+                alert('Bíblia completa salva no aparelho! Agora funciona mesmo em Modo Avião.');
+            } catch (e) {
+                btn.textContent = '❌ Erro ao baixar. Tente novamente com internet.';
+                btn.disabled = false;
+            }
+        }
+
+        function normalizeStr(s) {
+            return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
         }
 
         async function searchBible() {
             const query = document.getElementById('bibleQuery').value.trim();
             if (!query) return;
+
             const resultBox = document.getElementById('bibleResultBox');
             const resultText = document.getElementById('bibleResultText');
             resultBox.style.display = 'flex';
             resultText.textContent = 'Buscando...';
 
-            if (offlineVerses[query.toLowerCase()]) {
-                lastFoundVerse = offlineVerses[query.toLowerCase()];
-                resultText.textContent = lastFoundVerse;
-                return;
+            const match = query.match(/^([1-3]?\s*[a-zA-ZÀ-ÿ\s]+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?$/);
+            if (fullBibleData && match) {
+                const bookQuery = normalizeStr(match[1]);
+                const chapNum = parseInt(match[2], 10);
+                const verseStart = match[3] ? parseInt(match[3], 10) : null;
+                const verseEnd = match[4] ? parseInt(match[4], 10) : verseStart;
+
+                const book = fullBibleData.find(b =>
+                    normalizeStr(b.name).startsWith(bookQuery) || normalizeStr(b.abbrev) === bookQuery
+                );
+
+                if (book && book.chapters[chapNum - 1]) {
+                    const verses = book.chapters[chapNum - 1];
+                    if (verseStart && verses[verseStart - 1]) {
+                        const slice = verses.slice(verseStart - 1, verseEnd);
+                        const refLabel = verseEnd > verseStart ? `${chapNum}:${verseStart}-${verseEnd}` : `${chapNum}:${verseStart}`;
+                        lastFoundVerse = `"${slice.join(' ')}" (${book.name} ${refLabel})`;
+                        resultText.textContent = lastFoundVerse;
+                        return;
+                    } else if (!verseStart) {
+                        lastFoundVerse = verses.map((v, i) => `${i + 1}. ${v}`).join('\n') + `\n(${book.name} ${chapNum})`;
+                        resultText.textContent = lastFoundVerse;
+                        return;
+                    }
+                }
             }
+
             try {
                 const res = await fetch(`https://bible-api.com{encodeURIComponent(query)}?translation=almeida`);
                 if (!res.ok) throw new Error();
@@ -299,7 +378,7 @@
                 lastFoundVerse = `"${data.text.trim()}" (${data.reference})`;
                 resultText.textContent = lastFoundVerse;
             } catch (e) {
-                resultText.textContent = 'Não encontrado. Verifique a grafia ou a internet.';
+                resultText.textContent = 'Referência não encontrada. Clique em "Baixar Bíblia Completa" acima para buscar offline.';
                 lastFoundVerse = '';
             }
         }
@@ -313,41 +392,48 @@
 
         function projectFoundVerse() { if (lastFoundVerse) sendToProjection(lastFoundVerse); }
 
+        // ==========================================
+        // GERENCIADOR DE SERMÕES E SLIDES
+        // ==========================================
         let sermons = JSON.parse(localStorage.getItem('ide_opensource_sermons')) || [];
         let currentId = null;
         let currentFontSize = 20;
 
         function initApp() {
             if (isProjectionMode) return;
+            loadOfflineBible();
             if (sermons.length === 0) {
                 sermons.push({
                     id: Date.now(),
                     title: 'Exemplo: A Fé que Move Montanhas',
                     date: new Date().toISOString().split('T')[0],
-                    content: 'INTRODUÇÃO:\nO que significa confiar plenamente em Deus nos dias difíceis.\n\n"Porque em verdade vos digo que, se tiverdes fé como um grão de mostarda, direis a este monte: Passa daqui para acolá, e há de passar; e nada vos será impossível." (Mateus 17:20)\n\n1. A fé começa pequena, mas tem vida.\n\nCONCLUSÃO:\nNão olhe para o tamanho do monte, olhe para o tamanho do seu Deus.'
+                    content: 'INTRODUÇÃO:\nO que significa confiar plenamente em Deus nos dias difíceis.\n\n"Porque em verdade vos digo que, se tiverdes fé como um grão de mostarda, direis a este monte: Passa daqui para acolá, e há de passar; e nada vos será impossível." (Mateus 17:20)\n\nCONCLUSÃO:\nNão olhe para o tamanho do monte, olhe para o tamanho do seu Deus.'
                 });
                 saveAllToStorage();
             }
             selectSermon(sermons[0].id);
         }
 
-        function saveAllToStorage() { localStorage.setItem('ide_opensource_sermons', JSON.stringify(sermons)); }
+        function saveAllToStorage() {
+            localStorage.setItem('ide_opensource_sermons', JSON.stringify(sermons));
+        }
 
         function renderSermonList() {
             const list = document.getElementById('sermonList');
             list.innerHTML = '';
-            sermons.forEach(s => {
+            sermons.forEach(function(s) {
                 const div = document.createElement('div');
                 div.className = 'sermon-item' + (s.id === currentId ? ' active' : '');
-                div.onclick = () => selectSermon(s.id);
-                div.innerHTML = `<div class="sermon-item-title">${escapeHtml(s.title || 'Sem título')}</div><div class="sermon-item-meta">${escapeHtml(s.date || '')}</div>`;
+                div.onclick = function() { selectSermon(s.id); };
+                div.innerHTML = '<div class="sermon-item-title">' + escapeHtml(s.title || 'Sem título') + '</div>' +
+                                '<div class="sermon-item-meta">' + escapeHtml(s.date || '') + '</div>';
                 list.appendChild(div);
             });
         }
 
         function selectSermon(id) {
             currentId = id;
-            const sermon = sermons.find(s => s.id === id);
+            const sermon = sermons.find(function(s) { return s.id === id; });
             if (!sermon) return;
             document.getElementById('sermonTitle').value = sermon.title;
             document.getElementById('sermonDate').value = sermon.date;
@@ -357,7 +443,7 @@
         }
 
         function saveCurrentSermon() {
-            const sermon = sermons.find(s => s.id === currentId);
+            const sermon = sermons.find(function(s) { return s.id === currentId; });
             if (!sermon) return;
             sermon.title = document.getElementById('sermonTitle').value;
             sermon.date = document.getElementById('sermonDate').value;
@@ -368,7 +454,12 @@
         }
 
         function createNewSermon() {
-            const newSermon = { id: Date.now(), title: 'Novo Esboço', date: new Date().toISOString().split('T')[0], content: '' };
+            const newSermon = {
+                id: Date.now(),
+                title: 'Novo Esboço',
+                date: new Date().toISOString().split('T')[0],
+                content: ''
+            };
             sermons.unshift(newSermon);
             saveAllToStorage();
             selectSermon(newSermon.id);
@@ -377,35 +468,30 @@
         function deleteCurrentSermon() {
             if (sermons.length <= 1) return alert('Mantenha pelo menos um esboço.');
             if (!confirm('Excluir este esboço?')) return;
-            sermons = sermons.filter(s => s.id !== currentId);
+            sermons = sermons.filter(function(s) { return s.id !== currentId; });
             saveAllToStorage();
             selectSermon(sermons[0].id);
         }
 
         function insertTemplate() {
             const textarea = document.getElementById('sermonContent');
-            const template = `TEXTO BASE:\n"Versículo principal..." (Livro 0:0)\n\nINTRODUÇÃO:\nContexto.\n\n1. PRIMEIRO PONTO:\nExplicação.\n\nCONCLUSÃO:\nApelo.`;
+            const template = 'TEXTO BASE:\n"Versículo principal..." (Livro 0:0)\n\nINTRODUÇÃO:\nContexto.\n\n1. PRIMEIRO PONTO:\nExplicação.\n\nCONCLUSÃO:\nApelo.';
             textarea.value = textarea.value ? textarea.value + '\n\n' + template : template;
             saveCurrentSermon();
         }
 
         function generateSlidesFromContent(text) {
             const container = document.getElementById('slidesContainer');
-            const blocks = text.split(/\n\s*\n/).map(b => b.trim()).filter(b => b.length > 0);
-            // ==========================================
-            // RENDERIZAÇÃO DOS SLIDES E SEGURANÇA
-            // ==========================================
-            document.getElementById('slideCount').textContent = `${blocks.length} slide(s)`;
+            const blocks = text.split(/\n\s*\n/).map(function(b) { return b.trim(); }).filter(function(b) { return b.length > 0; });
+            document.getElementById('slideCount').textContent = blocks.length + ' slide(s)';
             container.innerHTML = '';
 
-            blocks.forEach((block, index) => {
+            blocks.forEach(function(block, index) {
                 const card = document.createElement('div');
                 card.className = 'slide-card';
-                card.onclick = () => sendToProjection(block, index);
-                card.innerHTML = `
-                    <span class="slide-tag">SLIDE ${index + 1} • Projetar</span>
-                    <div class="slide-preview-text">${escapeHtml(block)}</div>
-                `;
+                card.onclick = function() { sendToProjection(block, index); };
+                card.innerHTML = '<span class="slide-tag">SLIDE ' + (index + 1) + ' • Projetar</span>' +
+                                 '<div class="slide-preview-text">' + escapeHtml(block) + '</div>';
                 container.appendChild(card);
             });
         }
@@ -421,9 +507,6 @@
             document.documentElement.style.setProperty('--pulpit-font-size', currentFontSize + 'px');
         }
 
-        // ==========================================
-        // CRONÔMETRO DO PÚLPITO
-        // ==========================================
         let timerInterval = null;
         let remainingSeconds = 40 * 60;
 
@@ -432,14 +515,13 @@
             const secs = Math.abs(remainingSeconds) % 60;
             const sign = remainingSeconds < 0 ? '-' : '';
             const display = document.getElementById('timerDisplay');
-
-            display.textContent = `${sign}${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            display.textContent = sign + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
             display.className = 'timer-display' + (remainingSeconds <= 0 ? ' danger' : remainingSeconds <= 300 ? ' warning' : '');
         }
 
         function startTimer() {
             if (!timerInterval) {
-                timerInterval = setInterval(() => {
+                timerInterval = setInterval(function() {
                     remainingSeconds--;
                     updateTimerDisplay();
                 }, 1000);
@@ -453,35 +535,29 @@
 
         function resetTimer() {
             pauseTimer();
-            const mins = parseInt(document.getElementById('timerMinutes').value) || 40;
-            remainingSeconds = mins * 60;
+            remainingSeconds = (parseInt(document.getElementById('timerMinutes').value) || 40) * 60;
             updateTimerDisplay();
         }
 
-        // ==========================================
-        // BACKUP E RESTAURAÇÃO (JSON)
-        // ==========================================
         function exportBackup() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(sermons, null, 2));
             const a = document.createElement('a');
-            a.href = dataStr;
-            a.download = `backup-sermoes.json`;
+            a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(sermons, null, 2));
+            a.download = 'backup-sermoes.json';
             a.click();
         }
 
         function importBackup(event) {
             const file = event.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = function(e) {
                 try {
                     const imported = JSON.parse(e.target.result);
                     if (Array.isArray(imported)) {
                         sermons = imported;
                         saveAllToStorage();
                         selectSermon(sermons[0].id);
-                        alert('Backup restaurado com sucesso!');
+                        alert('Restaurado!');
                     }
                 } catch (err) {
                     alert('Arquivo inválido.');
@@ -490,7 +566,6 @@
             reader.readAsText(file);
         }
 
-        // Inicializa o sistema
         initApp();
     </script>
 </body>
