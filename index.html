@@ -1,12 +1,21 @@
 <!DOCTYPE html>
+<!--
+    IDE Open Source v4.0 - Assistente de Pregação, Bíblia Offline, Exegese PaRDeS, Guematria e Projeção
+    Copyright (C) 2026 - Comunidade Open Source
+
+    Este programa é um software livre: você pode redistribuí-lo e/ou
+    modificá-lo sob os termos da Licença Pública Geral GNU (GPLv3),
+    conforme publicada pela Free Software Foundation.
+-->
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#090d16">
     <link rel="manifest" href="./manifest.json">
-    <title>IDE Open Source — Púlpito, PaRDeS & Projeção</title>
-    <script src="https://unpkg.com"></script>
+    <title>IDE Open Source v4.0 — Púlpito, PaRDeS & Projeção</title>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
         :root {
             --bg-dark: #090d16;
@@ -16,7 +25,6 @@
             --text-main: #f9fafb;
             --text-muted: #9ca3af;
             --accent: #3b82f6;
-            --accent-glow: rgba(59, 130, 246, 0.25);
             --gold: #eab308;
             --success: #10b981;
             --warning: #f59e0b;
@@ -26,18 +34,18 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
         body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-        #splashScreen { position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 16px; transition: opacity 0.5s ease, visibility 0.5s ease; }
+        #splashScreen { position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; transition: opacity 0.4s ease, visibility 0.4s ease; }
         #splashScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-        .splash-logo { font-size: 3.5rem; }
-        .splash-title { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.04em; color: #60a5fa; }
+        .splash-logo { font-size: 3.4rem; }
+        .splash-title { font-size: 1.45rem; font-weight: 800; letter-spacing: 0.04em; color: #60a5fa; }
         .splash-bar { width: 220px; height: 4px; background: #1f2937; border-radius: 99px; overflow: hidden; }
-        .splash-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); animation: loadBar 1.2s ease-out forwards; }
+        .splash-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); animation: loadBar 1s ease-out forwards; }
         @keyframes loadBar { to { width: 100%; } }
-        header { background: rgba(17, 24, 39, 0.9); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; }
+        header { background: rgba(17, 24, 39, 0.92); border-bottom: 1px solid var(--border); padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.1rem; }
         .badge-gpl { font-size: 0.68rem; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 2px 8px; border-radius: 99px; }
         .timer-box { display: flex; align-items: center; gap: 8px; background: var(--bg-input); padding: 5px 12px; border-radius: 10px; border: 1px solid var(--border); }
-        .timer-display { font-size: 1.45rem; font-weight: 800; color: var(--success); min-width: 78px; text-align: center; }
+        .timer-display { font-size: 1.4rem; font-weight: 800; color: var(--success); min-width: 76px; text-align: center; }
         .timer-display.warning { color: var(--warning); }
         .timer-display.danger { color: var(--danger); }
         button { background-color: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
@@ -46,9 +54,9 @@
         button.success { background: #10b981; border: none; color: #022c22; }
         button.gold { background: #eab308; border: none; color: #1c1917; }
         button.danger { background-color: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
-        .daily-bar { background: linear-gradient(90deg, rgba(30, 58, 138, 0.4), rgba(17, 24, 39, 0.9)); border-bottom: 1px solid var(--border); padding: 8px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
+        .daily-bar { background: linear-gradient(90deg, rgba(30, 58, 138, 0.45), rgba(17, 24, 39, 0.95)); border-bottom: 1px solid var(--border); padding: 8px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
         .daily-text { color: #dbeafe; flex: 1; min-width: 240px; }
-        main { display: grid; grid-template-columns: 320px 1fr 330px; flex: 1; overflow: hidden; }
+        main { display: grid; grid-template-columns: 325px 1fr 340px; flex: 1; overflow: hidden; }
         @media (max-width: 980px) { main { grid-template-columns: 1fr; overflow-y: auto; } body { overflow: auto; height: auto; } }
         .column { padding: 16px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
         .column:last-child { border-right: none; }
@@ -64,13 +72,14 @@
         .sermon-item-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
         .sermon-item-meta { font-size: 0.74rem; color: var(--text-muted); }
         .box-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-        .verse-result { background: var(--bg-input); padding: 12px; border-radius: 8px; font-size: 0.88rem; line-height: 1.55; border-left: 3px solid var(--accent); max-height: 200px; overflow-y: auto; }
+        .verse-result { background: var(--bg-input); padding: 12px; border-radius: 8px; font-size: 0.88rem; line-height: 1.55; border-left: 3px solid var(--accent); max-height: 190px; overflow-y: auto; }
         .pardes-panel { background: rgba(234, 179, 8, 0.08); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 8px; font-size: 0.82rem; }
         .pardes-item { background: rgba(0,0,0,0.35); padding: 8px; border-radius: 6px; line-height: 1.45; }
         .pardes-item strong { color: var(--gold); }
-        .gematria-badge { background: rgba(234, 179, 8, 0.2); color: #fde047; padding: 6px 10px; border-radius: 6px; font-weight: 700; text-align: center; }
+        .gematria-badge { background: rgba(234, 179, 8, 0.2); color: #fde047; padding: 7px 10px; border-radius: 6px; font-weight: 700; text-align: center; }
+        .qr-wrapper { background: #ffffff; padding: 12px; border-radius: 10px; display: flex; justify-content: center; align-items: center; margin: 4px auto; width: fit-content; }
         .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-panel); padding: 8px; border-radius: 10px; border: 1px solid var(--border); }
-        input[type="text"], input[type="date"], input[type="number"], textarea { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 10px; border-radius: 8px; width: 100%; font-size: 0.9rem; outline: none; }
+        input[type="text"], input[type="date"], input[type="number"], select, textarea { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 9px 10px; border-radius: 8px; width: 100%; font-size: 0.88rem; outline: none; }
         textarea#sermonContent { flex: 1; min-height: 350px; line-height: 1.7; font-size: var(--pulpit-font-size); resize: none; }
         .slide-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; }
         .slide-card.live { border-color: var(--success); box-shadow: 0 0 0 1px var(--success); }
@@ -83,19 +92,29 @@
         body.pulpit-clean-mode #col-left, body.pulpit-clean-mode #col-right, body.pulpit-clean-mode .editor-toolbar, body.pulpit-clean-mode #dateInputBox, body.pulpit-clean-mode .daily-bar { display: none !important; }
         body.pulpit-clean-mode #col-center { max-width: 820px; width: 100%; margin: 0 auto; border: none; padding: 24px; }
         body.pulpit-clean-mode textarea#sermonContent { background: transparent; border: none; font-size: calc(var(--pulpit-font-size) + 4px); }
-        body.projection-mode { background-color: #000; color: #fff; justify-content: center; align-items: center; padding: 5vw; text-align: center; }
+
+        /* TEMAS VISUAIS DA TELA DE PROJEÇÃO */
+        body.projection-mode { justify-content: center; align-items: center; padding: 6vw; text-align: center; transition: background 0.4s ease, color 0.4s ease; }
+        body.projection-mode.theme-dark { background: radial-gradient(circle at center, #111827 0%, #000000 100%); color: #ffffff; }
+        body.projection-mode.theme-blue { background: radial-gradient(circle at center, #1e3a8a 0%, #090d16 100%); color: #f8fafc; }
+        body.projection-mode.theme-royal { background: radial-gradient(circle at center, #3b0764 0%, #09090b 100%); color: #fef08a; }
+        body.projection-mode.theme-light { background: radial-gradient(circle at center, #ffffff 0%, #e2e8f0 100%); color: #0f172a; }
         body.projection-mode header, body.projection-mode main, body.projection-mode .daily-bar, body.projection-mode #splashScreen { display: none !important; }
-        #projectionScreen { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; }
+        #projectionScreen { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; gap: 24px; }
         body.projection-mode #projectionScreen { display: flex; }
-        #projectedText { font-size: clamp(2rem, 5vw, 5.5rem); font-weight: 700; line-height: 1.3; max-width: 90%; white-space: pre-wrap; }
-        #projectionHint { position: fixed; bottom: 12px; right: 16px; font-size: 0.75rem; color: #475569; }
+        #projectedText { font-size: clamp(2rem, 4.8vw, 5.2rem); font-weight: 700; line-height: 1.35; max-width: 92%; white-space: pre-wrap; text-shadow: 0 4px 20px rgba(0,0,0,0.35); }
+        body.projection-mode.theme-light #projectedText { text-shadow: none; }
+        #projectedRef { font-size: clamp(1.2rem, 2.2vw, 2.2rem); font-weight: 600; opacity: 0.85; letter-spacing: 0.04em; color: #60a5fa; }
+        body.projection-mode.theme-royal #projectedRef { color: #fde047; }
+        body.projection-mode.theme-light #projectedRef { color: #1d4ed8; }
+        #projectionHint { position: fixed; bottom: 12px; right: 16px; font-size: 0.75rem; opacity: 0.4; }
     </style>
 </head>
 <body>
     <div id="splashScreen">
         <div class="splash-logo">📖</div>
-        <div class="splash-title">IDE OPEN SOURCE</div>
-        <div style="font-size: 0.8rem; color: #9ca3af;">Púlpito • Exegese PaRDeS • Projeção</div>
+        <div class="splash-title">IDE OPEN SOURCE v4.0</div>
+        <div style="font-size: 0.8rem; color: #9ca3af;">Púlpito • PaRDeS • QR Code & Projeção</div>
         <div class="splash-bar"><div class="splash-progress"></div></div>
     </div>
 
@@ -131,7 +150,7 @@
             <div class="tabs">
                 <button class="tab-btn active" onclick="switchTab('sermons', this)">📁 Sermões</button>
                 <button class="tab-btn" onclick="switchTab('bible', this)">📜 Bíblia & AT</button>
-                <button class="tab-btn" onclick="switchTab('sync', this)">📡 Wi-Fi</button>
+                <button class="tab-btn" onclick="switchTab('sync', this)">📡 QR Wi-Fi</button>
             </div>
 
             <div id="tab-sermons" class="tab-content active">
@@ -153,7 +172,7 @@
                     <button class="primary" id="btnDownloadBible" onclick="downloadFullBible()">⬇ Baixar Bíblia Completa (Offline)</button>
                 </div>
                 <div style="display: flex; gap: 6px;">
-                    <input type="text" id="bibleQuery" placeholder="Ex: Gênesis 1:1 ou João 3:16" onkeydown="if(event.key==='Enter') searchBible()">
+                    <input type="text" id="bibleQuery" placeholder="Ex: Gênesis 1:1 ou Salmos 23:1" onkeydown="if(event.key==='Enter') searchBible()">
                     <button class="primary" onclick="searchBible()">Buscar</button>
                 </div>
                 <div id="bibleResultBox" style="display: none; flex-direction: column; gap: 8px;">
@@ -179,19 +198,21 @@
                     <div id="customGematriaOut" style="font-size: 0.78rem; color: var(--text-muted);">Valor numérico: 0</div>
                 </div>
             </div>
+
             <div id="tab-sync" class="tab-content">
-                <h2><span>Controle Remoto Wi-Fi</span></h2>
-                <div class="box-card">
-                    <div style="font-size: 0.8rem;">
+                <h2><span>Conexão Rápida QR Code</span></h2>
+                <div class="box-card" style="text-align: center;">
+                    <div style="font-size: 0.8rem; text-align: left;">
                         <span class="status-dot" id="peerStatusDot"></span>
                         <span id="peerStatusText">Iniciando rede P2P...</span>
                     </div>
-                    <p class="helper-text"><strong>No Computador:</strong> Copie este código:</p>
+                    <p class="helper-text">Aponte a câmera do celular para este <strong>QR Code</strong> no computador:</p>
+                    <div class="qr-wrapper" id="qrcodeBox"></div>
                     <input type="text" id="myPeerId" readonly value="Gerando..." style="font-weight: bold; text-align: center; color: var(--success);">
                 </div>
                 <div class="box-card">
-                    <p class="helper-text"><strong>No Celular:</strong> Cole o código do computador:</p>
-                    <input type="text" id="remotePeerInput" placeholder="Cole o código do PC aqui...">
+                    <p class="helper-text">Ou cole manualmente o código do PC:</p>
+                    <input type="text" id="remotePeerInput" placeholder="Ex: IDE-4821">
                     <button class="primary" onclick="connectToRemotePC()">🔗 Conectar ao Computador</button>
                 </div>
             </div>
@@ -218,28 +239,41 @@
         </section>
 
         <section class="column" id="col-right">
-            <h2><span>Slides Gerados</span><span id="slideCount" style="font-size: 0.75rem;">0 slides</span></h2>
-            <p class="helper-text">Clique em qualquer bloco abaixo para enviá-lo ao telão.</p>
+            <h2><span>Slides & Telão</span><span id="slideCount" style="font-size: 0.75rem;">0 slides</span></h2>
+            <div class="box-card">
+                <span style="font-size: 0.76rem; font-weight: bold; color: var(--text-muted);">🎨 Tema Visual da Projeção:</span>
+                <select id="projectionThemeSelect" onchange="changeProjectionTheme()">
+                    <option value="theme-dark">🌑 Escuro Minimalista (Padrão)</option>
+                    <option value="theme-blue">🌌 Azul Profundo (Púlpito)</option>
+                    <option value="theme-royal">👑 Púrpura & Dourado</option>
+                    <option value="theme-light">☀️ Claro (Igrejas Iluminadas)</option>
+                </select>
+            </div>
             <div id="slidesContainer" style="display: flex; flex-direction: column; gap: 8px;"></div>
         </section>
     </main>
 
     <div id="projectionScreen">
         <div id="projectedText"></div>
-        <div id="projectionHint">IDE Open Source (GPLv3) • Pressione F11 para Tela Cheia</div>
+        <div id="projectedRef"></div>
+        <div id="projectionHint">IDE Open Source v4.0 (GPLv3) • Pressione F11 para Tela Cheia</div>
     </div>
+
     <script>
         window.addEventListener('load', function() {
             setTimeout(function() {
                 var splash = document.getElementById('splashScreen');
                 if (splash) splash.classList.add('hidden');
-            }, 1300);
+            }, 1100);
         });
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(function() {});
         }
 
+        // ==========================================
+        // 1. VERSÍCULO DIÁRIO E NOTIFICAÇÕES
+        // ==========================================
         var dailyVerses = [
             '"Lâmpada para os meus pés é tua palavra, e luz para o meu caminho." (Salmos 119:105)',
             '"Esforça-te, e tem bom ânimo; não temas, nem te espantes; porque o Senhor teu Deus é contigo." (Josué 1:9)',
@@ -249,8 +283,7 @@
             '"Mas os que esperam no Senhor renovarão as forças, subirão com asas como águias." (Isaías 40:31)',
             '"Entrega o teu caminho ao Senhor; confia nele, e ele o fará." (Salmos 37:5)'
         ];
-        var todayIndex = new Date().getDate() % dailyVerses.length;
-        var currentDailyVerse = dailyVerses[todayIndex];
+        var currentDailyVerse = dailyVerses[new Date().getDate() % dailyVerses.length];
 
         function initDailyMeditation() {
             var el = document.getElementById('dailyVerseDisplay');
@@ -258,9 +291,8 @@
             if ('Notification' in window && Notification.permission === 'granted') {
                 var btn = document.getElementById('btnNotify');
                 if (btn) btn.textContent = '✅ Notificações Ativas';
-                var lastNotified = localStorage.getItem('ide_last_notified_day');
                 var todayStr = new Date().toDateString();
-                if (lastNotified !== todayStr) {
+                if (localStorage.getItem('ide_last_notified_day') !== todayStr) {
                     new Notification('📖 Meditação Diária — IDE Púlpito', { body: currentDailyVerse });
                     localStorage.setItem('ide_last_notified_day', todayStr);
                 }
@@ -268,10 +300,7 @@
         }
 
         function enableDailyNotifications() {
-            if (!('Notification' in window)) {
-                alert('Seu navegador não suporta notificações.');
-                return;
-            }
+            if (!('Notification' in window)) return alert('Seu navegador não suporta notificações.');
             Notification.requestPermission().then(function(perm) {
                 if (perm === 'granted') {
                     new Notification('📖 Meditação Diária Ativada!', { body: currentDailyVerse });
@@ -285,6 +314,9 @@
 
         function projectDailyVerse() { sendToProjection(currentDailyVerse); }
 
+        // ==========================================
+        // 2. EXEGESE PARDES E LÉXICO HEBRAICO (AT)
+        // ==========================================
         var otBooks = ['genesis','exodo','levitico','numeros','deuteronomio','josue','juizes','rute','1 samuel','2 samuel','1 reis','2 reis','1 cronicas','2 cronicas','esdras','neemias','ester','jo','salmos','proverbios','eclesiastes','cantares','isaias','jeremias','lamentacoes','ezequiel','daniel','oseias','joel','amos','obadias','jonas','miqueias','naum','habacuque','sofonias','ageu','zacarias','malaquias'];
 
         var hebrewGematriaMap = {
@@ -292,6 +324,19 @@
             'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,
             'ק':100,'ר':200,'ש':300,'ת':400
         };
+
+        var hebrewLexicon = [
+            { keywords: ['paz', 'prosperidade', 'bem-estar'], hebrew: 'שלום', translit: 'Shalom', meaning: 'Plenitude, paz completa e restauração integral.' },
+            { keywords: ['misericordia', 'benignidade', 'amor', 'fidelidade'], hebrew: 'חסד', translit: 'Chesed', meaning: 'Amor leal, graça pactual e fidelidade inabalável.' },
+            { keywords: ['espirito', 'vento', 'sopro', 'fôlego'], hebrew: 'רוח', translit: 'Ruach', meaning: 'Sopro divino, Espírito de Deus e poder vivificador.' },
+            { keywords: ['santo', 'santidade', 'consagrado'], hebrew: 'קדוש', translit: 'Kadosh', meaning: 'Separado, distinto e consagrado exclusivamente a Deus.' },
+            { keywords: ['verdade', 'fiel', 'firmeza'], hebrew: 'אמת', translit: 'Emet', meaning: 'Verdade absoluta, firmeza e confiabilidade eterna.' },
+            { keywords: ['gloria', 'honra', 'peso'], hebrew: 'כבוד', translit: 'Kavod', meaning: 'Peso da presença manifesta e majestade divina.' },
+            { keywords: ['salvacao', 'socorro', 'libertacao'], hebrew: 'ישועה', translit: 'Yeshuah', meaning: 'Libertação plena, resgate e salvação do Eterno.' },
+            { keywords: ['principio', 'comeco'], hebrew: 'בראשית', translit: 'Bereshit', meaning: 'No princípio criador pelo poder da Palavra.' },
+            { keywords: ['deus', 'criador'], hebrew: 'אלהים', translit: 'Elohim', meaning: 'O Deus Supremo, Criador e Juiz de toda a terra.' },
+            { keywords: ['senhor', 'eterno'], hebrew: 'יהוה', translit: 'YHWH', meaning: 'O Nome Tetragrama do Eterno: Aquele que É.' }
+        ];
 
         function computeGematria(hebrewText) {
             var sum = 0;
@@ -311,8 +356,8 @@
         var currentPardesSummary = '';
 
         function buildPardesAnalysis(bookName, refLabel, verseText) {
-            var norm = normalizeStr(bookName);
-            var isOT = otBooks.some(function(b) { return norm.indexOf(b) !== -1; });
+            var normBook = normalizeStr(bookName);
+            var isOT = otBooks.some(function(b) { return normBook.indexOf(b) !== -1; });
             var btnPardes = document.getElementById('btnOpenPardes');
             var panel = document.getElementById('pardesPanel');
             panel.style.display = 'none';
@@ -323,35 +368,43 @@
             }
 
             btnPardes.style.display = 'block';
-            var hebrewKey = 'יהוה (YHWH)';
-            var themeHint = 'Aliança, criação e soberania divina no texto sagrado.';
+            var normVerse = normalizeStr(verseText);
+            var matchedRoot = hebrewLexicon[hebrewLexicon.length - 1];
 
-            if (norm.indexOf('genesis') !== -1) { hebrewKey = 'בראשית (Bereshit)'; themeHint = 'O princípio criador pelo poder da Palavra (Dabar).'; }
-            else if (norm.indexOf('salmos') !== -1) { hebrewKey = 'תהילים (Tehillim)'; themeHint = 'Louvor, confiança e refúgio do justo diante do Eterno.'; }
-            else if (norm.indexOf('exodo') !== -1) { hebrewKey = 'שמות (Shemot)'; themeHint = 'Redenção, libertação da escravidão e revelação do Nome.'; }
-            else if (norm.indexOf('isaias') !== -1) { hebrewKey = 'ישעיהו (Yeshayahu)'; themeHint = 'Salvação do Senhor e promessa messiânica de restauração.'; }
-            else if (norm.indexOf('proverbios') !== -1) { hebrewKey = 'חכמה (Chokhmah)'; themeHint = 'Sabedoria prática e temor do Senhor como princípio do saber.'; }
+            for (var i = 0; i < hebrewLexicon.length; i++) {
+                var entry = hebrewLexicon[i];
+                var found = entry.keywords.some(function(kw) { return normVerse.indexOf(kw) !== -1; });
+                if (found) {
+                    matchedRoot = entry;
+                    break;
+                }
+            }
 
-            var hebrewOnly = hebrewKey.split(' ')[0];
-            var gemVal = computeGematria(hebrewOnly);
+            var gemVal = computeGematria(matchedRoot.hebrew);
+            var rootLabel = matchedRoot.hebrew + ' (' + matchedRoot.translit + ')';
 
-            var pTxt = 'Leitura direta e histórica de ' + bookName + ' ' + refLabel + ' dentro do contexto original hebraico.';
-            var rTxt = 'Sinais e conexões proféticas que apontam para a revelação progressiva da redenção.';
-            var dTxt = 'Aplicação moral e homilética para a igreja hoje: ' + themeHint;
-            var sTxt = 'Profundidade espiritual da raiz ' + hebrewKey + ' revelando o propósito eterno de Deus.';
+            var pTxt = 'Sentido histórico-gramatical direto de ' + bookName + ' ' + refLabel + ' no contexto da antiga aliança.';
+            var rTxt = 'Conexão tipológica e profética que aponta para o cumprimento messiânico nas Escrituras.';
+            var dTxt = 'Aplicação prática e homilética: ' + matchedRoot.meaning;
+            var sTxt = 'Profundidade da raiz hebraica ' + rootLabel + ', revelando o caráter eterno de Deus no texto.';
 
             document.getElementById('pardesP').textContent = pTxt;
             document.getElementById('pardesR').textContent = rTxt;
             document.getElementById('pardesD').textContent = dTxt;
             document.getElementById('pardesS').textContent = sTxt;
-            document.getElementById('gematriaVerseResult').textContent = '🔢 Guematria da Raiz ' + hebrewKey + ' = ' + gemVal;
+            document.getElementById('gematriaVerseResult').textContent = '🔢 Guematria de ' + rootLabel + ' = ' + gemVal;
 
-            currentPardesSummary = 'EXEGESE PaRDeS (' + bookName + ' ' + refLabel + '):\n' +
-                '• Peshat (Literal): ' + pTxt + '\n' +
-                '• Remez (Profético): ' + rTxt + '\n' +
-                '• Derash (Homilético): ' + dTxt + '\n' +
-                '• Sod (Profundidade): ' + sTxt + '\n' +
-                '• Guematria: ' + hebrewKey + ' = ' + gemVal;
+            currentPardesSummary = 'EXEGESE PaRDeS (' + bookName + ' ' + refLabel + '):
+' +
+                '• Peshat (Literal): ' + pTxt + '
+' +
+                '• Remez (Profético): ' + rTxt + '
+' +
+                '• Derash (Homilético): ' + dTxt + '
+' +
+                '• Sod (Profundidade): ' + sTxt + '
+' +
+                '• Guematria: ' + rootLabel + ' = ' + gemVal;
         }
 
         function togglePardesPanel() {
@@ -362,9 +415,15 @@
         function insertPardesToSermon() {
             if (!currentPardesSummary) return;
             var textarea = document.getElementById('sermonContent');
-            textarea.value = textarea.value ? textarea.value + '\n\n' + currentPardesSummary : currentPardesSummary;
+            textarea.value = textarea.value ? textarea.value + '
+
+' + currentPardesSummary : currentPardesSummary;
             saveCurrentSermon();
         }
+
+        // ==========================================
+        // 3. NAVEGAÇÃO, PROJEÇÃO, TEMAS E QR CODE
+        // ==========================================
         function togglePulpitMode() {
             var isClean = document.body.classList.toggle('pulpit-clean-mode');
             var btn = document.getElementById('btnPulpitMode');
@@ -382,29 +441,69 @@
         var channel = new BroadcastChannel('ide_opensource_projection');
         var urlParams = new URLSearchParams(window.location.search);
         var isProjectionMode = urlParams.get('mode') === 'projection';
+        var autoConnectId = urlParams.get('connect');
         var peer = null;
         var remoteConnection = null;
+        var currentTheme = 'theme-dark';
+
+        function applyProjectionTheme(themeName) {
+            document.body.classList.remove('theme-dark', 'theme-blue', 'theme-royal', 'theme-light');
+            document.body.classList.add(themeName);
+        }
+
+        function renderFormattedSlide(rawText) {
+            var textEl = document.getElementById('projectedText');
+            var refEl = document.getElementById('projectedRef');
+            if (!rawText) {
+                textEl.textContent = '';
+                refEl.textContent = '';
+                return;
+            }
+            var refMatch = rawText.match(/^(.*)\(([^()]+)\)\s*$/s);
+            if (refMatch) {
+                textEl.textContent = refMatch[1].trim();
+                refEl.textContent = '📖 ' + refMatch[2].trim();
+            } else {
+                textEl.textContent = rawText;
+                refEl.textContent = '';
+            }
+        }
 
         if (isProjectionMode) {
-            document.body.classList.add('projection-mode');
+            document.body.classList.add('projection-mode', 'theme-dark');
             channel.onmessage = function(event) {
                 if (event.data.type === 'PROJECT_TEXT') {
-                    document.getElementById('projectedText').textContent = event.data.text;
+                    renderFormattedSlide(event.data.text);
+                } else if (event.data.type === 'CHANGE_THEME') {
+                    applyProjectionTheme(event.data.theme);
                 }
             };
         } else {
             initPeerNetwork();
         }
 
+        function changeProjectionTheme() {
+            currentTheme = document.getElementById('projectionThemeSelect').value;
+            channel.postMessage({ type: 'CHANGE_THEME', theme: currentTheme });
+            if (remoteConnection && remoteConnection.open) {
+                remoteConnection.send({ type: 'CHANGE_THEME', theme: currentTheme });
+            }
+        }
+
         function openProjectionWindow() {
             var url = window.location.href.split('?')[0] + '?mode=projection';
-            window.open(url, 'IDE_Projecao', 'width=1024,height=768,menubar=no,toolbar=no');
+            var win = window.open(url, 'IDE_Projecao', 'width=1024,height=768,menubar=no,toolbar=no');
+            setTimeout(function() {
+                channel.postMessage({ type: 'CHANGE_THEME', theme: currentTheme });
+            }, 600);
         }
 
         function sendToProjection(text, slideIndex) {
             channel.postMessage({ type: 'PROJECT_TEXT', text: text });
+            channel.postMessage({ type: 'CHANGE_THEME', theme: currentTheme });
             if (remoteConnection && remoteConnection.open) {
                 remoteConnection.send({ type: 'PROJECT_TEXT', text: text });
+                remoteConnection.send({ type: 'CHANGE_THEME', theme: currentTheme });
             }
             document.querySelectorAll('.slide-card').forEach(function(card, idx) {
                 card.classList.toggle('live', idx === slideIndex);
@@ -427,16 +526,35 @@
             }
             var shortCode = 'IDE-' + Math.floor(1000 + Math.random() * 9000);
             peer = new Peer(shortCode);
+
             peer.on('open', function(id) {
                 document.getElementById('myPeerId').value = id;
                 document.getElementById('peerStatusDot').classList.add('online');
                 document.getElementById('peerStatusText').textContent = 'Pronto para conexão Wi-Fi';
+
+                var qrBox = document.getElementById('qrcodeBox');
+                if (qrBox && typeof QRCode !== 'undefined') {
+                    qrBox.innerHTML = '';
+                    var connectUrl = window.location.href.split('?')[0] + '?connect=' + id;
+                    new QRCode(qrBox, { text: connectUrl, width: 150, height: 150 });
+                }
+
+                if (autoConnectId) {
+                    document.getElementById('remotePeerInput').value = autoConnectId;
+                    connectToRemotePC();
+                }
             });
+
             peer.on('connection', function(conn) {
                 conn.on('data', function(data) {
-                    if (data.type === 'PROJECT_TEXT') channel.postMessage({ type: 'PROJECT_TEXT', text: data.text });
+                    if (data.type === 'PROJECT_TEXT') {
+                        channel.postMessage({ type: 'PROJECT_TEXT', text: data.text });
+                    } else if (data.type === 'CHANGE_THEME') {
+                        channel.postMessage({ type: 'CHANGE_THEME', theme: data.theme });
+                    }
                 });
             });
+
             peer.on('error', function() {
                 document.getElementById('peerStatusText').textContent = 'Offline (Apenas local)';
             });
@@ -446,9 +564,15 @@
             var targetId = document.getElementById('remotePeerInput').value.trim().toUpperCase();
             if (!targetId || !peer) return;
             remoteConnection = peer.connect(targetId);
-            remoteConnection.on('open', function() { alert('Conectado ao computador!'); });
+            remoteConnection.on('open', function() {
+                document.getElementById('peerStatusText').textContent = 'Conectado ao PC (' + targetId + ')';
+                alert('Conectado ao computador com sucesso!');
+            });
         }
 
+        // ==========================================
+        // 4. BÍBLIA COMPLETA OFFLINE (INDEXEDDB)
+        // ==========================================
         var fullBibleData = null;
         var lastFoundVerse = '';
 
@@ -480,7 +604,7 @@
             var btn = document.getElementById('btnDownloadBible');
             btn.textContent = '⏳ Baixando Bíblia (aguarde)...';
             btn.disabled = true;
-            fetch('https://githubusercontent.com')
+            fetch('https://raw.githubusercontent.com/thiagobodruk/bible/master/json/pt_acf.json')
                 .then(function(res) { return res.json(); })
                 .then(function(data) {
                     return openBibleDB().then(function(db) {
@@ -500,7 +624,7 @@
         }
 
         function normalizeStr(s) {
-            return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+            return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
         }
 
         function searchBible() {
@@ -533,7 +657,9 @@
                         buildPardesAnalysis(book.name, refLabel, slice.join(' '));
                         return;
                     } else if (!verseStart) {
-                        lastFoundVerse = verses.map(function(v, i) { return (i + 1) + '. ' + v; }).join('\n') + '\n(' + book.name + ' ' + chapNum + ')';
+                        lastFoundVerse = verses.map(function(v, i) { return (i + 1) + '. ' + v; }).join('
+') + '
+(' + book.name + ' ' + chapNum + ')';
                         resultText.textContent = lastFoundVerse;
                         buildPardesAnalysis(book.name, String(chapNum), verses[0]);
                         return;
@@ -541,7 +667,7 @@
                 }
             }
 
-            fetch('https://bible-api.com' + encodeURIComponent(query) + '?translation=almeida')
+            fetch('https://bible-api.com/' + encodeURIComponent(query) + '?translation=almeida')
                 .then(function(res) {
                     if (!res.ok) throw new Error();
                     return res.json();
@@ -562,12 +688,17 @@
         function insertVerseToSermon() {
             if (!lastFoundVerse) return;
             var textarea = document.getElementById('sermonContent');
-            textarea.value = textarea.value ? textarea.value + '\n\n' + lastFoundVerse : lastFoundVerse;
+            textarea.value = textarea.value ? textarea.value + '
+
+' + lastFoundVerse : lastFoundVerse;
             saveCurrentSermon();
         }
 
         function projectFoundVerse() { if (lastFoundVerse) sendToProjection(lastFoundVerse); }
 
+        // ==========================================
+        // 5. GERENCIADOR DE SERMÕES, SLIDES E CRONÔMETRO
+        // ==========================================
         var sermons = JSON.parse(localStorage.getItem('ide_opensource_sermons')) || [];
         var currentId = null;
         var currentFontSize = 20;
@@ -581,7 +712,13 @@
                     id: Date.now(),
                     title: 'Exemplo: A Fé que Move Montanhas',
                     date: new Date().toISOString().split('T')[0],
-                    content: 'INTRODUÇÃO:\nO que significa confiar plenamente em Deus nos dias difíceis.\n\n"Porque em verdade vos digo que, se tiverdes fé como um grão de mostarda, direis a este monte: Passa daqui para acolá, e há de passar; e nada vos será impossível." (Mateus 17:20)\n\nCONCLUSÃO:\nNão olhe para o tamanho do monte, olhe para o tamanho do seu Deus.'
+                    content: 'INTRODUÇÃO:
+O que significa confiar plenamente em Deus nos dias difíceis.
+
+"Porque em verdade vos digo que, se tiverdes fé como um grão de mostarda, direis a este monte: Passa daqui para acolá, e há de passar; e nada vos será impossível." (Mateus 17:20)
+
+CONCLUSÃO:
+Não olhe para o tamanho do monte, olhe para o tamanho do seu Deus.'
                 });
                 saveAllToStorage();
             }
@@ -641,8 +778,20 @@
 
         function insertTemplate() {
             var textarea = document.getElementById('sermonContent');
-            var template = 'TEXTO BASE:\n"Versículo principal..." (Livro 0:0)\n\nINTRODUÇÃO:\nContexto.\n\n1. PRIMEIRO PONTO:\nExplicação.\n\nCONCLUSÃO:\nApelo.';
-            textarea.value = textarea.value ? textarea.value + '\n\n' + template : template;
+            var template = 'TEXTO BASE:
+"Versículo principal..." (Livro 0:0)
+
+INTRODUÇÃO:
+Contexto.
+
+1. PRIMEIRO PONTO:
+Explicação.
+
+CONCLUSÃO:
+Apelo.';
+            textarea.value = textarea.value ? textarea.value + '
+
+' + template : template;
             saveCurrentSermon();
         }
 
