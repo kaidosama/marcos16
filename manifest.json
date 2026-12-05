@@ -1,15 +1,15 @@
 {
   "id": "/marcos16/",
-  "name": "IDE Open Source — Púlpito, Strong & Projeção",
+  "name": "IDE Open Source — Estúdio de Púlpito & Projeção",
   "short_name": "IDE Púlpito",
-  "description": "Assistente de pregação, Bíblias de domínio público offline, Strong, estudo PaRDeS e projeção.",
+  "description": "Assistente de pregação profissional, Bíblias offline, Strong, Concordância, Personagens, Dicionário Teológico e Projeção.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#070b14",
+  "theme_color": "#070b14",
   "lang": "pt-BR",
   "dir": "ltr",
   "categories": ["books", "education", "productivity", "utilities"],
@@ -37,14 +37,14 @@
       "sizes": "540x960",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Modo Púlpito, Bíblia e Dicionário Strong no Celular"
+      "label": "Modo Púlpito, Bíblia Offline e Dicionário Strong no Celular"
     },
     {
       "src": "./screenshot-desktop.png",
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Editor de Sermões, Estudo PaRDeS e Projeção em Telão"
+      "label": "Estúdio de Sermões, Enciclopédia Bíblica e Projeção em Telão"
     }
   ],
   "shortcuts": [
