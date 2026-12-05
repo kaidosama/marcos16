@@ -1,54 +1,77 @@
-// Mude a versão ao publicar uma atualização
-const CACHE = 'ide-v4.3';
-const SHELL = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png',
-  './screenshot-wide.png',
-  './screenshot-mobile.png'
-];
-const LIBS = [
-  'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
-];
+importScripts('https://googleapis.com');
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(async c => {
-    await Promise.allSettled(SHELL.map(u => c.add(u)));
-    await Promise.allSettled(LIBS.map(u => c.add(u)));
-    await self.skipWaiting();
-  }));
+const CACHE = "ide-opensource-v4-3";
+const offlineFallbackPage = "./index.html";
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('ide-') && k !== CACHE).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => {
+      return cache.addAll([
+        './',
+        './index.html',
+        './manifest.json'
+      ]);
+    })
+  );
 });
 
-// Responde do cache e atualiza em segundo plano
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  const url = new URL(req.url);
-  if (!url.protocol.startsWith('http')) return;
-  if (req.method !== 'GET' || (url.origin !== location.origin && !LIBS.includes(req.url))) return;
-  const page = req.mode === 'navigate';
-  const key = page ? url.origin + url.pathname : req;
-  const cached = caches.match(key);
-  const network = fetch(req).then(async res => {
-    if (res.ok || res.type === 'opaque') {
-      const copy = res.clone();
-      await (await caches.open(CACHE)).put(key, copy);
-    }
-    return res;
-  });
-  e.waitUntil(network.catch(() => {}));
-  e.respondWith(cached.then(hit => hit || network.catch(() => page ? caches.match('./index.html') : Response.error())));
+if (workbox && workbox.navigationPreload && workbox.navigationPreload.isSupported()) {
+  workbox.navigationPreload.enable();
+}
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const preloadResp = await event.preloadResponse;
+        if (preloadResp) {
+          return preloadResp;
+        }
+        const networkResp = await fetch(event.request);
+        return networkResp;
+      } catch (error) {
+        const cache = await caches.open(CACHE);
+        const cachedResp = await cache.match(offlineFallbackPage);
+        return cachedResp;
+      }
+    })());
+  }
 });
 
-self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(self.clients.openWindow('./index.html'));
+// Suporte a Notificações Push (PWABuilder)
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.text() : 'Nova meditação diária disponível no IDE Púlpito!';
+  event.waitUntil(
+    self.registration.showNotification('📖 IDE Open Source', {
+      body: data,
+      icon: './icon-192.png',
+      badge: './icon-192.png'
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.openWindow('./index.html')
+  );
+});
+
+// Suporte a Sincronização em Segundo Plano (Background & Periodic Sync)
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-sermons') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'daily-verse-sync') {
+    event.waitUntil(Promise.resolve());
+  }
 });
