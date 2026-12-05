@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-    IDE Open Source v4.1 - Assistente de Pregação, Bíblia Offline, Exegese PaRDeS, Guematria e Projeção
+    IDE Open Source v4.2 - Assistente de Pregação, Bíblia Offline, Exegese PaRDeS, Guematria e Projeção
     Copyright (C) 2026 - Comunidade Open Source
     Licença Pública Geral GNU (GPLv3)
 -->
@@ -9,13 +9,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#090d16">
+    <meta name="description" content="IDE Open Source: assistente de pregação, Bíblia offline, estudo PaRDeS, guematria e projeção.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
-    <title>IDE Open Source v4.1 — Púlpito, PaRDeS & Projeção</title>
+    <title>IDE Open Source v4.2 — Púlpito, PaRDeS & Projeção</title>
     <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <style>
@@ -126,7 +127,7 @@
 <body>
     <div id="splashScreen">
         <div class="splash-logo">📖</div>
-        <div class="splash-title">IDE OPEN SOURCE v4.1</div>
+        <div class="splash-title">IDE OPEN SOURCE v4.2</div>
         <div style="font-size: 0.8rem; color: #9ca3af;">Púlpito • PaRDeS • QR Code & Projeção</div>
         <div class="splash-bar"><div class="splash-progress"></div></div>
     </div>
@@ -281,7 +282,7 @@
     <div id="projectionScreen" onclick="toggleFullscreenMobile()">
         <div id="projectedText"></div>
         <div id="projectedRef"></div>
-        <div id="projectionHint">IDE Open Source v4.1 (GPLv3) • Toque na tela ou pressione F11 para Tela Cheia</div>
+        <div id="projectionHint">IDE Open Source v4.2 (GPLv3) • Toque na tela ou pressione F11 para Tela Cheia</div>
     </div>
     <script>
         window.addEventListener('load', function() {
@@ -291,9 +292,41 @@
             }, 1100);
         });
 
-        // PWA Instalável no Android
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('./sw.js').catch(function() {});
+        // PWA: Service Worker, atualização do app e recursos em segundo plano.
+        var ideServiceWorkerRegistration = null;
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                .then(function(registration) {
+                    ideServiceWorkerRegistration = registration;
+                    registration.update().catch(function() {});
+                    registerPwaBackgroundFeatures(registration);
+                    navigator.serviceWorker.addEventListener('controllerchange', function() {
+                        // O app continua aberto; a nova versão passa a controlar a próxima navegação.
+                    });
+                })
+                .catch(function(err) {
+                    console.warn('Service Worker indisponível:', err);
+                });
+        }
+
+        function registerPwaBackgroundFeatures(registration) {
+            // Background Sync: solicita ao navegador uma atualização do cache do app
+            // quando houver conectividade. Não envia dados pessoais nem sermões a servidores.
+            if ('sync' in registration) {
+                registration.sync.register('ide-app-refresh').catch(function() {});
+            }
+
+            // Periodic Background Sync depende de navegador compatível e permissão concedida.
+            if ('periodicSync' in registration) {
+                registration.periodicSync.getTags().then(function(tags) {
+                    if (tags.indexOf('ide-periodic-app-refresh') !== -1) return;
+                    return registration.periodicSync.register('ide-periodic-app-refresh', {
+                        minInterval: 24 * 60 * 60 * 1000
+                    });
+                }).catch(function() {
+                    // Recurso opcional: indisponibilidade/permissão não impede o funcionamento do app.
+                });
+            }
         }
 
         var deferredInstallPrompt = null;
@@ -541,7 +574,9 @@
             document.getElementById('tab-' + tabName).classList.add('active');
         }
         // Projeção, Temas e QR Code P2P
-        var channel = new BroadcastChannel('ide_opensource_projection');
+        var channel = ('BroadcastChannel' in window)
+            ? new BroadcastChannel('ide_opensource_projection')
+            : { postMessage: function() {}, set onmessage(handler) {} };
         var urlParams = new URLSearchParams(window.location.search);
         var isProjectionMode = urlParams.get('mode') === 'projection';
         var autoConnectId = urlParams.get('connect');
@@ -813,7 +848,7 @@
                 var raw = match[1].trim().toLowerCase();
                 var nm = function(b) { return b.name || b.book || b.abbrev; };
                 var book = fullBibleData.find(function(b) { return nm(b).toLowerCase() === raw; })
-                    || fullBibleData.find(function(b) { return b.abbrev.toLowerCase() === raw; })
+                    || fullBibleData.find(function(b) { return String(b.abbrev || '').toLowerCase() === raw; })
                     || fullBibleData.find(function(b) { return normalizeStr(nm(b)) === bookQuery; })
                     || fullBibleData.find(function(b) { return normalizeStr(nm(b)).indexOf(bookQuery) === 0; });
 
@@ -997,7 +1032,16 @@
             timerInterval = setInterval(function() { remainingSeconds = Math.round((end - Date.now()) / 1000); updateTimerDisplay(); }, 250);
         }
         function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
-        function resetTimer() { pauseTimer(); remainingSeconds = (parseInt(document.getElementById('timerMinutes').value) || 40) * 60; updateTimerDisplay(); }
+        function resetTimer() {
+            pauseTimer();
+            var minutesInput = document.getElementById('timerMinutes');
+            var minutes = parseInt(minutesInput.value, 10);
+            if (!Number.isFinite(minutes)) minutes = 40;
+            minutes = Math.min(180, Math.max(1, minutes));
+            minutesInput.value = minutes;
+            remainingSeconds = minutes * 60;
+            updateTimerDisplay();
+        }
 
         function exportBackup() {
             var a = document.createElement('a');
@@ -1014,9 +1058,21 @@
             reader.onload = function(e) {
                 try {
                     var list = JSON.parse(e.target.result);
-                    if (!Array.isArray(list) || !list.length || !list.every(function(x) { return x && typeof x.id === 'number' && typeof x.content === 'string'; })) throw new Error();
+                    if (!Array.isArray(list) || !list.length || !list.every(function(x) {
+                        return x && (typeof x.id === 'number' || typeof x.id === 'string') &&
+                            typeof x.content === 'string' &&
+                            (x.title === undefined || typeof x.title === 'string');
+                    })) throw new Error();
                     if (!confirm('Substituir os esboços atuais pelo backup?')) return;
-                    sermons = list; saveAllToStorage(); selectSermon(sermons[0].id); alert('Restaurado!');
+                    sermons = list.map(function(x, index) {
+                        return {
+                            id: x.id !== undefined && x.id !== null ? x.id : Date.now() + index,
+                            title: String(x.title || 'Sem título'),
+                            date: String(x.date || today()),
+                            content: x.content
+                        };
+                    });
+                    saveAllToStorage(); selectSermon(sermons[0].id); alert('Restaurado!');
                 } catch (err) { alert('Arquivo inválido.'); }
             };
             reader.readAsText(file);
