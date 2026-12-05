@@ -1,6 +1,6 @@
 importScripts('https://googleapis.com');
 
-const CACHE = "ide-opensource-v4-3";
+const CACHE = "ide-opensource-v5-2";
 const offlineFallbackPage = "./index.html";
 
 self.addEventListener("message", (event) => {
@@ -10,14 +10,27 @@ self.addEventListener("message", (event) => {
 });
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then((cache) => {
       return cache.addAll([
         './',
         './index.html',
-        './manifest.json'
+        './manifest.json',
+        './icon-192.png',
+        './icon-512.png'
       ]);
     })
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
   );
 });
 
