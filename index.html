@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="theme-color" content="#090d16">
-    <meta name="description" content="IDE Open Source: assistente de pregação, Bíblias offline, Strong, Concordância, Personagens, PaRDeS e Projeção.">
+    <meta name="description" content="IDE Open Source: assistente de pregação, Bíblias offline, Strong, Concordância, Personagens, Dicionário Teológico, Ilustrações e Projeção.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>IDE Open Source v4.5 — Púlpito, Strong, Estudo & Projeção</title>
+    <title>IDE Open Source v4.6 — Púlpito, Strong, Estudo & Projeção</title>
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
@@ -117,8 +117,8 @@
 <body>
     <div id="splashScreen">
         <div class="splash-logo">📖</div>
-        <div class="splash-title">IDE OPEN SOURCE v4.5</div>
-        <div class="helper-text">Bíblias • Strong • Concordância • Personagens &amp; Projeção</div>
+        <div class="splash-title">IDE OPEN SOURCE v4.6</div>
+        <div class="helper-text">Bíblias • Strong • Estudo Completo &amp; Projeção</div>
         <div class="splash-bar"><div class="splash-progress"></div></div>
     </div>
 
@@ -232,13 +232,14 @@
                     <div id="concordanceResults" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;"></div>
                 </div>
 
-                                <div class="box-card">
+                <div class="box-card">
                     <strong>👤 Enciclopédia de Personagens &amp; Comparativos</strong>
                     <input type="text" id="characterSearch" placeholder="🔍 Filtrar personagem, contexto ou paralelo..." oninput="filterCharactersSelect()">
                     <select id="characterSelect" onchange="renderCharacterProfile()"></select>
                     <div id="characterCard" class="study-result-card"></div>
                     <button onclick="insertCharacterToSermon()">➕ Inserir Estudo &amp; Comparativo no Esboço</button>
                 </div>
+
                 <div class="box-card">
                     <strong>✍️ Formulador Guiado de Esboços</strong>
                     <select id="builderType">
@@ -253,7 +254,9 @@
                     <input type="text" id="builderP3" placeholder="3º Ponto principal">
                     <input type="text" id="builderApp" placeholder="Aplicação prática / Apelo final">
                     <button class="gold" onclick="buildGuidedSermon()">✨ Gerar Esboço e Slides</button>
-                                    <div class="box-card">
+                </div>
+
+                <div class="box-card">
                     <div class="row-gap" style="justify-content: space-between;">
                         <strong>📅 Plano de Leitura Anual (365 Dias)</strong>
                         <span id="planProgressText" style="font-size: 0.78rem; font-weight: 700; color: var(--success);">0 / 365 (0%)</span>
@@ -268,6 +271,20 @@
                     <div id="planDayCard" class="study-result-card"></div>
                 </div>
 
+                <div class="box-card">
+                    <strong>🎓 Dicionário Teológico</strong>
+                    <input type="text" id="theologySearch" placeholder="🔍 Filtrar termo (ex: Graça, Justificação, Escatologia)..." oninput="filterTheologySelect()">
+                    <select id="theologySelect" onchange="renderTheologyTerm()"></select>
+                    <div id="theologyCard" class="study-result-card"></div>
+                    <button onclick="insertTheologyToSermon()">➕ Inserir Definição no Esboço</button>
+                </div>
+
+                <div class="box-card">
+                    <strong>💡 Ilustrações &amp; Analogias para Pregação</strong>
+                    <input type="text" id="illustrationSearch" placeholder="🔍 Filtrar por tema (ex: Fé, Graça, Oração, Unidade)..." oninput="filterIllustrationsSelect()">
+                    <select id="illustrationSelect" onchange="renderIllustrationCard()"></select>
+                    <div id="illustrationCard" class="study-result-card"></div>
+                    <button onclick="insertIllustrationToSermon()">➕ Inserir Ilustração no Esboço</button>
                 </div>
             </div>
 
@@ -316,7 +333,7 @@
     <div id="projectionScreen" onclick="toggleFullscreenMobile()">
         <div id="projectedText"></div>
         <div id="projectedRef"></div>
-        <div id="projectionHint">IDE Open Source v4.5 (GPLv3) • Toque na tela ou pressione F11 para Tela Cheia</div>
+        <div id="projectionHint">IDE Open Source v4.6 (GPLv3) • Toque na tela ou pressione F11 para Tela Cheia</div>
     </div>
     <script>
         window.addEventListener('load', function() {
@@ -642,6 +659,7 @@
             card.style.display = 'flex';
             card.innerHTML = '<strong>📖 Strong ' + escapeHtml(code) + '</strong><span>Original: ' + escapeHtml(item.orig) + ' (' + escapeHtml(item.translit) + ')</span><span>Significado: ' + escapeHtml(item.def) + '</span>';
         }
+
         function renderBibleOutput(bookMeta, refLabel, rawVerseText, versionName) {
             var resultBox = document.getElementById('bibleResultBox'), resultText = document.getElementById('bibleResultText'), fnBox = document.getElementById('strongFootnotesBox');
             document.getElementById('strongPopupCard').style.display = 'none'; resultBox.style.display = 'flex';
@@ -685,47 +703,44 @@
                 if (idx !== -1) { selectedBookIdx = idx; selectedChapter = Math.min(chapNum, BIBLE_BOOKS_META[idx].chapters); selectedVerse = verseStart || 1; updateNavLabels(); readSelectedPassage(!verseStart); return; }
             }
             fetch('https://bible-api.com' + encodeURIComponent(query) + '?translation=' + getCurrentVersionObj().apiCode).then(function(r) { return r.json(); }).then(function(data) {
-                renderBibleOutput({ name: data.reference, test: 'NT' }, '', data.text.trim(), getCurrentVersionObj().name);
-            }).catch(function() { alert('Passagem não encontrada.'); });
-        }
-
-        function insertVerseToSermon(includeStrong) {
-            if (!lastFoundVerse) return;
-            var ta = document.getElementById('sermonContent'), p = lastFoundVerse + (includeStrong && lastFoundFootnotesText ? '\n' + lastFoundFootnotesText : '');
-            ta.value = ta.value ? ta.value + '\n\n' + p : p; saveCurrentSermon();
-        }
-        function projectFoundVerse() { if (lastFoundVerse) sendToProjection(lastFoundVerse); }
-
-        var otBooks = ['genesis','exodo','levitico','numeros','deuteronomio','josue','juizes','rute','1 samuel','2 samuel','1 reis','2 reis','1 cronicas','2 cronicas','esdras','neemias','ester','jo','salmos','proverbios','eclesiastes','cantares','isaias','jeremias','lamentacoes','ezequiel','daniel','oseias','joel','amos','obadias','jonas','miqueias','naum','habacuque','sofonias','ageu','zacarias','malaquias'];
-        var hebrewGematriaMap = {'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400};
-        function computeGematria(t) { var s = 0; for (var i = 0; i < t.length; i++) if (hebrewGematriaMap[t[i]]) s += hebrewGematriaMap[t[i]]; return s; }
-        function calculateCustomGematria() { document.getElementById('customGematriaOut').textContent = 'Valor numérico: ' + computeGematria(document.getElementById('hebrewInput').value); }
-
-        var pardesRef = '';
-        function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
-        function buildPardesAnalysis(bookName, refLabel) {
-            var norm = normalizeStr(bookName), isOT = otBooks.indexOf(norm) !== -1 && bookName.toLowerCase().indexOf('ã') === -1;
-            document.getElementById('pardesPanel').style.display = 'none';
-            document.getElementById('btnOpenPardes').style.display = isOT ? 'block' : 'none';
-            if (!isOT) return;
-            pardesRef = bookName + ' ' + refLabel;
-            var saved = readJSON('ide_pardes')[pardesRef] || {};
-            ['P','R','D','S'].forEach(function(k) { document.getElementById('pardes' + k).value = saved[k] || ''; });
-        }
-        function savePardes() {
-            var all = readJSON('ide_pardes'); all[pardesRef] = {};
-            ['P','R','D','S'].forEach(function(k) { all[pardesRef][k] = document.getElementById('pardes' + k).value; });
-            localStorage.setItem('ide_pardes', JSON.stringify(all));
-        }
-        function togglePardesPanel() { var p = document.getElementById('pardesPanel'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; }
-        function insertPardesToSermon() {
-            var names = { P: 'Peshat', R: 'Remez', D: 'Derash', S: 'Sod' };
-            var lines = Object.keys(names).map(function(k) { var v = document.getElementById('pardes' + k).value.trim(); return v ? '• ' + names[k] + ': ' + v : ''; }).filter(Boolean);
-            if (!lines.length) return alert('Preencha ao menos um campo.');
-            var ta = document.getElementById('sermonContent'), txt = 'ESTUDO PaRDeS (' + pardesRef + '):\n' + lines.join('\n');
-            ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
-        }
-        var BUILTIN_CONCORDANCE = [
+renderBibleOutput({ name: data.reference, test: 'NT' }, '', data.text.trim(), getCurrentVersionObj().name);
+}).catch(function() { alert('Passagem não encontrada.'); });
+}
+function insertVerseToSermon(includeStrong) {
+if (!lastFoundVerse) return;
+var ta = document.getElementById('sermonContent'), p = lastFoundVerse + (includeStrong && lastFoundFootnotesText ? '\n' + lastFoundFootnotesText : '');
+ta.value = ta.value ? ta.value + '\n\n' + p : p; saveCurrentSermon();
+}
+function projectFoundVerse() { if (lastFoundVerse) sendToProjection(lastFoundVerse); }
+var otBooks = ['genesis','exodo','levitico','numeros','deuteronomio','josue','juizes','rute','1 samuel','2 samuel','1 reis','2 reis','1 cronicas','2 cronicas','esdras','neemias','ester','jo','salmos','proverbios','eclesiastes','cantares','isaias','jeremias','lamentacoes','ezequiel','daniel','oseias','joel','amos','obadias','jonas','miqueias','naum','habacuque','sofonias','ageu','zacarias','malaquias'];
+var hebrewGematriaMap = {'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400};
+function computeGematria(t) { var s = 0; for (var i = 0; i < t.length; i++) if (hebrewGematriaMap[t[i]]) s += hebrewGematriaMap[t[i]]; return s; }
+function calculateCustomGematria() { document.getElementById('customGematriaOut').textContent = 'Valor numérico: ' + computeGematria(document.getElementById('hebrewInput').value); }
+var pardesRef = '';
+function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+function buildPardesAnalysis(bookName, refLabel) {
+var norm = normalizeStr(bookName), isOT = otBooks.indexOf(norm) !== -1 && bookName.toLowerCase().indexOf('ã') === -1;
+document.getElementById('pardesPanel').style.display = 'none';
+document.getElementById('btnOpenPardes').style.display = isOT ? 'block' : 'none';
+if (!isOT) return;
+pardesRef = bookName + ' ' + refLabel;
+var saved = readJSON('ide_pardes')[pardesRef] || {};
+['P','R','D','S'].forEach(function(k) { document.getElementById('pardes' + k).value = saved[k] || ''; });
+}
+function savePardes() {
+var all = readJSON('ide_pardes'); all[pardesRef] = {};
+['P','R','D','S'].forEach(function(k) { all[pardesRef][k] = document.getElementById('pardes' + k).value; });
+localStorage.setItem('ide_pardes', JSON.stringify(all));
+}
+function togglePardesPanel() { var p = document.getElementById('pardesPanel'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; }
+function insertPardesToSermon() {
+var names = { P: 'Peshat', R: 'Remez', D: 'Derash', S: 'Sod' };
+var lines = Object.keys(names).map(function(k) { var v = document.getElementById('pardes' + k).value.trim(); return v ? '• ' + names[k] + ': ' + v : ''; }).filter(Boolean);
+if (!lines.length) return alert('Preencha ao menos um campo.');
+var ta = document.getElementById('sermonContent'), txt = 'ESTUDO PaRDeS (' + pardesRef + '):\n' + lines.join('\n');
+ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
+}
+                var BUILTIN_CONCORDANCE = [
             { ref: 'Hebreus 11:1', text: 'Ora, a fé é o firme fundamento das coisas que se esperam, e a prova das coisas que se não veem.' },
             { ref: 'Romanos 10:17', text: 'De sorte que a fé é pelo ouvir, e o ouvir pela palavra de Deus.' },
             { ref: 'Efésios 2:8', text: 'Porque pela graça sois salvos, por meio da fé; e isto não vem de vós, é dom de Deus.' },
@@ -781,15 +796,14 @@
                 card.appendChild(btn);
                 box.appendChild(card);
             });
-        }
-        var BIBLE_CHARACTERS = [
+        }        var BIBLE_CHARACTERS = [
             { name: 'Adão (Homem / Terra)', period: 'Criação (~4000 a.C.)', ref: 'Gênesis 2:7; Romanos 5:14', context: 'Jardim do Éden, antes e logo após a Queda.', summary: 'Primeiro ser humano formado por Deus para governar a criação. Cedeu à tentação e introduziu o pecado e a morte na humanidade.', compare: 'Contraste com Cristo (o Último Adão): Adão perdeu o Éden pela desobediência; Jesus conquistou a vida eterna pela obediência até a cruz (1Co 15:45).', lesson: 'O pecado quebra a comunhão com Deus, mas a graça de Cristo restaura tudo o que foi perdido.' },
             { name: 'Abel (Sopro / Vapor)', period: 'Criação (~3900 a.C.)', ref: 'Gênesis 4:4; Hebreus 11:4', context: 'Primeira geração fora do Éden, início da adoração sacrificial.', summary: 'Pastor de ovelhas que ofereceu a Deus o melhor das primícias de seu rebanho com fé, sendo assassinado por seu irmão Caim.', compare: 'Contraste com Caim: Abel adorou com fé e entrega genuína; Caim ofereceu por obrigação religiosa e nutriu inveja.', lesson: 'Deus avalia primeiro o coração do adorador antes de aceitar a sua oferta.' },
             { name: 'Enoque (Consagrado)', period: 'Pré-Dilúvio (~3300 a.C.)', ref: 'Gênesis 5:24; Hebreus 11:5', context: 'Geração marcada pela violência crescente antes do dilúvio.', summary: 'Andou em íntima comunhão com Deus por trezentos anos e foi trasladado ao céu sem experimentar a morte física.', compare: 'Paralelo com Elias: ambos mantiveram fidelidade em gerações corrompidas e foram arrebatados vivos por Deus (2Rs 2:11).', lesson: 'É possível andar em santidade e intimidade com Deus mesmo em meio a uma cultura distante Dele.' },
             { name: 'Noé (Descanso / Consolo)', period: 'Dilúvio (~2500 a.C.)', ref: 'Gênesis 6:8-9; 2 Pedro 2:5', context: 'Mundo antigo tomado pela corrupção moral e violência extrema.', summary: 'Pregador da justiça que construiu a arca em terra seca por décadas, salvando sua família e preservando a criação.', compare: 'Paralelo com Ló: ambos foram livrados do juízo divino, mas Noé preservou toda a sua casa pela fé, enquanto Ló perdeu tudo em Sodoma.', lesson: 'A obediência paciente à Palavra protege nossa família quando o juízo sobrevém ao mundo.' },
             { name: 'Abraão (Pai de Multidões)', period: 'Patriarcas (~2000 a.C.)', ref: 'Gênesis 12:1-3; Tiago 2:23', context: 'Mesopotâmia (Ur) e Canaã, mundo politeísta e nômade.', summary: 'Chamado para deixar sua parentela e peregrinar rumo à terra prometida. Creu na promessa de um filho na velhice e dispôs-se a entregar Isaque.', compare: 'Contraste com Ló: Abraão escolheu pela fé e deixou Deus escolher sua herança; Ló escolheu pela vista as campinas de Sodoma (Gn 13:10-14).', lesson: 'Quem abre mão do controle visível para confiar nas promessas de Deus nunca sai perdendo.' },
             { name: 'Sara (Princesa)', period: 'Patriarcas (~2000 a.C.)', ref: 'Gênesis 17:15; Hebreus 11:11', context: 'Cultura antiga onde a esterilidade era vista como vergonha social.', summary: 'Esposa de Abraão que esperou décadas pelo cumprimento da promessa, gerando Isaque aos noventa anos pelo poder de Deus.', compare: 'Paralelo com Ana e Isabel: mulheres estéreis que experimentaram o milagre da maternidade para gerar filhos de propósito divino.', lesson: 'O tempo humano pode parecer esgotado, mas Deus continua fiel para cumprir o que prometeu.' },
-            { name: 'Isaque (Riso)', period: 'Patriarcas (~1900 a.C.)', ref: 'Gênesis 22:9; Gênesis 26:12', context: 'Canaã, disputas por poços de água com os filisteus.', summary: 'Filho da promessa que se submeteu ao altar no Monte Moriá e prosperou em meio à seca semearando na terra.', compare: 'Tipologia de Cristo: filho único e amado que carregou a lenha do sacrifício subindo o monte em obediência ao pai (Gn 22:6).', lesson: 'A mansidão e a perseverança vencem as contendas sem precisar revidar na mesma moeda.' },
+            { name: 'Isaque (Riso)', period: 'Patriarcas (~1900 a.C.)', ref: 'Gênesis 22:9; Gênesis 26:12', context: 'Canaã, disputas por poços de água com os filisteus.', summary: 'Filho da promessa que se submeteu ao altar no Monte Moriá e prosperou em meio à seca semeando na terra.', compare: 'Tipologia de Cristo: filho único e amado que carregou a lenha do sacrifício subindo o monte em obediência ao pai (Gn 22:6).', lesson: 'A mansidão e a perseverança vencem as contendas sem precisar revidar na mesma moeda.' },
             { name: 'Jacó / Israel (Suplantador / Príncipe com Deus)', period: 'Patriarcas (~1850 a.C.)', ref: 'Gênesis 28:15; Gênesis 32:28', context: 'Conflitos familiares e exílio em Harã sob o engano de Labão.', summary: 'Homem astuto que lutou por bênçãos à sua maneira até ter um encontro transformador no vale de Jaboque, tornando-se pai das 12 tribos.', compare: 'Contraste com Esaú: Jacó valorizou a primogenitura espiritual apesar de suas falhas; Esaú desprezou o eterno por um prato de lentilhas (Hb 12:16).', lesson: 'Deus precisa quebrar nossa autossuficiência antes de nos dar uma nova identidade.' },
             { name: 'José (Deus Acrescenta)', period: 'Patriarcas / Egito (~1800 a.C.)', ref: 'Gênesis 39:9; Gênesis 50:20', context: 'Egito antigo, transição da escravidão doméstica para o palácio.', summary: 'Traído pelos irmãos, tentado na casa de Potifar e esquecido na prisão, manteve-se íntegro até tornar-se governador do Egito.', compare: 'Paralelo com Daniel: ambos foram exilados em impérios pagãos, mantiveram santidade na juventude e interpretaram sonhos dados por Deus.', lesson: 'A integridade no anonimato da prisão prepara o caráter para governar no palácio.' },
             { name: 'Moisés (Tirado das Águas)', period: 'Êxodo (~1446 a.C.)', ref: 'Êxodo 3:10; Hebreus 11:24-26', context: 'Opressão hebreia no Egito e 40 anos de peregrinação no deserto.', summary: 'Criado no palácio de Faraó, renunciou às riquezas do Egito para libertar Israel, receber a Lei no Sinai e interceder pelo povo.', compare: 'Contraste com Faraó: Moisés humilhou-se diante de Deus e libertou uma nação; Faraó endureceu o coração e destruiu seu próprio reino.', lesson: 'É melhor sofrer com o povo de Deus do que desfrutar dos tesouros passageiros do mundo.' },
@@ -797,15 +811,15 @@
             { name: 'Débora (Abelha)', period: 'Juízes (~1200 a.C.)', ref: 'Juízes 4:4-9; Juízes 5:7', context: 'Opressão cananeia sob o exército de Sísera e carros de ferro.', summary: 'Profetisa e juíza que governou Israel com sabedoria e despertou Baraque para a vitória sobre os opressores.', compare: 'Contraste com Baraque: Débora creu imediatamente na palavra profética; Baraque condicionou sua ida à presença dela.', lesson: 'Deus levanta líderes cheios de sabedoria e coragem quando o povo clama por libertação.' },
             { name: 'Gideão (Cortador / Guerreiro)', period: 'Juízes (~1160 a.C.)', ref: 'Juízes 6:12; Juízes 7:7', context: 'Invasões anuais dos midianitas que destruíam as colheitas de Israel.', summary: 'Homem temeroso chamado no lagar para derrotar um exército numeroso com apenas trezentos homens, cântaros e tochas.', compare: 'Contraste com Sansão: Gideão começou fraco mas venceu pela dependência total de Deus; Sansão nasceu forte mas caiu pela falta de domínio próprio.', lesson: 'Deus reduz nossos recursos humanos para que fique claro que a vitória vem Dele.' },
             { name: 'Rute (Amiga / Companheira)', period: 'Juízes (~1150 a.C.)', ref: 'Rute 1:16; Mateus 1:5', context: 'Período de fome em Belém e crise familiar em Moabe.', summary: 'Viúva moabita que escolheu acompanhar sua sogra Noemi, trabalhando nos campos de Boaz e entrando na genealogia do Messias.', compare: 'Contraste com Orfa: ambas amavam Noemi, mas Orfa voltou aos seus deuses; Rute rompeu com o passado e abraçou o Deus de Israel.', lesson: 'Decisões de lealdade e fé mudam completamente o destino de nossas gerações.' },
-            { name: 'Samuel (Ouvido por Deus)', period: 'Transição Monárquica (~1050 a.C.)', ref: '1 Samuel 3:10; 1 Samuel 7:12', context: 'Declínio espiritual do sacerdócio de Eli e ameaça filisteia.', summary: 'Profeta íntegro dedicado a Deus por sua mãe Ana. Liderou o avivamento em Mizpá e ungiu os reis Saul e Davi.', compare: 'Contraste com os filhos de Eli (Hofni e Fineias): cresceram no mesmo tabernáculo, mas Samuel ouviu a voz de Deus enquanto eles profanaram o altar.', lesson: 'A intimidade com Deus não é herdada automaticamente; exige um ouvido atento e obediente.' },
+            { name: 'Samuel (Ouvido por Deus)', period: 'Transição Monárquica (~1050 a.C.)', ref: '1 Samuel 3:10; 1 Samuel 7:12', context: 'Declínio espiritual do sacerdócio de Eli e ameaça filisteia.', summary: 'Profeta íntegro dedicado a Deus por sua mãe Ana. Liderou o avivamento em Mizpá e ungiu os reis Saul e Davi.', compare: 'Contraste com os filhos de Eli (Hofni e Fineias): cresceram no mesmo tabernáculo, mas Samuel ouviu a voz de Deus enquanto eles profanaram o altar.', lesson: 'Ouvir a voz de Deus requer um coração sensível e pronto para dizer: "Fala, Senhor, porque o teu servo ouve".' },
             { name: 'Davi (Amado)', period: 'Reino Unido (~1010 a.C.)', ref: '1 Samuel 17:45; Salmos 51:10', context: 'Consolidação de Israel como nação e estabelecimento de Jerusalém.', summary: 'Pastor que venceu Golias em nome do Senhor, compôs a maioria dos Salmos e reinou com coração arrependido.', compare: 'Contraste com Saul: ambos pecaram como reis, mas Saul justificou seu erro para manter a aparência diante do povo; Davi confessou e se arrependeu (Sl 51).', lesson: 'O que define um homem segundo o coração de Deus não é a ausência de falhas, mas a sinceridade do arrependimento.' },
             { name: 'Elias (Meu Deus é YHWH)', period: 'Reino Dividido (~870 a.C.)', ref: '1 Reis 18:37; Tiago 5:17', context: 'Idolatria oficial imposta por Acabe e Jezabel no Reino do Norte.', summary: 'Profeta corajoso que orou fechando os céus por três anos e meio e desafiou os profetas de Baal no Monte Carmelo.', compare: 'Paralelo com Eliseu: Elias operou juízo e confronto profético; Eliseu recebeu porção dobrada para operar milagres de restauração e graça.', lesson: 'Homens sujeitos às mesmas paixões que nós podem mover os céus através da oração perseverante.' },
             { name: 'Daniel (Deus é meu Juiz)', period: 'Exílio Babilônico (~605 a.C.)', ref: 'Daniel 1:8; Daniel 6:10', context: 'Cativeiro na Babilônia e transição para o Império Medo-Persa.', summary: 'Jovem nobre que recusou contaminar-se com o banquete real, serviu quatro reis com excelência e sobreviveu à cova dos leões.', compare: 'Paralelo com Sadraque, Mesaque e Abede-Nego: juntos provaram que a fidelidade a Deus na juventude sustenta na fornalha e na cova.', lesson: 'Quem não negocia seus princípios nas pequenas coisas permanece de pé nas grandes provações.' },
-            { name: 'João Batista (Deus é Gracioso)', period: 'Evangelhos (Século I)', ref: 'João 1:29; Mateus 11:11', context: '400 anos de silêncio profético e domínio romano sobre a Judeia.', summary: 'Profeta do deserto que pregou arrependimento, batizou Jesus no Jordão e apontou o Cordeiro de Deus aos seus próprios discípulos.', compare: 'Paralelo com Elias: veio no espírito e poder de Elias (Lc 1:17), confrontando o pecado de governantes sem temer a prisão ou a morte.', lesson: 'O propósito de todo pregador é diminuir para que apenas Cristo apareça.' },
-            { name: 'Maria de Nazaré (Escolhida / Agraciada)', period: 'Evangelhos (Século I)', ref: 'Lucas 1:38; Atos 1:14', context: 'Galileia humilde sob opressão romana e rigor religioso.', summary: 'Serva humilde que aceitou o chamado divino para gerar o Salvador, guardou as palavras no coração e perseverou em oração no Cenáculo.', compare: 'Contraste com Zacarias (pai de João Batista): Zacarias duvidou diante do anjo e ficou mudo; Maria creu na promessa e entoou um cântico de louvor.', lesson: 'A fé verdadeira responde ao impossível de Deus com submissão e adoração.' },
+            { name: 'João Batista (Deus é Gracioso)', period: 'Evangelhos (Século I)', ref: 'João 1:29; Mateus 11:11', context: '400 anos de silêncio profético e domínio romano sobre a Judeia.', summary: 'Profeta precursor que preparou o caminho para o Messias no deserto, pregando o arrependimento e batizando Jesus no Jordão.', compare: 'Paralelo com Elias: veio no espírito e poder de Elias (Lc 1:17), confrontando o pecado de governantes sem temer a prisão ou a morte.', lesson: 'O propósito de todo pregador é diminuir para que apenas Cristo apareça.' },
+            { name: 'Maria de Nazaré (Escolhida / Agraciada)', period: 'Evangelhos (Século I)', ref: 'Lucas 1:38; Atos 1:14', context: 'Galileia humilde sob opressão romana e rigor religioso.', summary: 'Serva humilde que aceitou o chamado divino para gerar o Salvador, guardou as palavras no coração e perseverou em oração no Cenáculo.', compare: 'Contraste com Zacarias (pai de João Batista): Zacarias duvidou diante do anjo e ficou mudo; Maria creu na promessa e entoou um cântico de louvor.', lesson: 'O favor de Deus encontra corações humildes dispostos a dizer: "Cumpra-se em mim segundo a tua palavra".' },
             { name: 'José de Nazaré (Deus Acrescenta)', period: 'Evangelhos (Século I)', ref: 'Mateus 1:19-24', context: 'Lei judaica rigorosa sobre noivado e reputação familiar.', summary: 'Carpinteiro justo e compassivo que obedeceu às direções angélicas em sonhos, protegendo Maria e o menino Jesus no Egito e em Nazaré.', compare: 'Paralelo com José do Egito: ambos foram homens justos guiados por Deus através de sonhos para proteger a família da aliança.', lesson: 'A obediência silenciosa de um pai justo protege o propósito de Deus dentro do lar.' },
             { name: 'Pedro (Rocha)', period: 'Evangelhos / Atos (Século I)', ref: 'Mateus 16:18; Atos 2:14', context: 'Pesca na Galileia e nascimento da Igreja em Jerusalém.', summary: 'Discípulo impetuoso que andou sobre as águas, negou Jesus três vezes, foi restaurado e tornou-se coluna da Igreja.', compare: 'Contraste com Judas Iscariotes: ambos traíram/negaram Jesus, mas Judas cedeu ao remorso sem esperança; Pedro chorou amargamente e voltou para Cristo.', lesson: 'O arrependimento genuíno transforma uma queda vergonhosa em testemunho de restauração.' },
-            { name: 'João Evangelista (Discípulo Amado)', period: 'Igreja Primitiva (Século I)', ref: 'João 13:23; Apocalipse 1:9', context: 'Perseguição imperial romana no final do primeiro século.', summary: 'Apóstolo que permaneceu junto à cruz, cuidou de Maria, escreveu o Evangelho espiritual, três cartas e o Apocalipse em Patmos.', compare: 'Contraste entre seu início e maturidade: começou como "Filho do Trovão" querendo fogo do céu sobre samaritanos (Lc 9:54) e tornou-se o apóstolo do amor.', lesson: 'A convivência diária com Jesus transforma a intolerância em amor maduro.' },
+            { name: 'João Evangelista (Discípulo Amado)', period: 'Igreja Primitiva (Século I)', ref: 'João 13:23; Apocalipse 1:9', context: 'Perseguição imperial romana no final do primeiro século.', summary: 'Apóstolo que permaneceu junto à cruz, cuidou de Maria, escreveu o Evangelho espiritual, três cartas e o Apocalipse na ilha de Patmos.', compare: 'Contraste entre seu início e maturidade: começou como "Filho do Trovão" querendo fogo do céu sobre samaritanos (Lc 9:54) e tornou-se o apóstolo do amor.', lesson: 'A convivência diária com Jesus transforma a intolerância em amor maduro.' },
             { name: 'Marta e Maria de Betânia', period: 'Evangelhos (Século I)', ref: 'Lucas 10:38-42; João 11:25', context: 'Aldeia de Betânia, refúgio de Jesus perto de Jerusalém.', summary: 'Irmãs de Lázaro que hospedaram Jesus e testemunharam sua ressurreição. Representam o equilíbrio entre o serviço e a devoção.', compare: 'Contraste entre as duas irmãs: Marta agitava-se com muitos afazeres; Maria escolheu a boa parte sentando-se aos pés do Mestre para ouvir.', lesson: 'O serviço para Deus nunca deve substituir o tempo de comunhão aos pés de Jesus.' },
             { name: 'Maria Madalena (De Magdala)', period: 'Evangelhos (Século I)', ref: 'Lucas 8:2; João 20:16-18', context: 'Ministério itinerante de Jesus e manhã da Ressurreição.', summary: 'Liberta de sete demônios, sustentou o ministério de Jesus, permaneceu na crucificação e foi a primeira a ver o Cristo ressurreto.', compare: 'Contraste com os discípulos incrédulos: enquanto muitos se esconderam com medo, ela foi ao sepulcro de madrugada e anunciou a ressurreição.', lesson: 'Quem experimenta profunda libertação desenvolve uma gratidão que vence o medo.' },
             { name: 'Zaqueu (Puro / Justo)', period: 'Evangelhos (Século I)', ref: 'Lucas 19:2-10', context: 'Jericó, centro comercial onde publicanos eram desprezados.', summary: 'Chefe dos publicanos que subiu numa figueira para ver Jesus, recebeu o Mestre em casa e restituiu quatro vezes mais a quem defraudara.', compare: 'Contraste com o Jovem Rico: o jovem rico saiu triste por amar suas riquezas (Lc 18:23); Zaqueu abriu mão de metade dos bens com alegria ao encontrar Jesus.', lesson: 'Um encontro real com Jesus muda imediatamente nossa relação com o dinheiro e com o próximo.' },
@@ -817,12 +831,10 @@
             { name: 'Cornélio (Centurião Romano)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 10:1-4; Atos 10:44', context: 'Cesareia Marítima, queda da barreira entre judeus e gentios.', summary: 'Oficial romano piedoso e generoso cujas orações subiram diante de Deus, tornando-se a porta de entrada do Espírito Santo sobre os gentios.', compare: 'Paralelo com o Centurião de Cafarnaum (Mt 8:8): ambos eram militares romanos que demonstraram fé exemplar e humildade diante da palavra de Deus.', lesson: 'Deus não faz acepção de pessoas; Ele responde a todo coração sincero que O busca.' },
             { name: 'Lídia (Comerciante de Púrpura)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 16:14-15; Atos 16:40', context: 'Filipos (Macedônia), entrada do Evangelho no continente europeu.', summary: 'Empresária temente a Deus que ouviu Paulo à beira do rio, foi batizada com toda a sua casa e hospedou a igreja nascente.', compare: 'Paralelo com o Carcereiro de Filipos: no mesmo capítulo, Deus alcançou tanto a empresária culta junto ao rio quanto o carcereiro desesperado na prisão.', lesson: 'Quando o Senhor abre o coração, nossa casa torna-se base de apoio para a obra missionária.' },
             { name: 'Apolo (Eloquente nas Escrituras)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 18:24-28; 1 Coríntios 3:6', context: 'Éfeso e Corinto, necessidade de precisão doutrinária.', summary: 'Pregador fervoroso e conhecedor do Antigo Testamento que aceitou ser instruído por um casal de fabricantes de tendas para pregar Cristo plenamente.', compare: 'Paralelo com Paulo na obra: "Eu plantei, Apolo regou; mas Deus deu o crescimento" (1Co 3:6) — dons diferentes cooperando sem rivalidade.', lesson: 'Quanto maior a eloquência de um pregador, maior deve ser sua humildade para aprender.' },
-            { name: 'Priscila e Áquila (Casal Cooperador)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 18:2-3; Romanos 16:3-4', context: 'Expulsão de judeus de Roma, trabalho missionário em Corinto e Éfeso.', summary: 'Casal que trabalhava com tendas junto a Paulo, arriscou a vida pelo apóstolo, discipulou Apolo e mantinha uma igreja em seu lar.', compare: 'Contraste com Ananias e Safira: ambos eram casais da igreja primitiva; enquanto um casal se uniu para enganar, Priscila e Áquila uniram-se para edificar e ensinar.', lesson: 'Um lar alinhado no propósito de Deus torna-se escola de discipulado para toda a igreja.' },
-            { name: 'Timóteo (Que Honra a Deus)', period: 'Igreja Primitiva (Século I)', ref: '1 Timóteo 4:12; 2 Timóteo 1:5', context: 'Igreja de Éfeso enfrentando falsos ensinos e perseguição.', summary: 'Jovem obreiro instruído na fé por sua mãe Eunice e avó Lóide, tornou-se filho espiritual de Paulo e pastor fiel em Éfeso.', compare: 'Contraste com Demas: enquanto Demas abandonou o ministério amando o presente século (2Tm 4:10), Timóteo permaneceu fiel ao lado de Paulo até o fim.', lesson: 'A constância na Palavra e o exemplo de vida valem mais do que a idade do pregador.' }
-        ];
-
-
-        function initCharactersSelect() {
+{ name: 'Priscila e Áquila (Casal Cooperador)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 18:2-3; Romanos 16:3-4', context: 'Expulsão de judeus de Roma, trabalho missionário em Corinto e Éfeso.', summary: 'Casal que trabalhava com tendas junto a Paulo, arriscou a vida pelo apóstolo, discipulou Apolo e mantinha uma igreja em seu lar.', compare: 'Contraste com Ananias e Safira: ambos eram casais da igreja primitiva; enquanto um casal se uniu para enganar, Priscila e Áquila uniram-se para edificar e ensinar.', lesson: 'Um lar alinhado no propósito de Deus torna-se escola de discipulado para toda a igreja.' },
+{ name: 'Timóteo (Que Honra a Deus)', period: 'Igreja Primitiva (Século I)', ref: '1 Timóteo 4:12; 2 Timóteo 1:5', context: 'Igreja de Éfeso enfrentando falsos ensinos e perseguição.', summary: 'Jovem obreiro instruído na fé por sua mãe Eunice e avó Lóide, tornou-se filho espiritual de Paulo e pastor fiel em Éfeso.', compare: 'Contraste com Demas: enquanto Demas abandonou o ministério amando o presente século (2Tm 4:10), Timóteo permaneceu fiel ao lado de Paulo até o fim.', lesson: 'A constância na Palavra e o exemplo de vida valem mais do que a idade do pregador.' }
+];
+                function initCharactersSelect() {
             filterCharactersSelect();
         }
 
@@ -876,6 +888,7 @@
             ta.value = ta.value ? ta.value + '\n\n' + txt : txt;
             saveCurrentSermon();
         }
+
         function buildGuidedSermon() {
             var type = document.getElementById('builderType').value;
             var theme = document.getElementById('builderTheme').value.trim() || 'A Fidelidade de Deus';
@@ -908,8 +921,211 @@
             if (!win) return alert('Permita pop-ups para gerar o PDF.');
             win.document.write('<!DOCTYPE html><html><head><meta charset="UTF-8"><title>' + escapeHtml(title) + '</title><style>body{font-family:Georgia,serif;padding:40px;color:#111;line-height:1.7;max-width:750px;margin:auto;}h1{border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:6px;font-size:24px;}.meta{color:#555;font-size:14px;margin-bottom:24px;}.body{white-space:pre-wrap;font-size:16px;}</style></head><body><h1>' + escapeHtml(title) + '</h1><div class="meta">Data: ' + escapeHtml(date) + ' • Gerado por IDE Open Source</div><div class="body">' + escapeHtml(content) + '</div><script>window.onload=function(){window.print();};<\/script></body></html>');
             win.document.close();
+        }        var READING_PLAN_365 = [];
+        function generateReadingPlan365() {
+            if (READING_PLAN_365.length) return;
+            var allChapters = [];
+            BIBLE_BOOKS_META.forEach(function(bk, bIdx) {
+                for (var c = 1; c <= bk.chapters; c++) {
+                    allChapters.push({ bookIdx: bIdx, bookName: bk.name, chapter: c });
+                }
+            });
+            var total = allChapters.length, cursor = 0;
+            for (var day = 1; day <= 365; day++) {
+                var targetEnd = Math.round((day * total) / 365);
+                var slice = allChapters.slice(cursor, targetEnd);
+                cursor = targetEnd;
+                READING_PLAN_365.push(slice);
+            }
         }
-        function togglePulpitMode() {
+
+        function getPlanCompletedMap() {
+            return readJSON('ide_reading_plan_done');
+        }
+
+        function updatePlanProgressUI() {
+            var doneMap = getPlanCompletedMap();
+            var count = Object.keys(doneMap).filter(function(k) { return doneMap[k]; }).length;
+            var pct = Math.round((count / 365) * 100);
+            var txtEl = document.getElementById('planProgressText');
+            var barEl = document.getElementById('planProgressBar');
+            if (txtEl) txtEl.textContent = count + ' / 365 (' + pct + '%)';
+            if (barEl) barEl.style.width = pct + '%';
+        }
+
+        function initReadingPlan() {
+            generateReadingPlan365();
+            var sel = document.getElementById('planDaySelect');
+            if (!sel) return;
+            sel.innerHTML = '';
+            var doneMap = getPlanCompletedMap();
+            for (var d = 1; d <= 365; d++) {
+                var opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = (doneMap[d] ? '✅ ' : '⬜ ') + 'Dia ' + d + ' de 365';
+                sel.appendChild(opt);
+            }
+            jumpToTodayPlan();
+            updatePlanProgressUI();
+        }
+
+        function jumpToTodayPlan() {
+            var now = new Date();
+            var startOfYear = new Date(now.getFullYear(), 0, 0);
+            var dayOfYear = Math.min(365, Math.max(1, Math.floor((now - startOfYear) / 86400000)));
+            var sel = document.getElementById('planDaySelect');
+            if (sel) sel.value = dayOfYear;
+            renderReadingPlanDay();
+        }
+
+        function renderReadingPlanDay() {
+            var sel = document.getElementById('planDaySelect');
+            var card = document.getElementById('planDayCard');
+            if (!sel || !card) return;
+            var dayNum = parseInt(sel.value, 10) || 1;
+            var items = READING_PLAN_365[dayNum - 1] || [];
+            var doneMap = getPlanCompletedMap();
+            var isDone = !!doneMap[dayNum];
+
+            var grouped = [];
+            items.forEach(function(it) {
+                var last = grouped[grouped.length - 1];
+                if (last && last.bookIdx === it.bookIdx) last.endChap = it.chapter;
+                else grouped.push({ bookIdx: it.bookIdx, bookName: it.bookName, startChap: it.chapter, endChap: it.chapter });
+            });
+
+            var label = grouped.map(function(g) {
+                return g.bookName + ' ' + (g.startChap === g.endChap ? g.startChap : g.startChap + '–' + g.endChap);
+            }).join(' • ');
+
+            card.innerHTML =
+                '<strong>📅 Leitura do Dia ' + dayNum + ':</strong>' +
+                '<span style="color:#93c5fd; font-weight:600;">' + escapeHtml(label) + '</span>';
+
+            var row = document.createElement('div');
+            row.className = 'grid-2';
+
+            var btnRead = document.createElement('button');
+            btnRead.className = 'primary';
+            btnRead.textContent = '📖 Ler Agora';
+            btnRead.onclick = function() {
+                if (!grouped.length) return;
+                selectedBookIdx = grouped[0].bookIdx;
+                selectedChapter = grouped[0].startChap;
+                selectedVerse = 1;
+                updateNavLabels();
+                var bibleTabBtn = document.querySelectorAll('.tab-btn')[1];
+                if (bibleTabBtn) switchTab('bible', bibleTabBtn);
+                readSelectedPassage(true);
+            };
+
+            var btnToggle = document.createElement('button');
+            btnToggle.className = isDone ? 'success' : '';
+            btnToggle.textContent = isDone ? '✅ Concluído' : '⬜ Marcar Lido';
+            btnToggle.onclick = function() {
+                var map = getPlanCompletedMap();
+                if (map[dayNum]) delete map[dayNum];
+                else map[dayNum] = true;
+                localStorage.setItem('ide_reading_plan_done', JSON.stringify(map));
+                sel.options[dayNum - 1].textContent = (map[dayNum] ? '✅ ' : '⬜ ') + 'Dia ' + dayNum + ' de 365';
+                updatePlanProgressUI();
+                renderReadingPlanDay();
+            };
+
+            row.appendChild(btnRead);
+            row.appendChild(btnToggle);
+            card.appendChild(row);
+        }
+        var THEOLOGY_TERMS = [
+            { term: 'Adoção', orig: 'Huiothesia (Grego: υἱοθεσία)', refs: 'Romanos 8:15; Gálatas 4:5; Efésios 1:5', def: 'Ato gracioso pelo qual Deus recebe os crentes em Sua família como filhos legítimos, concedendo-lhes todos os direitos, privilégios e herança em Cristo.' },
+            { term: 'Aliança (Pacto)', orig: 'Berith (Hebraico) / Diatheke (Grego)', refs: 'Gênesis 15:18; Jeremias 31:31; Hebreus 8:6', def: 'Acordo solene e inviolável estabelecido por Deus com a humanidade, fundamentado em Suas promessas fiéis e selado pelo sangue de Cristo na Nova Aliança.' },
+            { term: 'Arrependimento', orig: 'Metanoia (Grego: μετάνοια)', refs: 'Mateus 3:2; Atos 3:19; 2 Coríntios 7:10', def: 'Mudança profunda de mente, coração e direção de vida; envolve reconhecer o pecado, abandoná-lo com tristeza sincera e voltar-se para Deus em obediência.' },
+            { term: 'Batismo no Espírito Santo', orig: 'Baptizo en Pneumati (Grego)', refs: 'Mateus 3:11; Atos 1:5; Atos 2:4', def: 'Revestimento de poder espiritual concedido por Cristo aos crentes para testemunhar com ousadia, manifestar dons espirituais e edificar a Igreja.' },
+            { term: 'Eclesiologia (Igreja)', orig: 'Ekklesia (Grego: ἐκκλησία)', refs: 'Mateus 16:18; Efésios 1:22-23; 1 Pedro 2:9', def: 'Estudo bíblico sobre a Igreja como o corpo vivo de Cristo formado por todos os regenerados, chamada para adorar a Deus, edificar os santos e pregar o Evangelho.' },
+            { term: 'Eleição e Vocação', orig: 'Ekloge (Grego: ἐκλογή)', refs: 'Efésios 1:4; 1 Tessalonicenses 1:4; 2 Pedro 1:10', def: 'Propósito eterno e soberano de Deus em chamar um povo para a salvação em Cristo, respondido mediante o arrependimento e a fé no Evangelho.' },
+            { term: 'Encarnação', orig: 'Sarx egeneto (Grego: σὰρξ ἐγένετο)', refs: 'João 1:14; Filipenses 2:6-7; 1 Timóteo 3:16', def: 'Mistério glorioso pelo qual o Filho eterno de Deus assumiu plenamente a natureza humana (sem pecado) para habitar entre nós e consumar a redenção.' },
+            { term: 'Escatologia (Últimas Coisas)', orig: 'Eschatos (Grego: ἔσχατος)', refs: 'Mateus 24:30; 1 Tessalonicenses 4:16-17; Apocalipse 21:1-4', def: 'Doutrina bíblica acerca dos eventos finais da história: a volta visível de Cristo, a ressurreição dos mortos, o juízo final e os novos céus e nova terra.' },
+            { term: 'Expiação (Propiciação)', orig: 'Kaphar (Hebraico) / Hilasterion (Grego)', refs: 'Levítico 17:11; Romanos 3:25; 1 João 2:2', def: 'Cobertura e remoção da culpa do pecado mediante o sacrifício substitutivo de Jesus na cruz, satisfazendo a justiça divina e reconciliando o pecador com Deus.' },
+            { term: 'Fé Salvífica', orig: 'Pistis (Grego: πίστις)', refs: 'Habacuque 2:4; Romanos 5:1; Hebreus 11:1, 6', def: 'Confiança viva, pessoal e integral em Jesus Cristo e em Sua obra redentora, indo além da simples aceitação intelectual para produzir obediência.' },
+            { term: 'Glorificação', orig: 'Doxazo (Grego: δοξάζω)', refs: 'Romanos 8:30; 1 Coríntios 15:51-53; Filipenses 3:21', def: 'Etapa final da salvação, na vinda de Cristo, quando os crentes receberão corpos incorruptíveis e serão completamente livres da presença do pecado.' },
+            { term: 'Graça', orig: 'Chen (Hebraico) / Charis (Grego: χάρις)', refs: 'João 1:17; Efésios 2:8-9; Tito 2:11', def: 'Favor imerecido de Deus concedido aos pecadores, tanto para perdoar e salvar gratuitamente quanto para capacitar o cristão a viver em santidade.' },
+            { term: 'Imanência e Transcendência', orig: 'Atributos de Deus', refs: 'Isaías 57:15; Jeremias 23:23-24; Atos 17:27-28', def: 'Transcendência indica que Deus está infinitamente acima de toda a criação; Imanência afirma que Ele está próximo, presente e atuante na história e na vida dos seus filhos.' },
+            { term: 'Inspiração das Escrituras', orig: 'Theopneustos (Grego: θεόπνευστος)', refs: '2 Timóteo 3:16; 2 Pedro 1:20-21', def: 'Ação sobrenatural do Espírito Santo sobre os autores bíblicos, garantindo que o registro escrito seja infalível, verdadeiro e autoridade máxima de fé e prática.' },
+            { term: 'Justificação', orig: 'Dikaioo (Grego: δικαιόω)', refs: 'Romanos 3:24; Romanos 5:1; Gálatas 2:16', def: 'Ato judicial pelo qual Deus declara o pecador arrependido justo diante de Si, não por méritos próprios, mas pela justiça de Cristo imputada mediante a fé.' },
+            { term: 'Onisciência, Onipotência e Onipresença', orig: 'Atributos Incomunicáveis de Deus', refs: 'Salmos 139:1-10; Jeremias 32:17; Hebreus 4:13', def: 'Deus tudo sabe (Onisciência), tudo pode segundo Sua santa vontade (Onipotência) e está presente em todos os lugares ao mesmo tempo (Onipresença).' },
+            { term: 'Pneumatologia (Espírito Santo)', orig: 'Ruach (Hebraico) / Pneuma (Grego)', refs: 'João 14:16-17; Atos 5:3-4; Gálatas 5:22-23', def: 'Doutrina sobre a pessoa e a obra do Espírito Santo, a terceira pessoa da Trindade, que convence do pecado, regenera, habita no crente, consola e distribui dons.' },
+            { term: 'Redenção (Resgate)', orig: 'Gaal (Hebraico) / Apolutrosis (Grego)', refs: 'Efésios 1:7; Colossenses 1:14; 1 Pedro 1:18-19', def: 'Libertação da escravidão do pecado e da condenação mediante o pagamento de um preço infinito: o precioso sangue de Jesus Cristo.' },
+            { term: 'Regeneração (Novo Nascimento)', orig: 'Palingenesia (Grego: παλιγγενεσία)', refs: 'João 3:3-7; 2 Coríntios 5:17; Tito 3:5', def: 'Obra instantânea e secreta do Espírito Santo que implanta nova vida espiritual no pecador, tornando-o nova criatura participante da natureza divina.' },
+            { term: 'Santificação', orig: 'Qadash (Hebraico) / Hagiasmos (Grego)', refs: '1 Tessalonicenses 4:3; Hebreus 12:14; 1 Pedro 1:15-16', def: 'Separação do pecado e consagração a Deus; inicia-se na conversão (posicional) e desenvolve-se diariamente (progressiva) pela Palavra e pelo Espírito Santo.' }
+        ];
+
+        function initTheologyDict() { filterTheologySelect(); }
+        function filterTheologySelect() {
+            var sel = document.getElementById('theologySelect');
+            var q = normalizeStr(document.getElementById('theologySearch') ? document.getElementById('theologySearch').value : '');
+            if (!sel) return;
+            sel.innerHTML = '';
+            THEOLOGY_TERMS.forEach(function(item, i) {
+                var full = normalizeStr(item.term + ' ' + item.orig + ' ' + item.def + ' ' + item.refs);
+                if (!q || full.indexOf(q) !== -1) {
+                    var opt = document.createElement('option'); opt.value = i; opt.textContent = item.term; sel.appendChild(opt);
+                }
+            });
+            renderTheologyTerm();
+        }
+        function renderTheologyTerm() {
+            var sel = document.getElementById('theologySelect'), card = document.getElementById('theologyCard');
+            if (!sel || !sel.options.length) { card.innerHTML = '<span class="helper-text">Nenhum termo encontrado.</span>'; return; }
+            var item = THEOLOGY_TERMS[parseInt(sel.value, 10) || 0];
+            card.innerHTML = '<strong>🎓 ' + escapeHtml(item.term) + '</strong><span style="color:#93c5fd;"><b>Original:</b> ' + escapeHtml(item.orig) + '</span><span>' + escapeHtml(item.def) + '</span><span style="color:#fde047;"><b>📖 Referências:</b> ' + escapeHtml(item.refs) + '</span>';
+        }
+        function insertTheologyToSermon() {
+            var sel = document.getElementById('theologySelect'); if (!sel || !sel.options.length) return;
+            var item = THEOLOGY_TERMS[parseInt(sel.value, 10) || 0];
+            var txt = 'DEFINIÇÃO TEOLÓGICA — ' + item.term.toUpperCase() + ' (' + item.orig + '):\n' + item.def + '\nReferências: ' + item.refs;
+            var ta = document.getElementById('sermonContent'); ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
+        }
+
+        var SERMON_ILLUSTRATIONS = [
+            { title: 'A Bússola e o Norte Magnético', theme: 'Palavra de Deus / Direção', ref: 'Salmos 119:105', story: 'Um navegador perdido em alto-mar pode girar o barco para qualquer direção, mas a agulha da bússola nunca muda de referência; ela sempre aponta para o Norte verdadeiro.', application: 'Nossas emoções e opiniões mudam conforme as tempestades, mas a Palavra de Deus permanece o único ponto fixo para guiar nossas decisões.' },
+            { title: 'O Ourives e o Reflexo na Prata', theme: 'Provação / Santificação', ref: 'Malaquias 3:3', story: 'Um ourives mantém a prata no fogo mais intenso sem tirar os olhos do cadinho. Questionado sobre quando sabe que o metal está puro, ele responde: "Quando eu consigo ver o meu próprio rosto refletido nela."', application: 'Deus nunca abandona Seus filhos no fogo da provação; Ele controla a temperatura até que o caráter de Cristo seja refletido em nós.' },
+            { title: 'O Farol na Tempestade', theme: 'Esperança / Igreja', ref: 'Mateus 5:14', story: 'Um farol não corre pela praia tentando salvar barcos nem toca sirenes ensurdecedoras; ele apenas permanece firme sobre a rocha mantendo sua luz acesa em meio à escuridão.', application: 'A Igreja transforma o mundo quando permanece firmada em Cristo e brilha com testemunho íntegro, mesmo nas noites mais escuras.' },
+            { title: 'As Raízes do Bambu Chinês', theme: 'Perseverança / Fé', ref: 'Gálatas 6:9', story: 'Após plantar a semente do bambu, o agricultor rega o solo por quatro anos sem ver um único broto acima da terra. No quinto ano, o bambu cresce mais de vinte metros em poucas semanas, sustentado pelas raízes profundas que formou em silêncio.', application: 'O tempo de espera e oração silenciosa não é tempo perdido; Deus está aprofundando suas raízes antes de manifestar o crescimento.' },
+{ title: 'A Ponte Paga pelo Construtor', theme: 'Graça / Salvação', ref: 'Efésios 2:8-9', story: 'Um homem tentava nadar contra uma correnteza mortal para alcançar a outra margem, mas sempre era arrastado. Um engenheiro construiu uma ponte segura à custa de enorme sacrifício e colocou uma placa: "Travessia gratuita para quem confiar e atravessar."', application: 'Ninguém atravessa o abismo do pecado pelas próprias forças; a graça oferece gratuitamente a ponte que custou o sangue de Cristo.' },
+{ title: 'O Violino nas Mãos do Mestre', theme: 'Propósito / Rendição', ref: '2 Coríntios 4:7', story: 'Em um leilão, um violino velho e empoeirado quase foi vendido por trocados, até que um grande violinista subiu ao palco, afinou suas cordas e extraiu uma melodia sublime. O instrumento passou a valer uma fortuna.', application: 'O valor de uma vida não está na aparência externa, mas nas mãos do Mestre que a afina e toca através dela.' },
+{ title: 'A Águia e os Ventos Contrários', theme: 'Oração / Renovação', ref: 'Isaías 40:31', story: 'Enquanto outras aves fogem das tempestades, a águia abre suas asas e usa a própria força do vento contrário para ganhar altitude e planar acima das nuvens.', application: 'A oração transforma as pressões e adversidades em impulso espiritual para nos elevar mais perto de Deus.' },
+{ title: 'O Fio de Carvão Longe da Brasa', theme: 'Comunhão / Unidade', ref: 'Hebreus 10:25', story: 'Uma brasa viva retirada da lareira continua brilhando por alguns minutos, mas isolada no chão frio logo perde o calor e vira cinza. Devolvida ao meio das outras brasas, rapidamente volta a arder.', application: 'Nenhum cristão mantém o fervor espiritual isolado da comunhão da igreja; precisamos uns dos outros para permanecer acesos.' },
+{ title: 'O Peso do Copo de Água', theme: 'Perdão / Ansiedade', ref: '1 Pedro 5:7', story: 'Um professor segurou um copo de água e perguntou quanto pesava. Explicou que o peso absoluto não importa, mas o tempo: segurar por um minuto é leve; segurar por um dia inteiro paralisa o braço.', application: 'Guardar mágoas ou preocupações por dias paralisa a alma. Entregue o copo nas mãos de Deus através do perdão e da oração.' },
+{ title: 'A Semente Dentro do Fruto', theme: 'Generosidade / Evangelismo', ref: '2 Coríntios 9:10', story: 'Qualquer pessoa pode contar quantas sementes existem dentro de uma maçã, mas somente Deus pode contar quantas maçãs existem dentro de uma única semente plantada.', application: 'Nunca despreze uma pequena atitude de fé, uma oferta generosa ou uma palavra evangelística semeada com amor.' },
+{ title: 'O Piloto e o Voo por Instrumentos', theme: 'Fé / Confiança', ref: '2 Coríntios 5:7', story: 'Dentro de nuvens densas, o piloto perde totalmente a visão do horizonte e sente sensações enganosas de equilíbrio. Para sobreviver, ele precisa ignorar o que sente e confiar 100% no painel de instrumentos.', application: 'Quando a névoa da dúvida encobre o horizonte, não ande pelo que você sente, mas pelo painel seguro das promessas de Deus.' },
+{ title: 'A Âncora Além do Véu', theme: 'Segurança / Esperança', ref: 'Hebreus 6:19', story: 'Diferente dos navios comuns que lançam a âncora para baixo no fundo do mar, o cristão tem uma âncora lançada para cima, firmada no trono celestial onde Cristo já entrou.', application: 'As ondas podem balançar o barco, mas quem está ancorado em Cristo nunca será levado à deriva.' }
+];
+function initIllustrations() { filterIllustrationsSelect(); }
+function filterIllustrationsSelect() {
+var sel = document.getElementById('illustrationSelect');
+var q = normalizeStr(document.getElementById('illustrationSearch') ? document.getElementById('illustrationSearch').value : '');
+if (!sel) return;
+sel.innerHTML = '';
+SERMON_ILLUSTRATIONS.forEach(function(item, i) {
+var full = normalizeStr(item.title + ' ' + item.theme + ' ' + item.story + ' ' + item.application);
+if (!q || full.indexOf(q) !== -1) {
+var opt = document.createElement('option'); opt.value = i; opt.textContent = item.title + ' (' + item.theme + ')'; sel.appendChild(opt);
+}
+});
+renderIllustrationCard();
+}
+function renderIllustrationCard() {
+var sel = document.getElementById('illustrationSelect'), card = document.getElementById('illustrationCard');
+if (!sel || !sel.options.length) { card.innerHTML = 'Nenhuma ilustração encontrada.'; return; }
+var item = SERMON_ILLUSTRATIONS[parseInt(sel.value, 10) || 0];
+card.innerHTML = '💡 ' + escapeHtml(item.title) + 'Tema: ' + escapeHtml(item.theme) + ' • Base: ' + escapeHtml(item.ref) + '' + escapeHtml(item.story) + '🎯 Aplicação: ' + escapeHtml(item.application) + '';
+}
+function insertIllustrationToSermon() {
+var sel = document.getElementById('illustrationSelect'); if (!sel || !sel.options.length) return;
+var item = SERMON_ILLUSTRATIONS[parseInt(sel.value, 10) || 0];
+var txt = 'ILUSTRAÇÃO — ' + item.title.toUpperCase() + ' (' + item.ref + '):\n' + item.story + '\nAplicação: ' + item.application;
+var ta = document.getElementById('sermonContent'); ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
+}        function togglePulpitMode() {
             var isClean = document.body.classList.toggle('pulpit-clean-mode');
             document.getElementById('sermonContent').readOnly = isClean;
             var btn = document.getElementById('btnPulpitMode');
@@ -992,15 +1208,14 @@
             if (!tid || !peer) return alert('Informe o código do PC.');
             remoteConnection = peer.connect(tid);
             remoteConnection.on('open', function() { document.getElementById('peerStatusText').textContent = 'Conectado a ' + tid; });
-        }
-        var sermons = [];
+        }        var sermons = [];
         try { sermons = JSON.parse(localStorage.getItem('ide_opensource_sermons')) || []; } catch (e) {}
         function today() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().split('T')[0]; }
         var currentId = null, currentFontSize = parseInt(localStorage.getItem('ide_font'), 10) || 20;
 
         function initApp() {
             if (isProjectionMode) return;
-            initDailyMeditation(); updateNavLabels(); loadAllOfflineBibles(); initCharactersSelect(); changeFontSize(0);
+            initDailyMeditation(); updateNavLabels(); loadAllOfflineBibles(); initCharactersSelect(); initReadingPlan(); initTheologyDict(); initIllustrations(); changeFontSize(0);
             if (!sermons.length) {
                 sermons.push({ id: Date.now(), title: 'Exemplo: A Fé que Move Montanhas', date: today(), content: 'INTRODUÇÃO:\nO que significa confiar em Deus.\n\n"Se tiverdes fé como um grão de mostarda, direis a este monte: Passa daqui para acolá, e há de passar." (Mateus 17:20)\n\nCONCLUSÃO:\nOlhe para o tamanho do seu Deus.' });
                 saveAllToStorage();
