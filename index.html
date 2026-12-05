@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#090d16">
-    <meta name="description" content="IDE Open Source v5.0: assistente de pregação moderno, Bíblias offline, Strong, Concordância, Personagens, Dicionário Teológico e Projeção.">
+    <meta name="theme-color" content="#070b14">
+    <meta name="description" content="IDE Open Source v6.0: estúdio de pregação, Bíblias offline, Strong, Hebraico Transliterado, PaRDeS, Biblioteca e Projeção.">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>IDE Open Source v5.0 — Estúdio de Púlpito & Projeção</title>
+    <title>IDE Open Source v6.0 — Estúdio de Púlpito & Projeção</title>
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-192.png">
@@ -23,6 +23,9 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
         body { background: radial-gradient(circle at top right, #111c38 0%, var(--bg-dark) 60%); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
         #splashScreen { position: fixed; inset: 0; background: radial-gradient(circle at center, #1e293b 0%, #070b14 100%); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; transition: opacity 0.4s ease, visibility 0.4s ease; }
         #splashScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
         .splash-logo { font-size: 3.4rem; }
@@ -30,7 +33,7 @@
         .splash-bar { width: 220px; height: 4px; background: #1f2937; border-radius: 99px; overflow: hidden; }
         .splash-progress { width: 0%; height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); animation: loadBar 0.8s ease-out forwards; }
         @keyframes loadBar { to { width: 100%; } }
-        header { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0,0,0,0.4); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        header { background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); box-shadow: 0 4px 24px rgba(0,0,0,0.4); padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.05rem; }
         .badge-gpl { font-size: 0.68rem; background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); padding: 2px 8px; border-radius: 99px; }
         .timer-box { display: flex; align-items: center; gap: 6px; background: var(--bg-input); padding: 5px 10px; border-radius: 10px; border: 1px solid var(--border); }
@@ -39,14 +42,15 @@
         .timer-display.danger { color: var(--danger); }
         button { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); padding: 8px 11px; min-height: 36px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.15s ease; }
         button:hover { background: #334155; }
+        button:active { transform: scale(0.96); filter: brightness(1.15); }
         button.primary { background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; }
         button.success { background: linear-gradient(135deg, #10b981, #059669); border: none; color: #022c22; }
         button.gold { background: linear-gradient(135deg, #eab308, #ca8a04); border: none; color: #1c1917; }
         button.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
         #btnInstallApp { display: none; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 1px solid #60a5fa; color: #fff; }
         .daily-bar { background: linear-gradient(90deg, rgba(30, 58, 138, 0.45), rgba(15, 23, 42, 0.95)); border-bottom: 1px solid var(--border); padding: 8px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.84rem; }
-        main { display: grid; grid-template-columns: 370px 1fr 320px; flex: 1; overflow: hidden; }
-        @media (max-width: 980px) { main { grid-template-columns: 1fr; overflow-y: auto; } body { overflow: auto; height: auto; } }
+        main { display: grid; grid-template-columns: 375px 1fr 320px; flex: 1; overflow: hidden; }
+        @media (max-width: 980px) { main { grid-template-columns: 1fr; overflow-y: auto; } body { overflow: auto; height: auto; padding-bottom: 68px; } }
         .column { padding: 14px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 11px; overflow-y: auto; }
         h2 { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
         .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--bg-input); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
@@ -81,24 +85,31 @@
         .picker-grid-nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
         .picker-item-btn { padding: 6px 4px; min-height: 32px; font-size: 0.76rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 6px; }
         .picker-item-btn.selected { background: #2563eb; border-color: #60a5fa; color: #fff; }
-        .verse-result { background: var(--bg-input); padding: 13px; border-radius: 10px; font-size: 0.92rem; line-height: 1.68; border-left: 4px solid var(--accent); max-height: 230px; overflow-y: auto; }
-        .strong-word { border-bottom: 1px dashed var(--gold); color: #fef08a; cursor: pointer; padding: 0 2px; border-radius: 3px; }
+        .verse-result { background: var(--bg-input); padding: 13px; border-radius: 10px; font-size: 0.94rem; line-height: 1.72; border-left: 4px solid var(--accent); max-height: 230px; overflow-y: auto; font-family: 'Georgia', 'Times New Roman', serif; letter-spacing: 0.01em; }
+        .strong-word { border-bottom: 1px dashed var(--gold); color: #fef08a; cursor: pointer; padding: 0 2px; border-radius: 3px; font-family: 'Georgia', serif; }
         .strong-word:hover, .strong-word.active-word { background: rgba(234, 179, 8, 0.25); }
         .strong-sup { font-size: 0.66rem; color: var(--gold); font-weight: 800; margin-left: 1px; }
         .strong-popup-card { background: rgba(234, 179, 8, 0.14); border: 1px solid rgba(234, 179, 8, 0.45); border-radius: 8px; padding: 10px; font-size: 0.8rem; display: none; flex-direction: column; gap: 4px; }
-        .strong-footnotes { background: rgba(15, 23, 42, 0.9); border: 1px solid var(--border); border-top: 2px solid var(--gold); border-radius: 8px; padding: 10px; font-size: 0.78rem; max-height: 165px; overflow-y: auto; display: none; flex-direction: column; gap: 5px; }
+        .strong-footnotes { background: rgba(15, 23, 42, 0.95); border: 1px solid var(--border); border-top: 2px solid var(--gold); border-radius: 8px; padding: 10px; font-size: 0.78rem; max-height: 185px; overflow-y: auto; display: none; flex-direction: column; gap: 5px; }
         .pardes-panel { background: rgba(234, 179, 8, 0.08); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 10px; padding: 12px; display: none; flex-direction: column; gap: 8px; font-size: 0.82rem; }
         .pardes-item { background: rgba(0,0,0,0.35); padding: 8px; border-radius: 6px; display: flex; flex-direction: column; gap: 4px; }
         .gematria-badge { background: rgba(234, 179, 8, 0.2); color: #fde047; padding: 7px 10px; border-radius: 6px; font-weight: 700; text-align: center; }
         .qr-wrapper { background: #fff; padding: 12px; border-radius: 10px; display: flex; justify-content: center; align-items: center; margin: 4px auto; min-height: 174px; min-width: 174px; color: #000; }
         .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; background: var(--bg-panel); padding: 8px; border-radius: 10px; border: 1px solid var(--border); align-items: center; }
         input[type="text"], input[type="date"], input[type="number"], select, textarea { background: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 8px 10px; border-radius: 8px; width: 100%; font-size: 0.86rem; outline: none; }
-        textarea#sermonContent { flex: 1; min-height: 350px; line-height: 1.75; font-size: var(--pulpit-font-size); resize: none; background: rgba(5, 8, 16, 0.75); border-radius: 12px; padding: 16px; }
+        textarea#sermonContent { flex: 1; min-height: 350px; line-height: 1.75; font-size: var(--pulpit-font-size); resize: none; background: rgba(5, 8, 16, 0.75); border-radius: 12px; padding: 16px; font-family: 'Georgia', 'Times New Roman', serif; }
         #screenEdgeAlert { position: fixed; inset: 0; pointer-events: none; z-index: 9000; transition: box-shadow 0.5s ease; }
         #screenEdgeAlert.glow-warning { box-shadow: inset 0 0 32px 8px rgba(245, 158, 11, 0.75); animation: pulseAmber 2s infinite ease-in-out; }
         #screenEdgeAlert.glow-danger { box-shadow: inset 0 0 48px 12px rgba(239, 68, 68, 0.9); animation: pulseRed 1s infinite ease-in-out; }
         @keyframes pulseAmber { 0%, 100% { box-shadow: inset 0 0 22px 4px rgba(245, 158, 11, 0.45); } 50% { box-shadow: inset 0 0 42px 12px rgba(245, 158, 11, 0.88); } }
         @keyframes pulseRed { 0%, 100% { box-shadow: inset 0 0 30px 6px rgba(239, 68, 68, 0.55); } 50% { box-shadow: inset 0 0 60px 16px rgba(239, 68, 68, 0.98); } }
+        #mobileBottomNav { display: none; }
+        @media (max-width: 980px) {
+            #mobileBottomNav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: rgba(7, 11, 20, 0.95); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-top: 1px solid rgba(255, 255, 255, 0.12); z-index: 8500; padding: 4px 6px; }
+            .m-nav-btn { background: transparent; border: none; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 0.68rem; color: var(--text-muted); min-height: 52px; padding: 4px; }
+            .m-nav-btn span.m-icon { font-size: 1.25rem; line-height: 1; }
+            .m-nav-btn.active { color: #60a5fa; background: rgba(59, 130, 246, 0.14); font-weight: 700; }
+        }
         .slide-card { cursor: pointer; transition: transform 0.16s ease, border-color 0.2s ease; }
         .slide-card:hover { transform: translateY(-2px); border-color: rgba(96, 165, 250, 0.5); }
         .slide-card.live { border-color: var(--success); box-shadow: 0 0 0 1px var(--success); background: rgba(16, 185, 129, 0.12); }
@@ -119,7 +130,7 @@
         body.projection-mode.theme-blue { background: radial-gradient(circle at center, #1e3a8a 0%, #090d16 100%); color: #f8fafc; }
         body.projection-mode.theme-royal { background: radial-gradient(circle at center, #3b0764 0%, #09090b 100%); color: #fef08a; }
         body.projection-mode.theme-light { background: radial-gradient(circle at center, #fff 0%, #e2e8f0 100%); color: #0f172a; }
-        body.projection-mode header, body.projection-mode main, body.projection-mode .daily-bar, body.projection-mode #splashScreen, body.projection-mode #screenEdgeAlert { display: none !important; }
+        body.projection-mode header, body.projection-mode main, body.projection-mode .daily-bar, body.projection-mode #splashScreen, body.projection-mode #screenEdgeAlert, body.projection-mode #mobileBottomNav { display: none !important; }
         #projectionScreen { display: none; width: 100%; height: 100%; flex-direction: column; justify-content: center; align-items: center; gap: 24px; cursor: pointer; }
         body.projection-mode #projectionScreen { display: flex; }
         #projectedText { font-size: clamp(2rem, 4.8vw, 5.2rem); font-weight: 700; line-height: 1.35; max-width: 92%; white-space: pre-wrap; }
@@ -132,8 +143,8 @@
 
     <div id="splashScreen">
         <div class="splash-logo">📖</div>
-        <div class="splash-title">IDE OPEN SOURCE v5.0</div>
-        <div class="helper-text">Estúdio de Púlpito • Strong • Estudo &amp; Projeção</div>
+        <div class="splash-title">IDE OPEN SOURCE v6.0</div>
+        <div class="helper-text">Estúdio de Púlpito • Strong • Hebraico • Biblioteca &amp; Projeção</div>
         <div class="splash-bar"><div class="splash-progress"></div></div>
     </div>
 
@@ -187,10 +198,10 @@
             </div>
 
             <div id="tab-bible" class="tab-content">
-                <h2>Leitor Bíblico &amp; Strong</h2>
+                <h2>Leitor Bíblico &amp; Exegese</h2>
                 <div class="box-card">
                     <div class="bible-nav-buttons">
-                        <button id="btnPickVersion" class="nav-step-btn" onclick="toggleBiblePicker('version')"><span class="nav-step-label">1. Bíblia</span><span id="lblSelectedVersion" class="nav-step-val">Bíblia NVI (PT)</span></button>
+                        <button id="btnPickVersion" class="nav-step-btn" onclick="toggleBiblePicker('version')"><span class="nav-step-label">1. Bíblia</span><span id="lblSelectedVersion" class="nav-step-val">Almeida ARC (PT)</span></button>
                         <button id="btnPickBook" class="nav-step-btn" onclick="toggleBiblePicker('book')"><span class="nav-step-label">2. Livro</span><span id="lblSelectedBook" class="nav-step-val">Gênesis</span></button>
                         <button id="btnPickChapter" class="nav-step-btn" onclick="toggleBiblePicker('chapter')"><span class="nav-step-label">3. Capítulo</span><span id="lblSelectedChapter" class="nav-step-val">Cap. 1</span></button>
                         <button id="btnPickVerse" class="nav-step-btn" onclick="toggleBiblePicker('verse')"><span class="nav-step-label">4. Versículo</span><span id="lblSelectedVerse" class="nav-step-val">Verso 1</span></button>
@@ -203,7 +214,7 @@
                     <span id="bibleStatusBadge" class="helper-text">⚠️ Versão offline não baixada</span>
                     <button id="btnDownloadBible" onclick="downloadSelectedBible()">⬇ Baixar Bíblia Offline</button>
                     <label class="file-btn">📂 Importar JSON Bíblia / Strong<input type="file" accept=".json" style="display:none;" onchange="importBible(event)"></label>
-                    <span id="bibleLicenseNote" class="helper-text">Licença: Português Moderno.</span>
+                    <span id="bibleLicenseNote" class="helper-text">Licença: Almeida Revista e Corrigida (Local / Livre).</span>
                 </div>
                 <div class="row-gap" style="flex-wrap: nowrap;">
                     <input type="text" id="bibleQuery" placeholder="Ex: João 3:16 ou Sl 23" onkeydown="if(event.key==='Enter') searchBible()">
@@ -213,21 +224,28 @@
                     <div id="bibleResultText" class="verse-result"></div>
                     <div id="strongPopupCard" class="strong-popup-card"></div>
                     <div id="strongFootnotesBox" class="strong-footnotes"></div>
+                    <div id="crossRefsBox" class="strong-footnotes" style="border-top-color: #60a5fa;"></div>
                     <div class="grid-2">
                         <button onclick="insertVerseToSermon(false)">➕ Texto no Esboço</button>
                         <button onclick="insertVerseToSermon(true)">📝 + Notas Strong</button>
                     </div>
-                    <button class="primary" onclick="projectFoundVerse()">📺 Projetar Passagem</button>
-                    <button id="btnOpenPardes" class="gold" style="display:none;" onclick="togglePardesPanel()">🕎 Estudo PaRDeS &amp; Guematria (AT)</button>
+                    <div class="grid-2">
+                        <button class="primary" onclick="projectFoundVerse()">📺 Projetar</button>
+                        <button onclick="showCrossReferences()">🔗 Ref. Cruzadas</button>
+                    </div>
+                    <button id="btnOpenPardes" class="gold" onclick="togglePardesPanel()">🕎 Estudo Exegético PaRDeS</button>
                 </div>
                 <div id="pardesPanel" class="pardes-panel">
-                    <strong>🕎 Roteiro PaRDeS (AT)</strong>
-                    <div class="pardes-item"><strong>P — Peshat (literal)</strong><input type="text" id="pardesP" oninput="savePardes()"></div>
-                    <div class="pardes-item"><strong>R — Remez (alusão)</strong><input type="text" id="pardesR" oninput="savePardes()"></div>
-                    <div class="pardes-item"><strong>D — Derash (interpretação)</strong><input type="text" id="pardesD" oninput="savePardes()"></div>
-                    <div class="pardes-item"><strong>S — Sod (sentido profundo)</strong><input type="text" id="pardesS" oninput="savePardes()"></div>
+                    <div class="row-gap" style="justify-content: space-between;">
+                        <strong>🕎 Roteiro Exegético PaRDeS</strong>
+                        <button class="primary" style="padding: 4px 8px; min-height: 28px; font-size: 0.72rem;" onclick="autoFillPardesHints()">✨ Sugerir Base</button>
+                    </div>
+                    <div class="pardes-item"><strong>P — Peshat (Sentido Literal &amp; Histórico)</strong><span class="helper-text">O que o texto diz exatamente no contexto original?</span><input type="text" id="pardesP" oninput="savePardes()"></div>
+                    <div class="pardes-item"><strong>R — Remez (Alusão &amp; Tipologia)</strong><span class="helper-text">Com quais outros textos ou símbolos bíblicos ele se conecta?</span><input type="text" id="pardesR" oninput="savePardes()"></div>
+                    <div class="pardes-item"><strong>D — Derash (Aplicação &amp; Ensino Prático)</strong><span class="helper-text">Qual lição prática e espiritual se aplica à Igreja hoje?</span><input type="text" id="pardesD" oninput="savePardes()"></div>
+                    <div class="pardes-item"><strong>S — Sod (Verdade Profunda &amp; Revelação)</strong><span class="helper-text">O que este texto revela sobre o plano eterno de Deus?</span><input type="text" id="pardesS" oninput="savePardes()"></div>
                     <div id="gematriaVerseResult" class="gematria-badge" style="display:none;"></div>
-                    <button class="gold" onclick="insertPardesToSermon()">📋 Inserir Estudo no Esboço</button>
+                    <button class="gold" onclick="insertPardesToSermon()">📋 Inserir Estudo PaRDeS no Esboço</button>
                 </div>
                 <div class="box-card">
                     <span class="helper-text">🔢 Calculadora de Guematria (Hebraico)</span>
@@ -247,6 +265,16 @@
                             <button class="primary" onclick="runConcordanceSearch()">Buscar</button>
                         </div>
                         <div id="concordanceResults" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+                    </div>
+                </details>
+
+                <details class="study-accordion">
+                    <summary>🏛️ Biblioteca, Guias &amp; Enciclopédias (Diretório)</summary>
+                    <div class="accordion-body">
+                        <span class="helper-text">Consulta direta aos livros e guias da pasta /biblioteca/:</span>
+                        <select id="libraryBookSelect" onchange="loadLibraryBook()"></select>
+                        <input type="text" id="librarySearchInput" placeholder="🔍 Pesquisar assunto, doutrina ou ilustração..." oninput="searchLibraryBook()">
+                        <div id="libraryResultsBox" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
                     </div>
                 </details>
 
@@ -359,10 +387,17 @@
         </section>
     </main>
 
+    <nav id="mobileBottomNav">
+        <button class="m-nav-btn active" onclick="mobileGoTo('bible', this)"><span class="m-icon">📜</span>Bíblia</button>
+        <button class="m-nav-btn" onclick="mobileGoTo('study', this)"><span class="m-icon">📚</span>Estudo</button>
+        <button class="m-nav-btn" onclick="mobileGoTo('editor', this)"><span class="m-icon">✍️</span>Esboço</button>
+        <button class="m-nav-btn" onclick="mobileGoTo('slides', this)"><span class="m-icon">📺</span>Telão</button>
+    </nav>
+
     <div id="projectionScreen" onclick="toggleFullscreenMobile()">
         <div id="projectedText"></div>
         <div id="projectedRef"></div>
-        <div id="projectionHint">IDE Open Source v5.0 (GPLv3) • Toque na tela ou pressione F11 para Tela Cheia</div>
+        <div id="projectionHint">IDE Open Source v6.0 (GPLv3) • Toque na tela ou pressione F11 para Tela Cheia</div>
     </div>
     <script>
         window.addEventListener('load', function() {
@@ -454,38 +489,10 @@
         function projectDailyVerse() { sendToProjection(currentDailyVerse); }
 
         var PUBLIC_BIBLES = [
-            {
-                id: 'arc',
-                name: 'Almeida ARC (PT)',
-                license: 'Almeida Revista e Corrigida (Local / Livre)',
-                apiCode: 'almeida',
-                url: './pt_arc.json',
-                fallbackUrl: 'https://githubusercontent.com'
-            },
-            {
-                id: 'aa',
-                name: 'Almeida Clássica (PT)',
-                license: 'Domínio Público — João Ferreira de Almeida',
-                apiCode: 'almeida',
-                url: './pt_aa.json',
-                fallbackUrl: 'https://githubusercontent.com'
-            },
-            {
-                id: 'kjv',
-                name: 'King James KJV (EN)',
-                license: 'Domínio Público — King James Version',
-                apiCode: 'kjv',
-                url: './en_kjv.json',
-                fallbackUrl: 'https://githubusercontent.com'
-            },
-            {
-                id: 'web',
-                name: 'Basic English BBE (EN)',
-                license: 'Domínio Público — Bible in Basic English',
-                apiCode: 'bbe',
-                url: './en_bbe.json',
-                fallbackUrl: 'https://githubusercontent.com'
-            }
+            { id: 'arc', name: 'Almeida ARC (PT)', license: 'Almeida Revista e Corrigida (Local / Livre)', apiCode: 'almeida', url: './pt_arc.json', fallbackUrl: 'https://githubusercontent.com' },
+            { id: 'aa', name: 'Almeida Clássica (PT)', license: 'Domínio Público — João Ferreira de Almeida', apiCode: 'almeida', url: './pt_aa.json', fallbackUrl: 'https://githubusercontent.com' },
+            { id: 'kjv', name: 'King James KJV (EN)', license: 'Domínio Público — King James Version', apiCode: 'kjv', url: './en_kjv.json', fallbackUrl: 'https://githubusercontent.com' },
+            { id: 'web', name: 'Basic English BBE (EN)', license: 'Domínio Público — Bible in Basic English', apiCode: 'bbe', url: './en_bbe.json', fallbackUrl: 'https://githubusercontent.com' }
         ];
         var BIBLE_BOOKS_META = [
             { name: 'Gênesis', en: 'Genesis', abbrev: 'gn', chapters: 50, test: 'OT' }, { name: 'Êxodo', en: 'Exodus', abbrev: 'ex', chapters: 40, test: 'OT' },
@@ -522,36 +529,29 @@
             { name: '2 João', en: '2 John', abbrev: '2jo', chapters: 1, test: 'NT' }, { name: '3 João', en: '3 John', abbrev: '3jo', chapters: 1, test: 'NT' },
             { name: 'Judas', en: 'Jude', abbrev: 'jd', chapters: 1, test: 'NT' }, { name: 'Apocalipse', en: 'Revelation', abbrev: 'ap', chapters: 22, test: 'NT' }
         ];
-
         var STRONG_LEXICON = [
-            { code: 'H7225', test: 'OT', words: ['principio', 'primicias', 'beginning'], orig: 'רֵאשִׁית', translit: 'reshith', def: 'Princípio, primeiro, primícias.' },
-            { code: 'H1254', test: 'OT', words: ['criou', 'criar', 'created'], orig: 'בָּרָא', translit: 'bara', def: 'Criar do nada (atividade exclusiva de Deus).' },
-            { code: 'H430', test: 'OT', words: ['deus', 'deuses', 'god'], orig: 'אֱלֹהִים', translit: 'Elohim', def: 'Deus Supremo, Criador, Juiz.' },
-            { code: 'H8064', test: 'OT', words: ['ceus', 'ceu', 'heaven'], orig: 'שָׁמַיִם', translit: 'shamayim', def: 'Céus, firmamento visível.' },
-            { code: 'H776', test: 'OT', words: ['terra', 'earth', 'land'], orig: 'אֶרֶץ', translit: 'erets', def: 'Terra, mundo habitado, solo.' },
-            { code: 'H7307', test: 'OT', words: ['espirito', 'vento', 'sopro', 'spirit'], orig: 'רוּחַ', translit: 'ruach', def: 'Espírito, sopro divino, vento, fôlego de vida.' },
-            { code: 'H216', test: 'OT', words: ['luz', 'light'], orig: 'אוֹר', translit: 'or', def: 'Luz, iluminação, clareza.' },
-            { code: 'H3068', test: 'OT', words: ['senhor', 'jeova', 'lord'], orig: 'יְהוָה', translit: 'YHWH', def: 'O Nome próprio do Eterno ("Eu Sou o que Sou").' },
-            { code: 'H7462', test: 'OT', words: ['pastor', 'apascenta', 'shepherd'], orig: 'רָעָה', translit: 'raah', def: 'Pastorear, cuidar, guiar o rebanho.' },
-            { code: 'H7965', test: 'OT', words: ['paz', 'peace'], orig: 'שָׁלוֹם', translit: 'shalom', def: 'Paz plena, integridade, harmonia.' },
-            { code: 'H2617', test: 'OT', words: ['misericordia', 'benignidade', 'bondade', 'mercy'], orig: 'חֶסֶד', translit: 'chesed', def: 'Amor leal, misericórdia pactual.' },
-            { code: 'G3056', test: 'NT', words: ['palavra', 'verbo', 'word'], orig: 'λόγος', translit: 'logos', def: 'Palavra, razão divina, o Verbo.' },
-            { code: 'G2316', test: 'NT', words: ['deus', 'god'], orig: 'θεός', translit: 'theos', def: 'Deus, a Divindade Suprema.' },
-            { code: 'G26', test: 'NT', words: ['amor', 'love'], orig: 'ἀγάπη', translit: 'agape', def: 'Amor incondicional, sacrificial e divino.' },
-            { code: 'G25', test: 'NT', words: ['amou', 'amar', 'ama', 'loved'], orig: 'ἀγαπάω', translit: 'agapao', def: 'Amar com devoção plena.' },
-            { code: 'G2889', test: 'NT', words: ['mundo', 'world'], orig: 'κόσμος', translit: 'kosmos', def: 'Mundo, ordem criada, humanidade.' },
-            { code: 'G3439', test: 'NT', words: ['unigenito', 'begotten'], orig: 'μονογενής', translit: 'monogenes', def: 'Único em seu gênero, unigênito.' },
-            { code: 'G4100', test: 'NT', words: ['cre', 'crer', 'creia', 'believeth', 'believe'], orig: 'πιστεύω', translit: 'pisteuo', def: 'Crer, confiar plenamente.' },
-            { code: 'G4102', test: 'NT', words: ['fe', 'faith'], orig: 'πίστις', translit: 'pistis', def: 'Fé, convicção firme.' },
-            { code: 'G5485', test: 'NT', words: ['graca', 'grace'], orig: 'χάρις', translit: 'charis', def: 'Graça, favor imerecido de Deus.' },
-            { code: 'G1515', test: 'NT', words: ['paz', 'peace'], orig: 'εἰρήνη', translit: 'eirene', def: 'Paz, reconciliação com Deus.' },
-            { code: 'G4151', test: 'NT', words: ['espirito', 'spirit'], orig: 'πνεῦμα', translit: 'pneuma', def: 'Espírito, o Espírito Santo.' },
-            { code: 'G2222', test: 'NT', words: ['vida', 'life'], orig: 'ζωή', translit: 'zoe', def: 'Vida plena, vida eterna.' },
-            { code: 'G166', test: 'NT', words: ['eterna', 'eterno', 'eternal'], orig: 'αἰώνιος', translit: 'aionios', def: 'Eterno, sem fim.' },
-            { code: 'G2962', test: 'NT', words: ['senhor', 'lord'], orig: 'κύριος', translit: 'kyrios', def: 'Senhor, Mestre, Soberano.' },
-            { code: 'G2424', test: 'NT', words: ['jesus'], orig: 'Ἰησοῦς', translit: 'Iesous', def: 'Jesus ("YHWH salva"), o Salvador.' },
-            { code: 'G5547', test: 'NT', words: ['cristo', 'christ'], orig: 'Χριστός', translit: 'Christos', def: 'Cristo, o Ungido, o Messias.' },
-            { code: 'G225', test: 'NT', words: ['verdade', 'truth'], orig: 'ἀλήθεια', translit: 'aletheia', def: 'Verdade revelada, realidade divina.' }
+            { code: 'H3378', test: 'OT', words: ['jerubaal'], orig: 'יְרֻבַּעַל', translit: 'Yerubbaal', def: 'Literal: "Que Baal contenda por si mesmo" (nome dado a Gideão após derrubar o altar pagão).', second: 'Segundo Sentido: Confronto espiritual dentro de casa — antes de vencer inimigos externos, o chamado exige derrubar os altares ocultos da família.' },
+            { code: 'H6084', test: 'OT', words: ['ofra'], orig: 'עָפְרָה', translit: 'Ophrah', def: 'Literal: "Filhote de gazela" ou "Pó/Terra"; cidade da tribo de Manassés onde habitava Joás, pai de Gideão.', second: 'Segundo Sentido: Lugar humilde e aparentemente insignificante ("pó") escolhido por Deus para manifestar Sua glória e levantar libertadores.' },
+            { code: 'H424', test: 'OT', words: ['carvalho', 'carvalhos'], orig: 'אֵלָה', translit: 'Elah / Alon', def: 'Literal: Árvore frondosa e resistente (terebinto/carvalho), usada na antiguidade como marco geográfico, tribunal ou local de encontro.', second: 'Segundo Sentido: Firmeza, sombra e ponto de aliança — representa o lugar onde o Anjo do Senhor se assenta para comissionar Seus servos.' },
+            { code: 'H1660', test: 'OT', words: ['lagar'], orig: 'גַּת', translit: 'Gath', def: 'Literal: Tanque escavado na rocha no fundo do vale para pisar uvas (diferente da eira aberta no alto para malhar trigo).', second: 'Segundo Sentido: Lugar de pressão e isolamento — malhar trigo no lagar revela o temor da opressão, mas é exatamente na pressão que Deus chama o servo de "homem valente".' },
+            { code: 'H1439', test: 'OT', words: ['gideao'], orig: 'גִּדְעוֹן', translit: 'Gideon', def: 'Literal: "Cortador", "Derrubador" ou "Guerreiro poderoso" (da raiz gada, cortar árvores/ídolos).', second: 'Segundo Sentido: Identidade profética — Deus chama o servo não pelo medo que ele sente hoje, mas pelo libertador que ele se tornará pelo Espírito.' },
+            { code: 'H4080', test: 'OT', words: ['midia', 'midianitas'], orig: 'מִדְיָן', translit: 'Midian', def: 'Literal: "Contenda" ou "Julgamento"; povo nômade descendente de Abraão e Quetura que saqueava as colheitas de Israel.', second: 'Segundo Sentido: Opressão cíclica que rouba os frutos do trabalho espiritual até que o povo clame ao Senhor em arrependimento.' },
+            { code: 'H7225', test: 'OT', words: ['principio', 'primicias', 'beginning'], orig: 'רֵאשִׁית', translit: 'reshith', def: 'Literal: Princípio absoluto do tempo, primeiro em ordem e preeminência.', second: 'Segundo Sentido: Primazia de Cristo (Colossenses 1:18) — tudo começa Nele e existe para a Sua glória.' },
+            { code: 'H1254', test: 'OT', words: ['criou', 'criar', 'created'], orig: 'בָּרָא', translit: 'bara', def: 'Literal: Criar algo novo a partir do nada (verbo usado na Bíblia exclusivamente para a ação de Deus).', second: 'Segundo Sentido: Novo nascimento (2Co 5:17) — somente Deus pode criar um coração puro onde antes havia caos e vazio.' },
+            { code: 'H430', test: 'OT', words: ['deus', 'deuses', 'god'], orig: 'אֱלֹהִים', translit: 'Elohim', def: 'Literal: Deus Supremo, Criador e Juiz de toda a terra (substantivo plural de majestade com verbos no singular).', second: 'Segundo Sentido: Pluralidade na unidade divina — aponta desde Gênesis 1:1 para a comunhão eterna da Trindade.' },
+            { code: 'H7307', test: 'OT', words: ['espirito', 'vento', 'sopro', 'spirit'], orig: 'רוּחַ', translit: 'ruach', def: 'Literal: Sopro, vento impetuoso, respiração, fôlego de vida.', second: 'Segundo Sentido: A presença vivificadora do Espírito Santo que transforma ossos secos em exército vivo (Ezequiel 37).' },
+            { code: 'H3068', test: 'OT', words: ['senhor', 'jeova', 'lord'], orig: 'יְהוָה', translit: 'YHWH', def: 'Literal: O Nome pactual do Eterno ("Eu Sou o que Sou"), autoexistente e imutável.', second: 'Segundo Sentido: Fidelidade pactual — Deus não depende de circunstâncias externas para cumprir Suas promessas.' },
+            { code: 'H7462', test: 'OT', words: ['pastor', 'apascenta', 'shepherd'], orig: 'רָעָה', translit: 'raah', def: 'Literal: Pastorear, conduzir a pastos verdes, proteger com cajado e vara.', second: 'Segundo Sentido: O cuidado íntimo e sacrificial de Jesus, o Bom Pastor que dá a vida pelas ovelhas (João 10:11).' },
+            { code: 'H7965', test: 'OT', words: ['paz', 'peace'], orig: 'שָׁלוֹם', translit: 'shalom', def: 'Literal: Integridade, saúde, prosperidade, harmonia e ausência de guerra.', second: 'Segundo Sentido: Restauração completa da alma reconciliada com Deus (YHWH-Shalom, o altar edificado por Gideão em Juízes 6:24).' },
+            { code: 'H2617', test: 'OT', words: ['misericordia', 'benignidade', 'bondade', 'mercy'], orig: 'חֶסֶד', translit: 'chesed', def: 'Literal: Amor leal, fidelidade à aliança, bondade perseverante.', second: 'Segundo Sentido: A graça fiel de Deus que permanece firme mesmo quando o ser humano falha.' },
+            { code: 'G3056', test: 'NT', words: ['palavra', 'verbo', 'word'], orig: 'λόγος', translit: 'logos', def: 'Literal: Palavra falada, razão divina, expressão inteligente.', second: 'Segundo Sentido: Jesus Cristo como a revelação pessoal e visível do Deus invisível (João 1:1, 14).' },
+            { code: 'G26', test: 'NT', words: ['amor', 'love'], orig: 'ἀγάπη', translit: 'agape', def: 'Literal: Amor deliberado, sacrificial e incondicional (distinto de eros ou phileo).', second: 'Segundo Sentido: A própria natureza de Deus demonstrada na cruz em favor de pecadores (Romanos 5:8).' },
+            { code: 'G4102', test: 'NT', words: ['fe', 'faith'], orig: 'πίστις', translit: 'pistis', def: 'Literal: Confiança firme, fidelidade, convicção inabalável.', second: 'Segundo Sentido: O canal espiritual pelo qual o crente apropria-se das promessas invisíveis de Deus (Hebreus 11:1).' },
+            { code: 'G5485', test: 'NT', words: ['graca', 'grace'], orig: 'χάρις', translit: 'charis', def: 'Literal: Favor imerecido, dádiva gratuita que produz alegria.', second: 'Segundo Sentido: Poder capacitador de Deus que tanto perdoa o pecador quanto sustenta o servo na fraqueza (2Co 12:9).' },
+            { code: 'G1515', test: 'NT', words: ['paz', 'peace'], orig: 'εἰρήνη', translit: 'eirene', def: 'Literal: União, tranquilidade, cessação de hostilidade.', second: 'Segundo Sentido: A reconciliação conquistada pelo sangue da cruz entre Deus e o pecador justificado (Romanos 5:1).' },
+            { code: 'G4151', test: 'NT', words: ['espirito', 'spirit'], orig: 'πνεῦμα', translit: 'pneuma', def: 'Literal: Vento, sopro, princípio espiritual imaterial.', second: 'Segundo Sentido: O Espírito Santo Consolador que habita no crente e o reveste de poder para testemunhar (Atos 1:8).' },
+            { code: 'G2222', test: 'NT', words: ['vida', 'life'], orig: 'ζωή', translit: 'zoe', def: 'Literal: Vida plena em qualidade e intensidade (distinta de bios, vida biológica).', second: 'Segundo Sentido: A própria vida eterna de Deus comunicada ao crente em Cristo (João 10:10).' },
+            { code: 'G2424', test: 'NT', words: ['jesus'], orig: 'Ἰησοῦς', translit: 'Iesous', def: 'Literal: Forma grega de Yeshua/Josué ("YHWH é Salvação").', second: 'Segundo Sentido: O Nome acima de todo nome, único mediador e Salvador da humanidade (Mateus 1:21; Atos 4:12).' }
         ];
         var customStrongDict = {};
         var selectedVersionId = localStorage.getItem('ide_bible_version') || 'arc';
@@ -662,8 +662,7 @@
 
         function downloadSelectedBible() {
             var ver = getCurrentVersionObj(), btn = document.getElementById('btnDownloadBible');
-            btn.textContent = '⏳ Carregando (~4 MB)...';
-            btn.disabled = true;
+            btn.textContent = '⏳ Carregando (~4 MB)...'; btn.disabled = true;
 
             function fetchAndParse(targetUrl) {
                 return fetch(targetUrl).then(function(r) {
@@ -678,23 +677,14 @@
             }
 
             fetchAndParse(ver.url)
-                .catch(function() {
-                    if (ver.fallbackUrl) return fetchAndParse(ver.fallbackUrl);
-                    throw new Error('Arquivo não encontrado');
-                })
-                .then(function(bibleArray) {
-                    return storeBible(ver.id, bibleArray);
-                })
-                .then(function() {
-                    alert('✅ ' + ver.name + ' salva para uso 100% offline!');
-                })
+                .catch(function() { if (ver.fallbackUrl) return fetchAndParse(ver.fallbackUrl); throw new Error('Arquivo não encontrado'); })
+                .then(function(bibleArray) { return storeBible(ver.id, bibleArray); })
+                .then(function() { alert('✅ ' + ver.name + ' salva para uso 100% offline!'); })
                 .catch(function(err) {
-                    alert('⚠️ Não foi possível baixar automaticamente (' + err.message + '). Use o botão "📂 Importar JSON Bíblia" logo abaixo para carregar seu arquivo pt_arc.json do celular/PC.');
+                    alert('⚠️ Não foi possível baixar automaticamente (' + err.message + '). Use "📂 Importar JSON Bíblia" logo abaixo para carregar seu arquivo.');
                     btn.textContent = '⬇ Baixar Bíblia Offline';
                 })
-                .then(function() {
-                    btn.disabled = false;
-                });
+                .then(function() { btn.disabled = false; });
         }
 
         function importBible(event) {
@@ -742,7 +732,10 @@
             var item = customStrongDict[code] || STRONG_LEXICON.find(function(x) { return x.code === code; });
             var card = document.getElementById('strongPopupCard'); if (!item) return;
             card.style.display = 'flex';
-            card.innerHTML = '<strong>📖 Strong ' + escapeHtml(code) + '</strong><span>Original: ' + escapeHtml(item.orig) + ' (' + escapeHtml(item.translit) + ')</span><span>Significado: ' + escapeHtml(item.def) + '</span>';
+            card.innerHTML =
+                '<strong>📖 Strong ' + escapeHtml(code) + ' — ' + escapeHtml(item.orig) + ' (' + escapeHtml(item.translit) + ')</strong>' +
+                '<span>' + escapeHtml(item.def) + '</span>' +
+                (item.second ? '<span style="color:#93c5fd;">' + escapeHtml(item.second) + '</span>' : '');
         }
 
         function setVerseHighlight(color) {
@@ -773,19 +766,44 @@
         function compareParallelVersions() {
             var fnBox = document.getElementById('strongFootnotesBox');
             var cachedIds = Object.keys(offlineBiblesCache);
-            if (!cachedIds.length) {
-                alert('Baixe ou importe ao menos uma Bíblia offline para comparar versões lado a lado.');
-                return;
-            }
+            if (!cachedIds.length) return alert('Baixe ou importe ao menos uma Bíblia offline para comparar versões.');
             var html = '<strong>⚖️ Comparativo Paralelo (' + BIBLE_BOOKS_META[selectedBookIdx].name + ' ' + selectedChapter + ':' + selectedVerse + '):</strong>';
             cachedIds.forEach(function(id) {
                 var vObj = PUBLIC_BIBLES.find(function(x) { return x.id === id; }) || { name: id.toUpperCase() };
                 var bData = offlineBiblesCache[id];
-                var txt = (bData[selectedBookIdx] && bData[selectedBookIdx].chapters[selectedChapter - 1] && bData[selectedBookIdx].chapters[selectedChapter - 1][selectedVerse - 1]) || '(Versículo indisponível)';
+                var txt = (bData[selectedBookIdx] && bData[selectedBookIdx].chapters[selectedChapter - 1] && bData[selectedBookIdx].chapters[selectedChapter - 1][selectedVerse - 1]) || '(Indisponível)';
                 html += '<div style="padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.06);"><b>' + escapeHtml(vObj.name) + ':</b> ' + escapeHtml(txt) + '</div>';
             });
+            fnBox.style.display = 'flex'; fnBox.innerHTML = html;
+        }
+
+        function transliterateHebrewText(heb) {
+            var map = {'א':'\'','בּ':'b','ב':'v','ג':'g','ד':'d','ה':'h','ו':'v','ז':'z','ח':'ch','ט':'t','י':'y','כּ':'k','כ':'kh','ך':'kh','ל':'l','מ':'m','ם':'m','נ':'n','ן':'n','ס':'s','ע':'\'','פּ':'p','פ':'f','ף':'f','צ':'ts','ץ':'ts','ק':'k','ר':'r','שׁ':'sh','שׂ':'s','ש':'sh','ת':'t','ָ':'a','ַ':'a','ֵ':'e','ֶ':'e','ִ':'i','ֹ':'o','ֻ':'u','ְ':'e'};
+            var out = '', i = 0;
+            while (i < heb.length) {
+                var two = heb.slice(i, i + 2);
+                if (map[two]) { out += map[two]; i += 2; continue; }
+                var ch = heb[i];
+                if (map[ch]) out += map[ch];
+                else if (/[\s.,;:!?-]/.test(ch)) out += ch;
+                i++;
+            }
+            return out.replace(/\s+/g, ' ').trim();
+        }
+
+        function showHebrewLayer() {
+            if (selectedBookIdx >= 39) return alert('A camada Hebraica aplica-se aos 39 livros do Antigo Testamento.');
+            var fnBox = document.getElementById('strongFootnotesBox');
             fnBox.style.display = 'flex';
-            fnBox.innerHTML = html;
+            fnBox.innerHTML = '<span class="helper-text">⏳ Buscando camada Hebraica Transliterada...</span>';
+            fetch('./biblioteca/he_wlc.json')
+                .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+                .then(function(wlc) {
+                    var hebVerse = (wlc[selectedBookIdx] && wlc[selectedBookIdx].chapters[selectedChapter - 1] && wlc[selectedBookIdx].chapters[selectedChapter - 1][selectedVerse - 1]) || '';
+                    if (!hebVerse) throw new Error();
+                    fnBox.innerHTML = '<strong>🕎 Camada Hebraica (' + escapeHtml(currentVerseKey) + '):</strong><div dir="rtl" style="font-size:1.15rem; color:#fef08a; padding:4px 0;">' + escapeHtml(hebVerse) + '</div><div style="color:#93c5fd; font-style:italic;"><b>Transliteração:</b> ' + escapeHtml(transliterateHebrewText(hebVerse)) + '</div>';
+                })
+                .catch(function() { fnBox.innerHTML = '<span class="helper-text">⚠️ Suba o arquivo <b>he_wlc.json</b> na pasta <b>/biblioteca/</b> do seu GitHub para ativar a camada hebraica offline.</span>'; });
         }
         function renderBibleOutput(bookMeta, refLabel, rawVerseText, versionName) {
             var resultBox = document.getElementById('bibleResultBox'), resultText = document.getElementById('bibleResultText'), fnBox = document.getElementById('strongFootnotesBox');
@@ -806,26 +824,65 @@
             var savedNote = readJSON('ide_verse_notes')[currentVerseKey] || '';
             proTools.innerHTML =
                 '<div class="row-gap" style="justify-content:space-between;">' +
-                '<span class="helper-text">🖍️ Destacar:</span>' +
-                '<div class="row-gap">' +
+                '<span class="helper-text">🖍️ Destacar:</span><div class="row-gap">' +
                 '<button style="padding:2px 8px; min-height:26px; background:rgba(234,179,8,0.28);" onclick="setVerseHighlight(\'rgba(234,179,8,0.18)\')">Amarelo</button>' +
                 '<button style="padding:2px 8px; min-height:26px; background:rgba(16,185,129,0.28);" onclick="setVerseHighlight(\'rgba(16,185,129,0.18)\')">Verde</button>' +
                 '<button style="padding:2px 8px; min-height:26px; background:rgba(59,130,246,0.28);" onclick="setVerseHighlight(\'rgba(59,130,246,0.18)\')">Azul</button>' +
-                '<button style="padding:2px 8px; min-height:26px;" onclick="setVerseHighlight(\'\')">Limpar</button>' +
-                '</div></div>' +
-                '<button onclick="compareParallelVersions()">⚖️ Comparar Versões Offline</button>' +
+                '<button style="padding:2px 8px; min-height:26px;" onclick="setVerseHighlight(\'\')">Limpar</button></div></div>' +
+                '<div class="grid-2"><button onclick="compareParallelVersions()">⚖️ Comparar Versões</button><button onclick="showHebrewLayer()">🕎 Hebraico Translit.</button></div>' +
                 '<input type="text" id="verseNoteInput" placeholder="📝 Nota pessoal sobre este versículo (salva automático)..." value="' + escapeHtml(savedNote) + '" oninput="saveVersePersonalNote()">';
 
             if (annotated.footnotes.length > 0) {
                 fnBox.style.display = 'flex';
-                var fnHtml = '<strong>📑 Notas Strong:</strong>', fnLinesPlain = ['Notas Strong:'];
+                var fnHtml = '<strong>📑 Léxico Exegético (Toque nas palavras amarelas acima):</strong>', fnLinesPlain = ['Notas Exegéticas:'];
                 annotated.footnotes.forEach(function(fn, idx) {
-                    fnHtml += '<div>[' + (idx+1) + '] <b>' + escapeHtml(fn.code) + '</b> — ' + escapeHtml(fn.orig) + ' (<i>' + escapeHtml(fn.translit) + '</i>): ' + escapeHtml(fn.def) + '</div>';
-                    fnLinesPlain.push('[' + (idx+1) + '] ' + fn.code + ' ' + fn.orig + ': ' + fn.def);
+                    fnHtml += '<div style="border-bottom:1px solid rgba(255,255,255,0.06); padding-bottom:4px;">[' + (idx+1) + '] <b>' + escapeHtml(fn.code) + '</b> — ' + escapeHtml(fn.orig) + ' (<i>' + escapeHtml(fn.translit) + '</i>): ' + escapeHtml(fn.def) + (fn.second ? '<br><span style="color:#93c5fd;">' + escapeHtml(fn.second) + '</span>' : '') + '</div>';
+                    fnLinesPlain.push('[' + (idx+1) + '] ' + fn.code + ' ' + fn.orig + ': ' + fn.def + (fn.second ? ' | ' + fn.second : ''));
                 });
                 fnBox.innerHTML = fnHtml; lastFoundFootnotesText = fnLinesPlain.join('\n');
             } else { fnBox.style.display = 'none'; lastFoundFootnotesText = ''; }
-            buildPardesAnalysis(bookMeta.name, refLabel);
+
+            document.getElementById('crossRefsBox').style.display = 'none';
+            buildPardesAnalysis(bookMeta.name, refLabel, annotated.footnotes);
+        }
+        var CROSS_REF_THEMES = [
+            { keys: ['jerubaal', 'gideao', 'lagar', 'carvalho', 'midia'], refs: ['Juízes 6:12-14', 'Juízes 6:24, 32', 'Juízes 7:7', 'Hebreus 11:32-34'] },
+            { keys: ['principio', 'criou', 'luz', 'palavra', 'verbo'], refs: ['Gênesis 1:1', 'João 1:1-4', 'Colossenses 1:16-17', 'Hebreus 11:3'] },
+            { keys: ['amor', 'amou', 'mundo', 'unigenito', 'vida', 'eterna'], refs: ['João 3:16', 'Romanos 5:8', '1 João 4:9-10', 'Efésios 2:4-5'] },
+            { keys: ['fe', 'cre', 'crer', 'creia', 'justificado'], refs: ['Habacuque 2:4', 'Romanos 5:1', 'Gálatas 3:11', 'Hebreus 11:1, 6'] },
+            { keys: ['graca', 'salvos', 'dom', 'misericordia'], refs: ['Efésios 2:8-9', 'Tito 2:11', '2 Coríntios 12:9', 'Hebreus 4:16'] },
+            { keys: ['pastor', 'ovelhas', 'apascenta', 'cuidado'], refs: ['Salmos 23:1-4', 'Ezequiel 34:11-12', 'João 10:11, 14', '1 Pedro 5:4'] },
+            { keys: ['espirito', 'vento', 'poder', 'consolador'], refs: ['Joel 2:28', 'João 14:16-17', 'Atos 1:8', 'Gálatas 5:22-23'] },
+            { keys: ['paz', 'descanso', 'ansiedade', 'inquietos'], refs: ['Isaías 26:3', 'João 14:27', 'Filipenses 4:6-7', '1 Pedro 5:7'] },
+            { keys: ['oracao', 'orar', 'clama', 'pedi'], refs: ['Jeremias 33:3', 'Mateus 7:7', 'Lucas 18:1', 'Tiago 5:16'] }
+        ];
+
+        function showCrossReferences() {
+            var crossBox = document.getElementById('crossRefsBox');
+            if (crossBox.style.display === 'flex') { crossBox.style.display = 'none'; return; }
+            var normVerse = normalizeStr(lastFoundVerse), matchedRefs = [];
+            CROSS_REF_THEMES.forEach(function(group) {
+                if (group.keys.some(function(k) { return normVerse.indexOf(k) !== -1; })) {
+                    group.refs.forEach(function(r) { if (matchedRefs.indexOf(r) === -1 && normalizeStr(currentVerseKey) !== normalizeStr(r)) matchedRefs.push(r); });
+                }
+            });
+            if (!matchedRefs.length) matchedRefs = ['Salmos 119:105', 'Romanos 15:4', '2 Timóteo 3:16-17', 'Hebreus 4:12'];
+            crossBox.style.display = 'flex';
+            crossBox.innerHTML = '<strong>🔗 Referências Cruzadas (' + escapeHtml(currentVerseKey) + '):</strong>';
+            var btnGrid = document.createElement('div'); btnGrid.className = 'grid-2';
+            matchedRefs.slice(0, 8).forEach(function(refStr) {
+                var b = document.createElement('button');
+                b.style.cssText = 'padding:5px 8px; min-height:30px; font-size:0.76rem; text-align:left;';
+                b.textContent = '📖 ' + refStr;
+                b.onclick = function() { document.getElementById('bibleQuery').value = refStr.split(',')[0].split('-')[0].trim(); searchBible(); };
+                btnGrid.appendChild(b);
+            });
+            var btnInsertAll = document.createElement('button'); btnInsertAll.style.marginTop = '4px'; btnInsertAll.textContent = '➕ Inserir Referências no Esboço';
+            btnInsertAll.onclick = function() {
+                var ta = document.getElementById('sermonContent'), txt = 'REFERÊNCIAS CRUZADAS (' + currentVerseKey + '): ' + matchedRefs.slice(0, 8).join(' • ');
+                ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
+            };
+            crossBox.appendChild(btnGrid); crossBox.appendChild(btnInsertAll);
         }
 
         function readSelectedPassage(fullChapter) {
@@ -843,7 +900,6 @@
                 renderBibleOutput(bookMeta, fullChapter ? String(selectedChapter) : selectedChapter + ':' + selectedVerse, cleanText, ver.name);
             }).catch(function() { document.getElementById('bibleResultText').textContent = 'Sem conexão. Baixe ou importe o JSON da Bíblia para uso offline.'; });
         }
-
         function searchBible() {
             var query = document.getElementById('bibleQuery').value.trim(); if (!query) return;
             var match = query.match(/^([1-3]?\s*[a-zA-ZÀ-ÿ\s]+?)\s+(\d+)(?::(\d+))?$/);
@@ -859,29 +915,44 @@
 
         function insertVerseToSermon(includeStrong) {
             if (!lastFoundVerse) return;
-            var note = readJSON('ide_verse_notes')[currentVerseKey];
-            var ta = document.getElementById('sermonContent');
+            var note = readJSON('ide_verse_notes')[currentVerseKey], ta = document.getElementById('sermonContent');
             var p = lastFoundVerse + (note ? '\nNota: ' + note : '') + (includeStrong && lastFoundFootnotesText ? '\n' + lastFoundFootnotesText : '');
             ta.value = ta.value ? ta.value + '\n\n' + p : p; saveCurrentSermon();
         }
         function projectFoundVerse() { if (lastFoundVerse) sendToProjection(lastFoundVerse); }
 
-        var otBooks = ['genesis','exodo','levitico','numeros','deuteronomio','josue','juizes','rute','1 samuel','2 samuel','1 reis','2 reis','1 cronicas','2 cronicas','esdras','neemias','ester','jo','salmos','proverbios','eclesiastes','cantares','isaias','jeremias','lamentacoes','ezequiel','daniel','oseias','joel','amos','obadias','jonas','miqueias','naum','habacuque','sofonias','ageu','zacarias','malaquias'];
         var hebrewGematriaMap = {'א':1,'ב':2,'ג':3,'ד':4,'ה':5,'ו':6,'ז':7,'ח':8,'ט':9,'י':10,'כ':20,'ך':20,'ל':30,'מ':40,'ם':40,'נ':50,'ן':50,'ס':60,'ע':70,'פ':80,'ף':80,'צ':90,'ץ':90,'ק':100,'ר':200,'ש':300,'ת':400};
         function computeGematria(t) { var s = 0; for (var i = 0; i < t.length; i++) if (hebrewGematriaMap[t[i]]) s += hebrewGematriaMap[t[i]]; return s; }
         function calculateCustomGematria() { document.getElementById('customGematriaOut').textContent = 'Valor numérico: ' + computeGematria(document.getElementById('hebrewInput').value); }
 
-        var pardesRef = '';
+        var pardesRef = '', lastVerseFootnotesList = [];
         function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
-        function buildPardesAnalysis(bookName, refLabel) {
-            var norm = normalizeStr(bookName), isOT = otBooks.indexOf(norm) !== -1 && bookName.toLowerCase().indexOf('ã') === -1;
+
+        function buildPardesAnalysis(bookName, refLabel, footnotesArr) {
+            lastVerseFootnotesList = footnotesArr || [];
             document.getElementById('pardesPanel').style.display = 'none';
-            document.getElementById('btnOpenPardes').style.display = isOT ? 'block' : 'none';
-            if (!isOT) return;
+            document.getElementById('btnOpenPardes').style.display = 'block';
             pardesRef = bookName + ' ' + refLabel;
             var saved = readJSON('ide_pardes')[pardesRef] || {};
             ['P','R','D','S'].forEach(function(k) { document.getElementById('pardes' + k).value = saved[k] || ''; });
+            var gemBox = document.getElementById('gematriaVerseResult');
+            var hebItems = lastVerseFootnotesList.filter(function(f) { return f.code && f.code[0] === 'H'; });
+            if (hebItems.length > 0) {
+                var gemParts = hebItems.map(function(h) { return h.orig + ' (' + h.translit + ') = ' + computeGematria(h.orig.replace(/[^\u05D0-\u05EA]/g, '')); });
+                gemBox.style.display = 'block'; gemBox.textContent = '🔢 Guematria dos termos originais: ' + gemParts.join(' • ');
+            } else { gemBox.style.display = 'none'; }
         }
+
+        function autoFillPardesHints() {
+            var strongSummary = lastVerseFootnotesList.length ? lastVerseFootnotesList.map(function(f) { return f.translit + ' — ' + f.def; }).join(' ') : 'Análise histórica direta de ' + pardesRef;
+            var secondSummary = lastVerseFootnotesList.filter(function(f) { return f.second; }).map(function(f) { return f.second; }).join(' ');
+            if (!document.getElementById('pardesP').value.trim()) document.getElementById('pardesP').value = 'Passagem de ' + pardesRef + '. ' + strongSummary;
+            if (!document.getElementById('pardesR').value.trim()) document.getElementById('pardesR').value = secondSummary || 'Conecta-se ao plano da aliança e aponta para Cristo nas Escrituras.';
+            if (!document.getElementById('pardesD').value.trim()) document.getElementById('pardesD').value = 'Ensina fé prática, santidade e confiança na fidelidade de Deus hoje.';
+            if (!document.getElementById('pardesS').value.trim()) document.getElementById('pardesS').value = 'Revela o propósito eterno de Deus de restaurar e habitar com Seu povo.';
+            savePardes();
+        }
+
         function savePardes() {
             var all = readJSON('ide_pardes'); all[pardesRef] = {};
             ['P','R','D','S'].forEach(function(k) { all[pardesRef][k] = document.getElementById('pardes' + k).value; });
@@ -889,25 +960,24 @@
         }
         function togglePardesPanel() { var p = document.getElementById('pardesPanel'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; }
         function insertPardesToSermon() {
-            var names = { P: 'Peshat', R: 'Remez', D: 'Derash', S: 'Sod' };
+            var names = { P: 'Peshat (Literal)', R: 'Remez (Alusão)', D: 'Derash (Aplicação)', S: 'Sod (Revelação)' };
             var lines = Object.keys(names).map(function(k) { var v = document.getElementById('pardes' + k).value.trim(); return v ? '• ' + names[k] + ': ' + v : ''; }).filter(Boolean);
-            if (!lines.length) return alert('Preencha ao menos um campo.');
-            var ta = document.getElementById('sermonContent'), txt = 'ESTUDO PaRDeS (' + pardesRef + '):\n' + lines.join('\n');
+            if (!lines.length) return alert('Preencha ao menos um campo ou clique em "✨ Sugerir Base".');
+            var gemText = document.getElementById('gematriaVerseResult').style.display !== 'none' ? '\n' + document.getElementById('gematriaVerseResult').textContent : '';
+            var ta = document.getElementById('sermonContent'), txt = 'ESTUDO EXEGÉTICO PaRDeS (' + pardesRef + '):\n' + lines.join('\n') + gemText;
             ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
         }
         var BUILTIN_CONCORDANCE = [
+            { ref: 'Juízes 6:12', text: 'Então o Anjo do Senhor lhe apareceu, e lhe disse: O Senhor é contigo, homem valente.' },
+            { ref: 'Juízes 6:32', text: 'Pelo que naquele dia lhe chamaram Jerubaal, dizendo: Baal contenda contra ele, pois derrubou o seu altar.' },
             { ref: 'Hebreus 11:1', text: 'Ora, a fé é o firme fundamento das coisas que se esperam, e a prova das coisas que se não veem.' },
             { ref: 'Romanos 10:17', text: 'De sorte que a fé é pelo ouvir, e o ouvir pela palavra de Deus.' },
             { ref: 'Efésios 2:8', text: 'Porque pela graça sois salvos, por meio da fé; e isto não vem de vós, é dom de Deus.' },
             { ref: '2 Coríntios 12:9', text: 'A minha graça te basta, porque o meu poder se aperfeiçoa na fraqueza.' },
-            { ref: 'Filipenses 4:6-7', text: 'Não estejais inquietos por coisa alguma; antes as vossas petições sejam em tudo conhecidas diante de Deus pela oração e súplica, com ação de graças. E a paz de Deus excede todo o entendimento.' },
+            { ref: 'Filipenses 4:6-7', text: 'Não estejais inquietos por coisa alguma; antes as vossas petições sejam em tudo conhecidas diante de Deus pela oração e súplica, com ação de graças.' },
             { ref: 'João 14:27', text: 'Deixo-vos a paz, a minha paz vos dou; não vo-la dou como o mundo a dá.' },
-            { ref: '1 Coríntios 13:4', text: 'O amor é sofredor, é benigno; o amor não é invejoso; o amor não trata com leviandade, não se ensoberbece.' },
             { ref: 'João 3:16', text: 'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.' },
-            { ref: 'Tiago 5:16', text: 'A oração feita por um justo pode muito em seus efeitos.' },
-            { ref: 'Jeremias 33:3', text: 'Clama a mim, e responder-te-ei, e anunciar-te-ei coisas grandes e firmes que não sabes.' },
-            { ref: 'Salmos 23:1', text: 'O Senhor é o meu pastor; nada me faltará.' },
-            { ref: 'Isaías 40:31', text: 'Mas os que esperam no Senhor renovarão as forças, subirão com asas como águias.' }
+            { ref: 'Salmos 23:1', text: 'O Senhor é o meu pastor; nada me faltará.' }
         ];
         function runConcordanceSearch() {
             var q = normalizeStr(document.getElementById('concordanceInput').value);
@@ -921,10 +991,7 @@
 
             if (!Array.isArray(offlineData)) {
                 var cachedIds = Object.keys(offlineBiblesCache);
-                if (cachedIds.length > 0) {
-                    activeBibleId = cachedIds[0];
-                    offlineData = offlineBiblesCache[activeBibleId];
-                }
+                if (cachedIds.length > 0) { activeBibleId = cachedIds[0]; offlineData = offlineBiblesCache[activeBibleId]; }
             }
 
             if (Array.isArray(offlineData)) {
@@ -933,10 +1000,7 @@
                     for (var c = 0; c < chaps.length && results.length < 60; c++) {
                         for (var v = 0; v < chaps[c].length && results.length < 60; v++) {
                             if (normalizeStr(chaps[c][v]).indexOf(q) !== -1) {
-                                results.push({
-                                    ref: BIBLE_BOOKS_META[b].name + ' ' + (c + 1) + ':' + (v + 1),
-                                    text: chaps[c][v]
-                                });
+                                results.push({ ref: BIBLE_BOOKS_META[b].name + ' ' + (c + 1) + ':' + (v + 1), text: chaps[c][v] });
                             }
                         }
                     }
@@ -944,20 +1008,18 @@
             }
 
             if (!results.length && !Array.isArray(offlineData)) {
-                results = BUILTIN_CONCORDANCE.filter(function(item) {
-                    return normalizeStr(item.text + ' ' + item.ref).indexOf(q) !== -1;
-                });
+                results = BUILTIN_CONCORDANCE.filter(function(item) { return normalizeStr(item.text + ' ' + item.ref).indexOf(q) !== -1; });
             }
 
             if (!results.length) {
-                box.innerHTML = '<span class="helper-text">Nenhum versículo encontrado com "' + escapeHtml(q) + '". ' + (Array.isArray(offlineData) ? 'Tente outra palavra.' : 'Baixe ou importe uma Bíblia offline na aba Bíblia para pesquisar em todos os 31.102 versículos.') + '</span>';
+                box.innerHTML = '<span class="helper-text">Nenhum versículo encontrado com "' + escapeHtml(q) + '".</span>';
                 return;
             }
 
             var headerInfo = document.createElement('span');
             headerInfo.className = 'helper-text';
             headerInfo.style.color = 'var(--success)';
-            headerInfo.textContent = (Array.isArray(offlineData) ? '✅ ' + results.length + ' versículo(s) encontrado(s) na Bíblia offline:' : 'ℹ️ Resultados do índice temático (importe/baixe a Bíblia para busca completa):');
+            headerInfo.textContent = (Array.isArray(offlineData) ? '✅ ' + results.length + ' versículo(s) na Bíblia offline:' : 'ℹ️ Resultados do índice temático (baixe/importe a Bíblia para busca completa):');
             box.appendChild(headerInfo);
 
             results.forEach(function(r) {
@@ -966,68 +1028,137 @@
                 var fullQuote = '"' + r.text + '" (' + r.ref + ')';
                 card.innerHTML = '<strong>📖 ' + escapeHtml(r.ref) + '</strong><span>' + escapeHtml(r.text) + '</span>';
 
-                var btnRow = document.createElement('div');
-                btnRow.className = 'grid-2';
+                var btnRow = document.createElement('div'); btnRow.className = 'grid-2';
+                var btnInsert = document.createElement('button'); btnInsert.textContent = '➕ No Esboço';
+                btnInsert.onclick = function() { var ta = document.getElementById('sermonContent'); ta.value = ta.value ? ta.value + '\n\n' + fullQuote : fullQuote; saveCurrentSermon(); };
+                var btnProj = document.createElement('button'); btnProj.className = 'primary'; btnProj.textContent = '📺 Projetar';
+                btnProj.onclick = function() { sendToProjection(fullQuote); };
 
-                var btnInsert = document.createElement('button');
-                btnInsert.textContent = '➕ No Esboço';
-                btnInsert.onclick = function() {
-                    var ta = document.getElementById('sermonContent');
-                    ta.value = ta.value ? ta.value + '\n\n' + fullQuote : fullQuote;
-                    saveCurrentSermon();
+                btnRow.appendChild(btnInsert); btnRow.appendChild(btnProj);
+                card.appendChild(btnRow); box.appendChild(card);
+            });
+        }
+        var BUILTIN_LIBRARY_GUIDE = [
+            { topic: 'Panorama Teológico — Os 12 Estágios da História Bíblica', ref: 'Gênesis a Apocalipse', content: '1. Criação (Gn 1-2) • 2. Queda e Dilúvio (Gn 3-11) • 3. Patriarcas (Gn 12-50) • 4. Êxodo e Lei (Êx-Dt) • 5. Conquista de Canaã (Js) • 6. Juízes (Jz-Rt) • 7. Reino Unido e Dividido (1Sm-2Cr) • 8. Exílio Babilônico (Dn-Ez) • 9. Restauração Pós-Exílio (Ed-Ml) • 10. Vida de Cristo (Evangelhos) • 11. Expansão da Igreja (Atos-Epístolas) • 12. Consumação e Eternidade (Apocalipse).' },
+            { topic: 'Tipologia — O Tabernáculo como Retrato de Cristo', ref: 'Êxodo 25–27; Hebreus 9:1-12', content: 'Porta Única: Cristo é o único caminho (Jo 14:6) • Altar de Bronze: Sacrifício na cruz • Pia de Bronze: Purificação pela Palavra (Ef 5:26) • Candelabro de Ouro: Luz do mundo (Jo 8:12) • Mesa dos Pães: Pão da Vida (Jo 6:35) • Altar de Incenso: Intercessão contínua (Hb 7:25) • Arca da Aliança: Propiciação diante do Pai.' },
+            { topic: 'Doutrina — As 7 Obras do Espírito Santo no Crente', ref: 'João 16:8; Romanos 8:9-16; 1 Coríntios 12:13', content: '1. Convence do pecado, da justiça e do juízo (Jo 16:8) • 2. Regenera e dá nova vida (Tt 3:5) • 3. Habita permanentemente no crente (1Co 6:19) • 4. Batiza no Corpo de Cristo (1Co 12:13) • 5. Sela como propriedade de Deus (Ef 1:13) • 6. Guia e ensina toda a verdade (Jo 16:13) • 7. Produz o fruto espiritual e distribui dons (Gl 5:22; 1Co 12:4).' },
+            { topic: 'Tópico Prático — 10 Barreiras para a Oração Respondida', ref: 'Salmos 66:18; Tiago 4:3; 1 Pedro 3:7', content: '1. Pecado não confessado (Sl 66:18) • 2. Incredulidade (Tg 1:6-7) • 3. Egoísmo nas petições (Tg 4:3) • 4. Falta de perdão no coração (Mc 11:25) • 5. Conflitos não resolvidos no lar (1Pe 3:7) • 6. Desobediência à Palavra (Pv 28:9) • 7. Indiferença aos necessitados (Pv 21:13) • 8. Pedir fora da vontade de Deus (1Jo 5:14) • 9. Orgulho espiritual (Lc 18:11-14) • 10. Desistir antes do tempo de Deus (Lc 18:1).' }
+        ];
+
+        var libraryCatalog = [], currentLibraryEntries = [];
+
+        function initDirectoryLibrary() {
+            var sel = document.getElementById('libraryBookSelect');
+            if (!sel) return;
+            fetch('./biblioteca/catalogo.json')
+                .then(function(r) { if (!r.ok) throw new Error(); return r.json(); })
+                .then(function(list) {
+                    libraryCatalog = list; sel.innerHTML = '';
+                    list.forEach(function(item, i) {
+                        var opt = document.createElement('option'); opt.value = i; opt.textContent = item.title + ' (' + item.category + ')'; sel.appendChild(opt);
+                    });
+                    loadLibraryBook();
+                })
+                .catch(function() {
+                    libraryCatalog = [{ title: 'Guia Panorâmico & Temático (Embutido)', category: 'Guia Livre', builtin: true }];
+                    sel.innerHTML = '<option value="0">Guia Panorâmico & Temático (Embutido)</option>';
+                    currentLibraryEntries = BUILTIN_LIBRARY_GUIDE;
+                    searchLibraryBook();
+                });
+        }
+
+        function loadLibraryBook() {
+            var sel = document.getElementById('libraryBookSelect'), box = document.getElementById('libraryResultsBox');
+            if (!sel || !libraryCatalog.length) return;
+            var book = libraryCatalog[parseInt(sel.value, 10) || 0];
+            if (book.builtin) { currentLibraryEntries = BUILTIN_LIBRARY_GUIDE; searchLibraryBook(); return; }
+            box.innerHTML = '<span class="helper-text">⏳ Carregando ' + escapeHtml(book.title) + '...</span>';
+            fetch(book.file).then(function(r) { return r.json(); }).then(function(entries) { currentLibraryEntries = entries; searchLibraryBook(); })
+            .catch(function() { box.innerHTML = '<span class="helper-text">⚠️ Arquivo não encontrado: ' + escapeHtml(book.file) + '</span>'; });
+        }
+
+        function searchLibraryBook() {
+            var box = document.getElementById('libraryResultsBox');
+            var q = normalizeStr(document.getElementById('librarySearchInput') ? document.getElementById('librarySearchInput').value : '');
+            box.innerHTML = '';
+            var filtered = currentLibraryEntries.filter(function(e) { return !q || normalizeStr(e.topic + ' ' + e.ref + ' ' + e.content).indexOf(q) !== -1; });
+            if (!filtered.length) { box.innerHTML = '<span class="helper-text">Nenhum verbete encontrado.</span>'; return; }
+            filtered.slice(0, 30).forEach(function(entry) {
+                var card = document.createElement('div'); card.className = 'study-result-card';
+                card.innerHTML = '<strong>📖 ' + escapeHtml(entry.topic) + '</strong><span style="color:#93c5fd;"><b>Ref.:</b> ' + escapeHtml(entry.ref || '') + '</span><span>' + escapeHtml(entry.content) + '</span>';
+                var btn = document.createElement('button'); btn.textContent = '➕ Citar no Esboço';
+                btn.onclick = function() {
+                    var ta = document.getElementById('sermonContent'), txt = 'CONSULTA (' + entry.topic + ' — ' + (entry.ref || '') + '):\n' + entry.content;
+                    ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
                 };
-
-                var btnProj = document.createElement('button');
-                btnProj.className = 'primary';
-                btnProj.textContent = '📺 Projetar';
-                btnProj.onclick = function() {
-                    sendToProjection(fullQuote);
-                };
-
-                btnRow.appendChild(btnInsert);
-                btnRow.appendChild(btnProj);
-                card.appendChild(btnRow);
-                box.appendChild(card);
+                card.appendChild(btn); box.appendChild(card);
             });
         }
         var BIBLE_CHARACTERS = [
-            { name: 'Adão (Homem / Terra)', period: 'Criação (~4000 a.C.)', ref: 'Gênesis 2:7; Romanos 5:14', context: 'Jardim do Éden, antes e logo após a Queda.', summary: 'Primeiro ser humano formado por Deus para governar a criação. Cedeu à tentação e introduziu o pecado e a morte na humanidade.', compare: 'Contraste com Cristo (o Último Adão): Adão perdeu o Éden pela desobediência; Jesus conquistou a vida eterna pela obediência até a cruz (1Co 15:45).', lesson: 'O pecado quebra a comunhão com Deus, mas a graça de Cristo restaura tudo o que foi perdido.' },
+            { name: 'Adão (Homem / Terra)', period: 'Criação (~4000 a.C.)', ref: 'Gênesis 2:7; Romanos 5:14', context: 'Jardim do Éden, antes e logo após a Queda.', summary: 'Primeiro ser humano formado por Deus para governar a criação. Cedeu à tentação e introduziu o pecado e a morte na humanidade.', compare: 'Contraste com Cristo (Último Adão): Adão perdeu o Éden pela desobediência; Jesus conquistou a vida eterna pela obediência até a cruz (1Co 15:45).', lesson: 'O pecado quebra a comunhão com Deus, mas a graça de Cristo restaura tudo o que foi perdido.' },
             { name: 'Abel (Sopro / Vapor)', period: 'Criação (~3900 a.C.)', ref: 'Gênesis 4:4; Hebreus 11:4', context: 'Primeira geração fora do Éden, início da adoração sacrificial.', summary: 'Pastor de ovelhas que ofereceu a Deus o melhor das primícias de seu rebanho com fé, sendo assassinado por seu irmão Caim.', compare: 'Contraste com Caim: Abel adorou com fé e entrega genuína; Caim ofereceu por obrigação religiosa e nutriu inveja.', lesson: 'Deus avalia primeiro o coração do adorador antes de aceitar a sua oferta.' },
             { name: 'Enoque (Consagrado)', period: 'Pré-Dilúvio (~3300 a.C.)', ref: 'Gênesis 5:24; Hebreus 11:5', context: 'Geração marcada pela violência crescente antes do dilúvio.', summary: 'Andou em íntima comunhão com Deus por trezentos anos e foi trasladado ao céu sem experimentar a morte física.', compare: 'Paralelo com Elias: ambos mantiveram fidelidade em gerações corrompidas e foram arrebatados vivos por Deus (2Rs 2:11).', lesson: 'É possível andar em santidade e intimidade com Deus mesmo em meio a uma cultura distante Dele.' },
             { name: 'Noé (Descanso / Consolo)', period: 'Dilúvio (~2500 a.C.)', ref: 'Gênesis 6:8-9; 2 Pedro 2:5', context: 'Mundo antigo tomado pela corrupção moral e violência extrema.', summary: 'Pregador da justiça que construiu a arca em terra seca por décadas, salvando sua família e preservando a criação.', compare: 'Paralelo com Ló: ambos foram livrados do juízo divino, mas Noé preservou toda a sua casa pela fé, enquanto Ló perdeu tudo em Sodoma.', lesson: 'A obediência paciente à Palavra protege nossa família quando o juízo sobrevém ao mundo.' },
             { name: 'Abraão (Pai de Multidões)', period: 'Patriarcas (~2000 a.C.)', ref: 'Gênesis 12:1-3; Tiago 2:23', context: 'Mesopotâmia (Ur) e Canaã, mundo politeísta e nômade.', summary: 'Chamado para deixar sua parentela e peregrinar rumo à terra prometida. Creu na promessa de um filho na velhice e dispôs-se a entregar Isaque.', compare: 'Contraste com Ló: Abraão escolheu pela fé e deixou Deus escolher sua herança; Ló escolheu pela vista as campinas de Sodoma (Gn 13:10-14).', lesson: 'Quem abre mão do controle visível para confiar nas promessas de Deus nunca sai perdendo.' },
             { name: 'Sara (Princesa)', period: 'Patriarcas (~2000 a.C.)', ref: 'Gênesis 17:15; Hebreus 11:11', context: 'Cultura antiga onde a esterilidade era vista como vergonha social.', summary: 'Esposa de Abraão que esperou décadas pelo cumprimento da promessa, gerando Isaque aos noventa anos pelo poder de Deus.', compare: 'Paralelo com Ana e Isabel: mulheres estéreis que experimentaram o milagre da maternidade para gerar filhos de propósito divino.', lesson: 'O tempo humano pode parecer esgotado, mas Deus continua fiel para cumprir o que prometeu.' },
             { name: 'Isaque (Riso)', period: 'Patriarcas (~1900 a.C.)', ref: 'Gênesis 22:9; Gênesis 26:12', context: 'Canaã, disputas por poços de água com os filisteus.', summary: 'Filho da promessa que se submeteu ao altar no Monte Moriá e prosperou em meio à seca semeando na terra.', compare: 'Tipologia de Cristo: filho único e amado que carregou a lenha do sacrifício subindo o monte em obediência ao pai (Gn 22:6).', lesson: 'A mansidão e a perseverança vencem as contendas sem precisar revidar na mesma moeda.' },
-            { name: 'Jacó / Israel (Suplantador / Príncipe com Deus)', period: 'Patriarcas (~1850 a.C.)', ref: 'Gênesis 28:15; Gênesis 32:28', context: 'Conflitos familiares e exílio em Harã sob o engano de Labão.', summary: 'Homem astuto que lutou por bênçãos à sua maneira até ter um encontro transformador no vale de Jaboque, tornando-se pai das 12 tribos.', compare: 'Contraste com Esaú: Jacó valorizou a primogenitura espiritual apesar de suas falhas; Esaú desprezou o eterno por um prato de lentilhas (Hb 12:16).', lesson: 'Deus precisa quebrar nossa autossuficiência antes de nos dar uma nova identidade.' },
+            { name: 'Jacó / Israel (Príncipe com Deus)', period: 'Patriarcas (~1850 a.C.)', ref: 'Gênesis 28:15; Gênesis 32:28', context: 'Conflitos familiares e exílio em Harã sob o engano de Labão.', summary: 'Homem astuto que lutou por bênçãos à sua maneira até ter um encontro transformador no vale de Jaboque, tornando-se pai das 12 tribos.', compare: 'Contraste com Esaú: Jacó valorizou a primogenitura espiritual apesar de suas falhas; Esaú desprezou o eterno por um prato de lentilhas (Hb 12:16).', lesson: 'Deus precisa quebrar nossa autossuficiência antes de nos dar uma nova identidade.' },
             { name: 'José (Deus Acrescenta)', period: 'Patriarcas / Egito (~1800 a.C.)', ref: 'Gênesis 39:9; Gênesis 50:20', context: 'Egito antigo, transição da escravidão doméstica para o palácio.', summary: 'Traído pelos irmãos, tentado na casa de Potifar e esquecido na prisão, manteve-se íntegro até tornar-se governador do Egito.', compare: 'Paralelo com Daniel: ambos foram exilados em impérios pagãos, mantiveram santidade na juventude e interpretaram sonhos dados por Deus.', lesson: 'A integridade no anonimato da prisão prepara o caráter para governar no palácio.' },
             { name: 'Moisés (Tirado das Águas)', period: 'Êxodo (~1446 a.C.)', ref: 'Êxodo 3:10; Hebreus 11:24-26', context: 'Opressão hebreia no Egito e 40 anos de peregrinação no deserto.', summary: 'Criado no palácio de Faraó, renunciou às riquezas do Egito para libertar Israel, receber a Lei no Sinai e interceder pelo povo.', compare: 'Contraste com Faraó: Moisés humilhou-se diante de Deus e libertou uma nação; Faraó endureceu o coração e destruiu seu próprio reino.', lesson: 'É melhor sofrer com o povo de Deus do que desfrutar dos tesouros passageiros do mundo.' },
             { name: 'Josué (YHWH é Salvação)', period: 'Conquista (~1400 a.C.)', ref: 'Josué 1:8-9; Josué 24:15', context: 'Entrada em Canaã e enfrentamento de cidades fortificadas.', summary: 'Auxiliar fiel de Moisés que liderou a travessia do Jordão, a queda de Jericó e a divisão da Terra Prometida.', compare: 'Paralelo com Calebe: ambos trouxeram relatório de fé dentre os doze espias, enquanto os outros dez contaminaram o povo com medo (Nm 14:6-9).', lesson: 'A coragem do líder nasce da meditação constante na Palavra de Deus.' },
             { name: 'Débora (Abelha)', period: 'Juízes (~1200 a.C.)', ref: 'Juízes 4:4-9; Juízes 5:7', context: 'Opressão cananeia sob o exército de Sísera e carros de ferro.', summary: 'Profetisa e juíza que governou Israel com sabedoria e despertou Baraque para a vitória sobre os opressores.', compare: 'Contraste com Baraque: Débora creu imediatamente na palavra profética; Baraque condicionou sua ida à presença dela.', lesson: 'Deus levanta líderes cheios de sabedoria e coragem quando o povo clama por libertação.' },
-            { name: 'Gideão (Cortador / Guerreiro)', period: 'Juízes (~1160 a.C.)', ref: 'Juízes 6:12; Juízes 7:7', context: 'Invasões anuais dos midianitas que destruíam as colheitas de Israel.', summary: 'Homem temeroso chamado no lagar para derrotar um exército numeroso com apenas trezentos homens, cântaros e tochas.', compare: 'Contraste com Sansão: Gideão começou fraco mas venceu pela dependência total de Deus; Sansão nasceu forte mas caiu pela falta de domínio próprio.', lesson: 'Deus reduz nossos recursos humanos para que fique claro que a vitória vem Dele.' },
+            { name: 'Gideão / Jerubaal (Cortador)', period: 'Juízes (~1160 a.C.)', ref: 'Juízes 6:12, 32; Juízes 7:7', context: 'Invasões anuais dos midianitas em Ofra que destruíam as colheitas de Israel.', summary: 'Chamado no lagar junto ao carvalho em Ofra, derrubou o altar de Baal e venceu um exército numeroso com apenas trezentos homens.', compare: 'Contraste com Sansão: Gideão começou fraco mas venceu pela dependência total de Deus; Sansão nasceu forte mas caiu pela falta de domínio próprio.', lesson: 'Antes de vencer inimigos externos, o líder precisa derrubar os altares ocultos dentro de casa.' },
             { name: 'Rute (Amiga / Companheira)', period: 'Juízes (~1150 a.C.)', ref: 'Rute 1:16; Mateus 1:5', context: 'Período de fome em Belém e crise familiar em Moabe.', summary: 'Viúva moabita que escolheu acompanhar sua sogra Noemi, trabalhando nos campos de Boaz e entrando na genealogia do Messias.', compare: 'Contraste com Orfa: ambas amavam Noemi, mas Orfa voltou aos seus deuses; Rute rompeu com o passado e abraçou o Deus de Israel.', lesson: 'Decisões de lealdade e fé mudam completamente o destino de nossas gerações.' },
-            { name: 'Samuel (Ouvido por Deus)', period: 'Transição Monárquica (~1050 a.C.)', ref: '1 Samuel 3:10; 1 Samuel 7:12', context: 'Declínio espiritual do sacerdócio de Eli e ameaça filisteia.', summary: 'Profeta íntegro dedicado a Deus por sua mãe Ana. Liderou o avivamento em Mizpá e ungiu os reis Saul e Davi.', compare: 'Contraste com os filhos de Eli (Hofni e Fineias): cresceram no mesmo tabernáculo, mas Samuel ouviu a voz de Deus enquanto eles profanaram o altar.', lesson: 'Ouvir a voz de Deus requer um coração sensível e pronto para dizer: "Fala, Senhor, porque o teu servo ouve".' },
+            { name: 'Samuel (Ouvido por Deus)', period: 'Transição Monárquica (~1050 a.C.)', ref: '1 Samuel 3:10; 1 Samuel 7:12', context: 'Declínio espiritual do sacerdócio de Eli e ameaça filisteia.', summary: 'Profeta íntegro dedicado a Deus por sua mãe Ana. Liderou o avivamento em Mizpá e ungiu os reis Saul e Davi.', compare: 'Contraste com os filhos de Eli: cresceram no mesmo tabernáculo, mas Samuel ouviu a voz de Deus enquanto eles profanaram o altar.', lesson: 'Ouvir a voz de Deus requer um coração sensível e pronto para obedecer.' },
             { name: 'Davi (Amado)', period: 'Reino Unido (~1010 a.C.)', ref: '1 Samuel 17:45; Salmos 51:10', context: 'Consolidação de Israel como nação e estabelecimento de Jerusalém.', summary: 'Pastor que venceu Golias em nome do Senhor, compôs a maioria dos Salmos e reinou com coração arrependido.', compare: 'Contraste com Saul: ambos pecaram como reis, mas Saul justificou seu erro para manter a aparência diante do povo; Davi confessou e se arrependeu (Sl 51).', lesson: 'O que define um homem segundo o coração de Deus não é a ausência de falhas, mas a sinceridade do arrependimento.' },
             { name: 'Elias (Meu Deus é YHWH)', period: 'Reino Dividido (~870 a.C.)', ref: '1 Reis 18:37; Tiago 5:17', context: 'Idolatria oficial imposta por Acabe e Jezabel no Reino do Norte.', summary: 'Profeta corajoso que orou fechando os céus por três anos e meio e desafiou os profetas de Baal no Monte Carmelo.', compare: 'Paralelo com Eliseu: Elias operou juízo e confronto profético; Eliseu recebeu porção dobrada para operar milagres de restauração e graça.', lesson: 'Homens sujeitos às mesmas paixões que nós podem mover os céus através da oração perseverante.' },
             { name: 'Daniel (Deus é meu Juiz)', period: 'Exílio Babilônico (~605 a.C.)', ref: 'Daniel 1:8; Daniel 6:10', context: 'Cativeiro na Babilônia e transição para o Império Medo-Persa.', summary: 'Jovem nobre que recusou contaminar-se com o banquete real, serviu quatro reis com excelência e sobreviveu à cova dos leões.', compare: 'Paralelo com Sadraque, Mesaque e Abede-Nego: juntos provaram que a fidelidade a Deus na juventude sustenta na fornalha e na cova.', lesson: 'Quem não negocia seus princípios nas pequenas coisas permanece de pé nas grandes provações.' },
             { name: 'João Batista (Deus é Gracioso)', period: 'Evangelhos (Século I)', ref: 'João 1:29; Mateus 11:11', context: '400 anos de silêncio profético e domínio romano sobre a Judeia.', summary: 'Profeta precursor que preparou o caminho para o Messias no deserto, pregando o arrependimento e batizando Jesus no Jordão.', compare: 'Paralelo com Elias: veio no espírito e poder de Elias (Lc 1:17), confrontando o pecado de governantes sem temer a prisão ou a morte.', lesson: 'O propósito de todo pregador é diminuir para que apenas Cristo apareça.' },
-            { name: 'Maria de Nazaré (Escolhida / Agraciada)', period: 'Evangelhos (Século I)', ref: 'Lucas 1:38; Atos 1:14', context: 'Galileia humilde sob opressão romana e rigor religioso.', summary: 'Serva humilde que aceitou o chamado divino para gerar o Salvador, guardou as palavras no coração e perseverou em oração no Cenáculo.', compare: 'Contraste com Zacarias (pai de João Batista): Zacarias duvidou diante do anjo e ficou mudo; Maria creu na promessa e entoou um cântico de louvor.', lesson: 'O favor de Deus encontra corações humildes dispostos a dizer: "Cumpra-se em mim segundo a tua palavra".' },
-            { name: 'José de Nazaré (Deus Acrescenta)', period: 'Evangelhos (Século I)', ref: 'Mateus 1:19-24', context: 'Lei judaica rigorosa sobre noivado e reputação familiar.', summary: 'Carpinteiro justo e compassivo que obedeceu às direções angélicas em sonhos, protegendo Maria e o menino Jesus no Egito e em Nazaré.', compare: 'Paralelo com José do Egito: ambos foram homens justos guiados por Deus através de sonhos para proteger a família da aliança.', lesson: 'A obediência silenciosa de um pai justo protege o propósito de Deus dentro do lar.' },
-            { name: 'Pedro (Rocha)', period: 'Evangelhos / Atos (Século I)', ref: 'Mateus 16:18; Atos 2:14', context: 'Pesca na Galileia e nascimento da Igreja em Jerusalém.', summary: 'Discípulo impetuoso que andou sobre as águas, negou Jesus três vezes, foi restaurado e tornou-se coluna da Igreja.', compare: 'Contraste com Judas Iscariotes: ambos traíram/negaram Jesus, mas Judas cedeu ao remorso sem esperança; Pedro chorou amargamente e voltou para Cristo.', lesson: 'O arrependimento genuíno transforma uma queda vergonhosa em testemunho de restauração.' },
-            { name: 'João Evangelista (Discípulo Amado)', period: 'Igreja Primitiva (Século I)', ref: 'João 13:23; Apocalipse 1:9', context: 'Perseguição imperial romana no final do primeiro século.', summary: 'Apóstolo que permaneceu junto à cruz, cuidou de Maria, escreveu o Evangelho espiritual, três cartas e o Apocalipse na ilha de Patmos.', compare: 'Contraste entre seu início e maturidade: começou como "Filho do Trovão" querendo fogo do céu sobre samaritanos (Lc 9:54) e tornou-se o apóstolo do amor.', lesson: 'A convivência diária com Jesus transforma a intolerância em amor maduro.' },
+            { name: 'Maria de Nazaré (Agraciada)', period: 'Evangelhos (Século I)', ref: 'Lucas 1:38; Atos 1:14', context: 'Galileia humilde sob opressão romana e rigor religioso.', summary: 'Serva humilde que aceitou o chamado divino para gerar o Salvador, guardou as palavras no coração e perseverou em oração no Cenáculo.', compare: 'Contraste com Zacarias: Zacarias duvidou diante do anjo e ficou mudo; Maria creu na promessa e entoou um cântico de louvor.', lesson: 'O favor de Deus encontra corações humildes dispostos a obedecer à Sua palavra.' },
+            { name: 'Pedro (Rocha)', period: 'Evangelhos / Atos (Século I)', ref: 'Mateus 16:18; Atos 2:14', context: 'Pesca na Galileia e nascimento da Igreja em Jerusalém.', summary: 'Discípulo impetuoso que andou sobre as águas, negou Jesus três vezes, foi restaurado e tornou-se coluna da Igreja.', compare: 'Contraste com Judas Iscariotes: ambos negaram/traíram Jesus, mas Judas cedeu ao remorso sem esperança; Pedro chorou amargamente e voltou para Cristo.', lesson: 'O arrependimento genuíno transforma uma queda vergonhosa em testemunho de restauração.' },
+            { name: 'João Evangelista (Discípulo Amado)', period: 'Igreja Primitiva (Século I)', ref: 'João 13:23; Apocalipse 1:9', context: 'Perseguição imperial romana no final do primeiro século.', summary: 'Apóstolo que permaneceu junto à cruz, cuidou de Maria, escreveu o Evangelho espiritual, três cartas e o Apocalipse na ilha de Patmos.', compare: 'Contraste entre início e maturidade: começou como "Filho do Trovão" querendo fogo do céu (Lc 9:54) e tornou-se o apóstolo do amor.', lesson: 'A convivência diária com Jesus transforma a intolerância em amor maduro.' },
             { name: 'Marta e Maria de Betânia', period: 'Evangelhos (Século I)', ref: 'Lucas 10:38-42; João 11:25', context: 'Aldeia de Betânia, refúgio de Jesus perto de Jerusalém.', summary: 'Irmãs de Lázaro que hospedaram Jesus e testemunharam sua ressurreição. Representam o equilíbrio entre o serviço e a devoção.', compare: 'Contraste entre as duas irmãs: Marta agitava-se com muitos afazeres; Maria escolheu a boa parte sentando-se aos pés do Mestre para ouvir.', lesson: 'O serviço para Deus nunca deve substituir o tempo de comunhão aos pés de Jesus.' },
-            { name: 'Maria Madalena (De Magdala)', period: 'Evangelhos (Século I)', ref: 'Lucas 8:2; João 20:16-18', context: 'Ministério itinerante de Jesus e manhã da Ressurreição.', summary: 'Liberta de sete demônios, sustentou o ministério de Jesus, permaneceu na crucificação e foi a primeira a ver o Cristo ressurreto.', compare: 'Contraste com os discípulos incrédulos: enquanto muitos se esconderam com medo, ela foi ao sepulcro de madrugada e anunciou a ressurreição.', lesson: 'Quem experimenta profunda libertação desenvolve uma gratidão que vence o medo.' },
-            { name: 'Zaqueu (Puro / Justo)', period: 'Evangelhos (Século I)', ref: 'Lucas 19:2-10', context: 'Jericó, centro comercial onde publicanos eram desprezados.', summary: 'Chefe dos publicanos que subiu numa figueira para ver Jesus, recebeu o Mestre em casa e restituiu quatro vezes mais a quem defraudara.', compare: 'Contraste com o Jovem Rico: o jovem rico saiu triste por amar suas riquezas (Lc 18:23); Zaqueu abriu mão de metade dos bens com alegria ao encontrar Jesus.', lesson: 'Um encontro real com Jesus muda imediatamente nossa relação com o dinheiro e com o próximo.' },
-            { name: 'Nicodemos (Vitória do Povo)', period: 'Evangelhos (Século I)', ref: 'João 3:1-3; João 19:39', context: 'Sinédrio judaico e elite religiosa de Jerusalém.', summary: 'Fariseu e mestre em Israel que procurou Jesus à noite para entender o novo nascimento e depois ajudou a sepultar o corpo do Senhor.', compare: 'Contraste com a Mulher Samaritana: Nicodemos era religioso, culto e veio de noite; ela era rejeitada e encontrou Jesus ao meio-dia — ambos precisavam da mesma graça.', lesson: 'Religiosidade e conhecimento teológico não substituem a necessidade de nascer de novo.' },
+            { name: 'Zaqueu (Puro / Justo)', period: 'Evangelhos (Século I)', ref: 'Lucas 19:2-10', context: 'Jericó, centro comercial onde publicanos eram desprezados.', summary: 'Chefe dos publicanos que subiu numa figueira para ver Jesus, recebeu o Mestre em casa e restituiu quatro vezes mais a quem defraudara.', compare: 'Contraste com o Jovem Rico: o jovem rico saiu triste por amar suas riquezas (Lc 18:23); Zaqueu abriu mão de metade dos bens com alegria.', lesson: 'Um encontro real com Jesus muda imediatamente nossa relação com o dinheiro e com o próximo.' },
+            { name: 'Nicodemos (Vitória do Povo)', period: 'Evangelhos (Século I)', ref: 'João 3:1-3; João 19:39', context: 'Sinédrio judaico e elite religiosa de Jerusalém.', summary: 'Fariseu e mestre em Israel que procurou Jesus à noite para entender o novo nascimento e depois ajudou a sepultar o corpo do Senhor.', compare: 'Contraste com a Mulher Samaritana: Nicodemos era religioso e veio de noite; ela era rejeitada e encontrou Jesus ao meio-dia — ambos precisavam da mesma graça.', lesson: 'Religiosidade e conhecimento teológico não substituem a necessidade de nascer de novo.' },
             { name: 'Estêvão (Coroa)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 6:5; Atos 7:59-60', context: 'Crescimento da Igreja em Jerusalém e oposição do Sinédrio.', summary: 'Diácono cheio do Espírito Santo que realizou prodígios, pregou um sermão histórico poderoso e morreu perdoando seus apedrejadores.', compare: 'Paralelo com Jesus na cruz: assim como o Mestre, Estêvão entregou seu espírito ao Senhor e orou pelo perdão de seus algozes.', lesson: 'Uma vida cheia do Espírito reflete o caráter de Cristo até no momento do martírio.' },
-            { name: 'Filipe, o Evangelista', period: 'Igreja Primitiva (Século I)', ref: 'Atos 8:5-8; Atos 8:26-35', context: 'Dispersão da Igreja após a perseguição em Jerusalém.', summary: 'Diácono que pregou em Samaria operando sinais e obedeceu ao Espírito indo ao deserto explicar Isaías 53 ao eunuco etíope.', compare: 'Paralelo com Pedro: enquanto Pedro abriu as portas aos gentios na casa de Cornélio, Filipe levou o Evangelho aos samaritanos e à África.', lesson: 'O verdadeiro evangelista tem a mesma disposição para pregar a multidões ou a uma única pessoa no deserto.' },
-            { name: 'Barnabé (Filho da Consolação)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 4:36; Atos 9:27; Atos 15:39', context: 'Igreja de Jerusalém e missão em Antioquia.', summary: 'Levita generoso que vendeu suas terras para os necessitados, apresentou Paulo aos apóstolos e discipulou João Marcos após sua falha.', compare: 'Contraste com Ananias e Safira: Barnabé entregou sua oferta com transparência e generosidade; Ananias e Safira mentiram ao Espírito Santo por vaidade (At 5:1-4).', lesson: 'O ministério da consolação enxerga futuro em pessoas que outros já descartaram.' },
-            { name: 'Paulo (Pequeno)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 9:15; 2 Timóteo 4:7', context: 'Império Romano, estradas comerciais e sinagogas da diáspora.', summary: 'Ex-fariseu perseguidor transformado por Cristo, realizou três viagens missionárias, plantou igrejas e escreveu 13 epístolas do Novo Testamento.', compare: 'Contraste entre Saulo e Paulo: como Saulo, confiava na carne e na lei para perseguir; como Paulo, considerou tudo perda pela excelência de conhecer a Cristo (Fp 3:7).', lesson: 'Nenhum passado é duro demais para ser alcançado e transformado pela graça de Deus.' },
-            { name: 'Cornélio (Centurião Romano)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 10:1-4; Atos 10:44', context: 'Cesareia Marítima, queda da barreira entre judeus e gentios.', summary: 'Oficial romano piedoso e generoso cujas orações subiram diante de Deus, tornando-se a porta de entrada do Espírito Santo sobre os gentios.', compare: 'Paralelo com o Centurião de Cafarnaum (Mt 8:8): ambos eram militares romanos que demonstraram fé exemplar e humildade diante da palavra de Deus.', lesson: 'Deus não faz acepção de pessoas; Ele responde a todo coração sincero que O busca.' },
-            { name: 'Lídia (Comerciante de Púrpura)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 16:14-15; Atos 16:40', context: 'Filipos (Macedônia), entrada do Evangelho no continente europeu.', summary: 'Empresária temente a Deus que ouviu Paulo à beira do rio, foi batizada com toda a sua casa e hospedou a igreja nascente.', compare: 'Paralelo com o Carcereiro de Filipos: no mesmo capítulo, Deus alcançou tanto a empresária culta junto ao rio quanto o carcereiro desesperado na prisão.', lesson: 'Quando o Senhor abre o coração, nossa casa torna-se base de apoio para a obra missionária.' },
-            { name: 'Apolo (Eloquente nas Escrituras)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 18:24-28; 1 Coríntios 3:6', context: 'Éfeso e Corinto, necessidade de precisão doutrinária.', summary: 'Pregador fervoroso e conhecedor do Antigo Testamento que aceitou ser instruído por um casal de fabricantes de tendas para pregar Cristo plenamente.', compare: 'Paralelo com Paulo na obra: "Eu plantei, Apolo regou; mas Deus deu o crescimento" (1Co 3:6) — dons diferentes cooperando sem rivalidade.', lesson: 'Quanto maior a eloquência de um pregador, maior deve ser sua humildade para aprender.' },
-            { name: 'Priscila e Áquila (Casal Cooperador)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 18:2-3; Romanos 16:3-4', context: 'Expulsão de judeus de Roma, trabalho missionário em Corinto e Éfeso.', summary: 'Casal que trabalhava com tendas junto a Paulo, arriscou a vida pelo apóstolo, discipulou Apolo e mantinha uma igreja em seu lar.', compare: 'Contraste com Ananias e Safira: ambos eram casais da igreja primitiva; enquanto um casal se uniu para enganar, Priscila e Áquila uniram-se para edificar e ensinar.', lesson: 'Um lar alinhado no propósito de Deus torna-se escola de discipulado para toda a igreja.' },
-            { name: 'Timóteo (Que Honra a Deus)', period: 'Igreja Primitiva (Século I)', ref: '1 Timóteo 4:12; 2 Timóteo 1:5', context: 'Igreja de Éfeso enfrentando falsos ensinos e perseguição.', summary: 'Jovem obreiro instruído na fé por sua mãe Eunice e avó Lóide, tornou-se filho espiritual de Paulo e pastor fiel em Éfeso.', compare: 'Contraste com Demas: enquanto Demas abandonou o ministério amando o presente século (2Tm 4:10), Timóteo permaneceu fiel ao lado de Paulo até o fim.', lesson: 'A constância na Palavra e o exemplo de vida valem mais do que a idade do pregador.' }
+            { name: 'Barnabé (Filho da Consolação)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 4:36; Atos 9:27; Atos 15:39', context: 'Igreja de Jerusalém e missão em Antioquia.', summary: 'Levita generoso que vendeu suas terras para os necessitados, apresentou Paulo aos apóstolos e discipulou João Marcos após sua falha.', compare: 'Contraste com Ananias e Safira: Barnabé entregou sua oferta com transparência; Ananias e Safira mentiram ao Espírito Santo por vaidade (At 5:1-4).', lesson: 'O ministério da consolação enxerga futuro em pessoas que outros já descartaram.' },
+            { name: 'Paulo (Pequeno)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 9:15; 2 Timóteo 4:7', context: 'Império Romano, estradas comerciais e sinagogas da diáspora.', summary: 'Ex-fariseu perseguidor transformado por Cristo, realizou três viagens missionárias, plantou igrejas e escreveu 13 epístolas.', compare: 'Contraste entre Saulo e Paulo: como Saulo, confiava na carne para perseguir; como Paulo, considerou tudo perda pela excelência de conhecer a Cristo (Fp 3:7).', lesson: 'Nenhum passado é duro demais para ser alcançado e transformado pela graça de Deus.' },
+            { name: 'Priscila e Áquila (Casal Cooperador)', period: 'Igreja Primitiva (Século I)', ref: 'Atos 18:2-3; Romanos 16:3-4', context: 'Roma, Corinto e Éfeso — discipulado e igreja nos lares.', summary: 'Casal que trabalhava com tendas junto a Paulo, discipulou Apolo com precisão bíblica e mantinha uma igreja em seu lar.', compare: 'Contraste com Ananias e Safira: enquanto um casal se uniu para enganar, Priscila e Áquila uniram-se para edificar e ensinar.', lesson: 'Um lar alinhado no propósito de Deus torna-se escola de discipulado para toda a igreja.' },
+            { name: 'Timóteo (Que Honra a Deus)', period: 'Igreja Primitiva (Século I)', ref: '1 Timóteo 4:12; 2 Timóteo 1:5', context: 'Igreja de Éfeso enfrentando falsos ensinos e perseguição.', summary: 'Jovem obreiro instruído na fé por sua mãe Eunice e avó Lóide, tornou-se filho espiritual de Paulo e pastor fiel em Éfeso.', compare: 'Contraste com Demas: enquanto Demas abandonou o ministério amando o presente século (2Tm 4:10), Timóteo permaneceu fiel até o fim.', lesson: 'A constância na Palavra e o exemplo de vida valem mais do que a idade do pregador.' }
         ];
+        function initCharactersSelect() { filterCharactersSelect(); }
+        function filterCharactersSelect() {
+            var sel = document.getElementById('characterSelect');
+            var q = normalizeStr(document.getElementById('characterSearch') ? document.getElementById('characterSearch').value : '');
+            if (!sel) return;
+            sel.innerHTML = '';
+            BIBLE_CHARACTERS.forEach(function(ch, i) {
+                var fullText = normalizeStr(ch.name + ' ' + ch.period + ' ' + ch.context + ' ' + ch.summary + ' ' + ch.compare);
+                if (!q || fullText.indexOf(q) !== -1) {
+                    var opt = document.createElement('option'); opt.value = i; opt.textContent = ch.name; sel.appendChild(opt);
+                }
+            });
+            renderCharacterProfile();
+        }
+        function renderCharacterProfile() {
+            var sel = document.getElementById('characterSelect'), card = document.getElementById('characterCard');
+            if (!sel || !sel.options.length) { card.innerHTML = '<span class="helper-text">Nenhum personagem encontrado.</span>'; return; }
+            var ch = BIBLE_CHARACTERS[parseInt(sel.value, 10) || 0];
+            card.innerHTML =
+                '<strong>👤 ' + escapeHtml(ch.name) + '</strong>' +
+                '<span><b>Época:</b> ' + escapeHtml(ch.period) + ' • <b>Ref.:</b> ' + escapeHtml(ch.ref) + '</span>' +
+                '<span><b>📜 Contexto:</b> ' + escapeHtml(ch.context) + '</span>' +
+                '<span><b>📖 História:</b> ' + escapeHtml(ch.summary) + '</span>' +
+                '<span style="color:#93c5fd;"><b>⚖️ Comparativo Bíblico:</b> ' + escapeHtml(ch.compare) + '</span>' +
+                '<span style="color:#fde047;"><b>💡 Aplicação no Púlpito:</b> ' + escapeHtml(ch.lesson) + '</span>';
+        }
+        function insertCharacterToSermon() {
+            var sel = document.getElementById('characterSelect'); if (!sel || !sel.options.length) return;
+            var ch = BIBLE_CHARACTERS[parseInt(sel.value, 10) || 0];
+            var txt = ['ESTUDO DE PERSONAGEM — ' + ch.name.toUpperCase() + ' (' + ch.ref + ')','• Contexto: ' + ch.context,'• Trajetória: ' + ch.summary,'• Comparativo: ' + ch.compare,'• Aplicação: ' + ch.lesson].join('\n');
+            var ta = document.getElementById('sermonContent'); ta.value = ta.value ? ta.value + '\n\n' + txt : txt; saveCurrentSermon();
+        }
+
         function buildGuidedSermon() {
             var type = document.getElementById('builderType').value;
             var theme = document.getElementById('builderTheme').value.trim() || 'A Fidelidade de Deus';
@@ -1036,7 +1167,6 @@
             var p2 = document.getElementById('builderP2').value.trim() || 'O agir de Deus na provação';
             var p3 = document.getElementById('builderP3').value.trim() || 'A resposta de fé da Igreja';
             var app = document.getElementById('builderApp').value.trim() || 'Confie e entregue hoje o seu caminho ao Senhor.';
-
             var fullOutline = [
                 'TEMA: ' + theme.toUpperCase() + '\n(Sermão ' + type + ' — Texto Base: ' + verse + ')',
                 'INTRODUÇÃO:\nApresentação do texto de ' + verse + ' e conexão com a realidade da igreja.',
@@ -1045,11 +1175,9 @@
                 '3. ' + p3.toUpperCase() + ':\nDesenvolvimento e aprofundamento do terceiro ponto.',
                 'CONCLUSÃO & APLICAÇÃO:\n' + app
             ].join('\n\n');
-
             document.getElementById('sermonTitle').value = theme;
             document.getElementById('sermonContent').value = fullOutline;
-            saveCurrentSermon();
-            alert('Esboço gerado e dividido em 6 slides!');
+            saveCurrentSermon(); alert('Esboço gerado e dividido em 6 slides!');
         }
 
         function printSermonPDF() {
@@ -1066,146 +1194,77 @@
             if (READING_PLAN_365.length) return;
             var allChapters = [];
             BIBLE_BOOKS_META.forEach(function(bk, bIdx) {
-                for (var c = 1; c <= bk.chapters; c++) {
-                    allChapters.push({ bookIdx: bIdx, bookName: bk.name, chapter: c });
-                }
+                for (var c = 1; c <= bk.chapters; c++) allChapters.push({ bookIdx: bIdx, bookName: bk.name, chapter: c });
             });
             var total = allChapters.length, cursor = 0;
             for (var day = 1; day <= 365; day++) {
                 var targetEnd = Math.round((day * total) / 365);
-                var slice = allChapters.slice(cursor, targetEnd);
+                READING_PLAN_365.push(allChapters.slice(cursor, targetEnd));
                 cursor = targetEnd;
-                READING_PLAN_365.push(slice);
             }
         }
-
-        function getPlanCompletedMap() {
-            return readJSON('ide_reading_plan_done');
-        }
-
+        function getPlanCompletedMap() { return readJSON('ide_reading_plan_done'); }
         function updatePlanProgressUI() {
-            var doneMap = getPlanCompletedMap();
-            var count = Object.keys(doneMap).filter(function(k) { return doneMap[k]; }).length;
+            var doneMap = getPlanCompletedMap(), count = Object.keys(doneMap).filter(function(k) { return doneMap[k]; }).length;
             var pct = Math.round((count / 365) * 100);
-            var txtEl = document.getElementById('planProgressText');
-            var barEl = document.getElementById('planProgressBar');
+            var txtEl = document.getElementById('planProgressText'), barEl = document.getElementById('planProgressBar');
             if (txtEl) txtEl.textContent = count + ' / 365 (' + pct + '%)';
             if (barEl) barEl.style.width = pct + '%';
         }
-
         function initReadingPlan() {
             generateReadingPlan365();
-            var sel = document.getElementById('planDaySelect');
-            if (!sel) return;
+            var sel = document.getElementById('planDaySelect'); if (!sel) return;
             sel.innerHTML = '';
             var doneMap = getPlanCompletedMap();
             for (var d = 1; d <= 365; d++) {
-                var opt = document.createElement('option');
-                opt.value = d;
+                var opt = document.createElement('option'); opt.value = d;
                 opt.textContent = (doneMap[d] ? '✅ ' : '⬜ ') + 'Dia ' + d + ' de 365';
                 sel.appendChild(opt);
             }
-            jumpToTodayPlan();
-            updatePlanProgressUI();
+            jumpToTodayPlan(); updatePlanProgressUI();
         }
-
         function jumpToTodayPlan() {
-            var now = new Date();
-            var startOfYear = new Date(now.getFullYear(), 0, 0);
+            var now = new Date(), startOfYear = new Date(now.getFullYear(), 0, 0);
             var dayOfYear = Math.min(365, Math.max(1, Math.floor((now - startOfYear) / 86400000)));
-            var sel = document.getElementById('planDaySelect');
-            if (sel) sel.value = dayOfYear;
+            var sel = document.getElementById('planDaySelect'); if (sel) sel.value = dayOfYear;
             renderReadingPlanDay();
         }
         function renderReadingPlanDay() {
-            var sel = document.getElementById('planDaySelect');
-            var card = document.getElementById('planDayCard');
+            var sel = document.getElementById('planDaySelect'), card = document.getElementById('planDayCard');
             if (!sel || !card) return;
-            var dayNum = parseInt(sel.value, 10) || 1;
-            var items = READING_PLAN_365[dayNum - 1] || [];
-            var doneMap = getPlanCompletedMap();
-            var isDone = !!doneMap[dayNum];
-
+            var dayNum = parseInt(sel.value, 10) || 1, items = READING_PLAN_365[dayNum - 1] || [], isDone = !!getPlanCompletedMap()[dayNum];
             var grouped = [];
             items.forEach(function(it) {
                 var last = grouped[grouped.length - 1];
                 if (last && last.bookIdx === it.bookIdx) last.endChap = it.chapter;
                 else grouped.push({ bookIdx: it.bookIdx, bookName: it.bookName, startChap: it.chapter, endChap: it.chapter });
             });
-
-            var label = grouped.map(function(g) {
-                return g.bookName + ' ' + (g.startChap === g.endChap ? g.startChap : g.startChap + '–' + g.endChap);
-            }).join(' • ');
-
-            card.innerHTML =
-                '<strong>📅 Leitura do Dia ' + dayNum + ':</strong>' +
-                '<span style="color:#93c5fd; font-weight:600;">' + escapeHtml(label) + '</span>';
-
-            var row = document.createElement('div');
-            row.className = 'grid-2';
-
-            var btnRead = document.createElement('button');
-            btnRead.className = 'primary';
-            btnRead.textContent = '📖 Ler Agora';
+            var label = grouped.map(function(g) { return g.bookName + ' ' + (g.startChap === g.endChap ? g.startChap : g.startChap + '–' + g.endChap); }).join(' • ');
+            card.innerHTML = '<strong>📅 Leitura do Dia ' + dayNum + ':</strong><span style="color:#93c5fd; font-weight:600;">' + escapeHtml(label) + '</span>';
+            var row = document.createElement('div'); row.className = 'grid-2';
+            var btnRead = document.createElement('button'); btnRead.className = 'primary'; btnRead.textContent = '📖 Ler Agora';
             btnRead.onclick = function() {
                 if (!grouped.length) return;
-                selectedBookIdx = grouped[0].bookIdx;
-                selectedChapter = grouped[0].startChap;
-                selectedVerse = 1;
-                updateNavLabels();
-                var bibleTabBtn = document.querySelectorAll('.tab-btn')[1];
-                if (bibleTabBtn) switchTab('bible', bibleTabBtn);
+                selectedBookIdx = grouped[0].bookIdx; selectedChapter = grouped[0].startChap; selectedVerse = 1; updateNavLabels();
+                var bibleTabBtn = document.querySelectorAll('.tab-btn')[1]; if (bibleTabBtn) switchTab('bible', bibleTabBtn);
                 readSelectedPassage(true);
             };
-
-            var btnToggle = document.createElement('button');
-            btnToggle.className = isDone ? 'success' : '';
-            btnToggle.textContent = isDone ? '✅ Concluído' : '⬜ Marcar Lido';
+            var btnToggle = document.createElement('button'); btnToggle.className = isDone ? 'success' : ''; btnToggle.textContent = isDone ? '✅ Concluído' : '⬜ Marcar Lido';
             btnToggle.onclick = function() {
-                var map = getPlanCompletedMap();
-                if (map[dayNum]) delete map[dayNum];
-                else map[dayNum] = true;
+                var map = getPlanCompletedMap(); if (map[dayNum]) delete map[dayNum]; else map[dayNum] = true;
                 localStorage.setItem('ide_reading_plan_done', JSON.stringify(map));
                 sel.options[dayNum - 1].textContent = (map[dayNum] ? '✅ ' : '⬜ ') + 'Dia ' + dayNum + ' de 365';
-                updatePlanProgressUI();
-                renderReadingPlanDay();
+                updatePlanProgressUI(); renderReadingPlanDay();
             };
-
-            row.appendChild(btnRead);
-            row.appendChild(btnToggle);
-            card.appendChild(row);
+            row.appendChild(btnRead); row.appendChild(btnToggle); card.appendChild(row);
         }
-        var THEOLOGY_TERMS = [
-            { term: 'Adoção', orig: 'Huiothesia (Grego: υἱοθεσία)', refs: 'Romanos 8:15; Gálatas 4:5; Efésios 1:5', def: 'Ato gracioso pelo qual Deus recebe os crentes em Sua família como filhos legítimos, concedendo-lhes todos os direitos, privilégios e herança em Cristo.' },
-            { term: 'Aliança (Pacto)', orig: 'Berith (Hebraico) / Diatheke (Grego)', refs: 'Gênesis 15:18; Jeremias 31:31; Hebreus 8:6', def: 'Acordo solene e inviolável estabelecido por Deus com a humanidade, fundamentado em Suas promessas fiéis e selado pelo sangue de Cristo na Nova Aliança.' },
-            { term: 'Arrependimento', orig: 'Metanoia (Grego: μετάνοια)', refs: 'Mateus 3:2; Atos 3:19; 2 Coríntios 7:10', def: 'Mudança profunda de mente, coração e direção de vida; envolve reconhecer o pecado, abandoná-lo com tristeza sincera e voltar-se para Deus em obediência.' },
-            { term: 'Batismo no Espírito Santo', orig: 'Baptizo en Pneumati (Grego)', refs: 'Mateus 3:11; Atos 1:5; Atos 2:4', def: 'Revestimento de poder espiritual concedido por Cristo aos crentes para testemunhar com ousadia, manifestar dons espirituais e edificar a Igreja.' },
-            { term: 'Eclesiologia (Igreja)', orig: 'Ekklesia (Grego: ἐκκλησία)', refs: 'Mateus 16:18; Efésios 1:22-23; 1 Pedro 2:9', def: 'Estudo bíblico sobre a Igreja como o corpo vivo de Cristo formado por todos os regenerados, chamada para adorar a Deus, edificar os santos e pregar o Evangelho.' },
-            { term: 'Eleição e Vocação', orig: 'Ekloge (Grego: ἐκλογή)', refs: 'Efésios 1:4; 1 Tessalonicenses 1:4; 2 Pedro 1:10', def: 'Propósito eterno e soberano de Deus em chamar um povo para a salvação em Cristo, respondido mediante o arrependimento e a fé no Evangelho.' },
-            { term: 'Encarnação', orig: 'Sarx egeneto (Grego: σὰρξ ἐγένετο)', refs: 'João 1:14; Filipenses 2:6-7; 1 Timóteo 3:16', def: 'Mistério glorioso pelo qual o Filho eterno de Deus assumiu plenamente a natureza humana (sem pecado) para habitar entre nós e consumar a redenção.' },
-            { term: 'Escatologia (Últimas Coisas)', orig: 'Eschatos (Grego: ἔσχατος)', refs: 'Mateus 24:30; 1 Tessalonicenses 4:16-17; Apocalipse 21:1-4', def: 'Doutrina bíblica acerca dos eventos finais da história: a volta visível de Cristo, a ressurreição dos mortos, o juízo final e os novos céus e nova terra.' },
-            { term: 'Expiação (Propiciação)', orig: 'Kaphar (Hebraico) / Hilasterion (Grego)', refs: 'Levítico 17:11; Romanos 3:25; 1 João 2:2', def: 'Cobertura e remoção da culpa do pecado mediante o sacrifício substitutivo de Jesus na cruz, satisfazendo a justiça divina e reconciliando o pecador com Deus.' },
-            { term: 'Fé Salvífica', orig: 'Pistis (Grego: πίστις)', refs: 'Habacuque 2:4; Romanos 5:1; Hebreus 11:1, 6', def: 'Confiança viva, pessoal e integral em Jesus Cristo e em Sua obra redentora, indo além da simples aceitação intelectual para produzir obediência.' },
-            { term: 'Glorificação', orig: 'Doxazo (Grego: δοξάζω)', refs: 'Romanos 8:30; 1 Coríntios 15:51-53; Filipenses 3:21', def: 'Etapa final da salvação, na vinda de Cristo, quando os crentes receberão corpos incorruptíveis e serão completamente livres da presença do pecado.' },
-            { term: 'Graça', orig: 'Chen (Hebraico) / Charis (Grego: χάρις)', refs: 'João 1:17; Efésios 2:8-9; Tito 2:11', def: 'Favor imerecido de Deus concedido aos pecadores, tanto para perdoar e salvar gratuitamente quanto para capacitar o cristão a viver em santidade.' },
-            { term: 'Imanência e Transcendência', orig: 'Atributos de Deus', refs: 'Isaías 57:15; Jeremias 23:23-24; Atos 17:27-28', def: 'Transcendência indica que Deus está infinitamente acima de toda a criação; Imanência afirma que Ele está próximo, presente e atuante na história e na vida dos seus filhos.' },
-            { term: 'Inspiração das Escrituras', orig: 'Theopneustos (Grego: θεόπνευστος)', refs: '2 Timóteo 3:16; 2 Pedro 1:20-21', def: 'Ação sobrenatural do Espírito Santo sobre os autores bíblicos, garantindo que o registro escrito seja infalível, verdadeiro e autoridade máxima de fé e prática.' },
-            { term: 'Justificação', orig: 'Dikaioo (Grego: δικαιόω)', refs: 'Romanos 3:24; Romanos 5:1; Gálatas 2:16', def: 'Ato judicial pelo qual Deus declara o pecador arrependido justo diante de Si, não por méritos próprios, mas pela justiça de Cristo imputada mediante a fé.' },
-            { term: 'Onisciência, Onipotência e Onipresença', orig: 'Atributos Incomunicáveis de Deus', refs: 'Salmos 139:1-10; Jeremias 32:17; Hebreus 4:13', def: 'Deus tudo sabe (Onisciência), tudo pode segundo Sua santa vontade (Onipotência) e está presente em todos os lugares ao mesmo tempo (Onipresença).' },
-            { term: 'Pneumatologia (Espírito Santo)', orig: 'Ruach (Hebraico) / Pneuma (Grego)', refs: 'João 14:16-17; Atos 5:3-4; Gálatas 5:22-23', def: 'Doutrina sobre a pessoa e a obra do Espírito Santo, a terceira pessoa da Trindade, que convence do pecado, regenera, habita no crente, consola e distribui dons.' },
-            { term: 'Redenção (Resgate)', orig: 'Gaal (Hebraico) / Apolutrosis (Grego)', refs: 'Efésios 1:7; Colossenses 1:14; 1 Pedro 1:18-19', def: 'Libertação da escravidão do pecado e da condenação mediante o pagamento de um preço infinito: o precioso sangue de Jesus Cristo.' },
-            { term: 'Regeneração (Novo Nascimento)', orig: 'Palingenesia (Grego: παλιγγενεσία)', refs: 'João 3:3-7; 2 Coríntios 5:17; Tito 3:5', def: 'Obra instantânea e secreta do Espírito Santo que implanta nova vida espiritual no pecador, tornando-o nova criatura participante da natureza divina.' },
-            { term: 'Santificação', orig: 'Qadash (Hebraico) / Hagiasmos (Grego)', refs: '1 Tessalonicenses 4:3; Hebreus 12:14; 1 Pedro 1:15-16', def: 'Separação do pecado e consagração a Deus; inicia-se na conversão (posicional) e desenvolve-se diariamente (progressiva) pela Palavra e pelo Espírito Santo.' }
-        ];
         function initTheologyDict() { filterTheologySelect(); }
         function filterTheologySelect() {
             var sel = document.getElementById('theologySelect');
             var q = normalizeStr(document.getElementById('theologySearch') ? document.getElementById('theologySearch').value : '');
-            if (!sel) return;
-            sel.innerHTML = '';
+            if (!sel) return; sel.innerHTML = '';
             THEOLOGY_TERMS.forEach(function(item, i) {
-                var full = normalizeStr(item.term + ' ' + item.orig + ' ' + item.def + ' ' + item.refs);
-                if (!q || full.indexOf(q) !== -1) {
+                if (!q || normalizeStr(item.term + ' ' + item.orig + ' ' + item.def + ' ' + item.refs).indexOf(q) !== -1) {
                     var opt = document.createElement('option'); opt.value = i; opt.textContent = item.term; sel.appendChild(opt);
                 }
             });
@@ -1230,12 +1289,8 @@
             { title: 'O Farol na Tempestade', theme: 'Esperança / Igreja', ref: 'Mateus 5:14', story: 'Um farol não corre pela praia tentando salvar barcos nem toca sirenes ensurdecedoras; ele apenas permanece firme sobre a rocha mantendo sua luz acesa em meio à escuridão.', application: 'A Igreja transforma o mundo quando permanece firmada em Cristo e brilha com testemunho íntegro, mesmo nas noites mais escuras.' },
             { title: 'As Raízes do Bambu Chinês', theme: 'Perseverança / Fé', ref: 'Gálatas 6:9', story: 'Após plantar a semente do bambu, o agricultor rega o solo por quatro anos sem ver um único broto acima da terra. No quinto ano, o bambu cresce mais de vinte metros em poucas semanas, sustentado pelas raízes profundas que formou em silêncio.', application: 'O tempo de espera e oração silenciosa não é tempo perdido; Deus está aprofundando suas raízes antes de manifestar o crescimento.' },
             { title: 'A Ponte Paga pelo Construtor', theme: 'Graça / Salvação', ref: 'Efésios 2:8-9', story: 'Um homem tentava nadar contra uma correnteza mortal para alcançar a outra margem, mas sempre era arrastado. Um engenheiro construiu uma ponte segura à custa de enorme sacrifício e colocou uma placa: "Travessia gratuita para quem confiar e atravessar."', application: 'Ninguém atravessa o abismo do pecado pelas próprias forças; a graça oferece gratuitamente a ponte que custou o sangue de Cristo.' },
-            { title: 'O Violino nas Mãos do Mestre', theme: 'Propósito / Rendição', ref: '2 Coríntios 4:7', story: 'Em um leilão, um violino velho e empoeirado quase foi vendido por trocados, até que um grande violinista subiu ao palco, afinou suas cordas e extraiu uma melodia sublime. O instrumento passou a valer uma fortuna.', application: 'O valor de uma vida não está na aparência externa, mas nas mãos do Mestre que a afina e toca através dela.' },
             { title: 'A Águia e os Ventos Contrários', theme: 'Oração / Renovação', ref: 'Isaías 40:31', story: 'Enquanto outras aves fogem das tempestades, a águia abre suas asas e usa a própria força do vento contrário para ganhar altitude e planar acima das nuvens.', application: 'A oração transforma as pressões e adversidades em impulso espiritual para nos elevar mais perto de Deus.' },
             { title: 'O Fio de Carvão Longe da Brasa', theme: 'Comunhão / Unidade', ref: 'Hebreus 10:25', story: 'Uma brasa viva retirada da lareira continua brilhando por alguns minutos, mas isolada no chão frio logo perde o calor e vira cinza. Devolvida ao meio das outras brasas, rapidamente volta a arder.', application: 'Nenhum cristão mantém o fervor espiritual isolado da comunhão da igreja; precisamos uns dos outros para permanecer acesos.' },
-            { title: 'O Peso do Copo de Água', theme: 'Perdão / Ansiedade', ref: '1 Pedro 5:7', story: 'Um professor segurou um copo de água e perguntou quanto pesava. Explicou que o peso absoluto não importa, mas o tempo: segurar por um minuto é leve; segurar por um dia inteiro paralisa o braço.', application: 'Guardar mágoas ou preocupações por dias paralisa a alma. Entregue o copo nas mãos de Deus através do perdão e da oração.' },
-            { title: 'A Semente Dentro do Fruto', theme: 'Generosidade / Evangelismo', ref: '2 Coríntios 9:10', story: 'Qualquer pessoa pode contar quantas sementes existem dentro de uma maçã, mas somente Deus pode contar quantas maçãs existem dentro de uma única semente plantada.', application: 'Nunca despreze uma pequena atitude de fé, uma oferta generosa ou uma palavra evangelística semeada com amor.' },
-            { title: 'O Piloto e o Voo por Instrumentos', theme: 'Fé / Confiança', ref: '2 Coríntios 5:7', story: 'Dentro de nuvens densas, o piloto perde totalmente a visão do horizonte e sente sensações enganosas de equilíbrio. Para sobreviver, ele precisa ignorar o que sente e confiar 100% no painel de instrumentos.', application: 'Quando a névoa da dúvida encobre o horizonte, não ande pelo que você sente, mas pelo painel seguro das promessas de Deus.' },
             { title: 'A Âncora Além do Véu', theme: 'Segurança / Esperança', ref: 'Hebreus 6:19', story: 'Diferente dos navios comuns que lançam a âncora para baixo no fundo do mar, o cristão tem uma âncora lançada para cima, firmada no trono celestial onde Cristo já entrou.', application: 'As ondas podem balançar o barco, mas quem está ancorado em Cristo nunca será levado à deriva.' }
         ];
 
@@ -1243,11 +1298,9 @@
         function filterIllustrationsSelect() {
             var sel = document.getElementById('illustrationSelect');
             var q = normalizeStr(document.getElementById('illustrationSearch') ? document.getElementById('illustrationSearch').value : '');
-            if (!sel) return;
-            sel.innerHTML = '';
+            if (!sel) return; sel.innerHTML = '';
             SERMON_ILLUSTRATIONS.forEach(function(item, i) {
-                var full = normalizeStr(item.title + ' ' + item.theme + ' ' + item.story + ' ' + item.application);
-                if (!q || full.indexOf(q) !== -1) {
+                if (!q || normalizeStr(item.title + ' ' + item.theme + ' ' + item.story + ' ' + item.application).indexOf(q) !== -1) {
                     var opt = document.createElement('option'); opt.value = i; opt.textContent = item.title + ' (' + item.theme + ')'; sel.appendChild(opt);
                 }
             });
@@ -1278,6 +1331,21 @@
             document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
             document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('active'); });
             btn.classList.add('active'); document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function mobileGoTo(section, btn) {
+            document.querySelectorAll('.m-nav-btn').forEach(function(b) { b.classList.remove('active'); });
+            if (btn) btn.classList.add('active');
+            if (section === 'bible' || section === 'study') {
+                var tabIndex = section === 'bible' ? 1 : 2;
+                var topTabBtn = document.querySelectorAll('.tab-btn')[tabIndex];
+                if (topTabBtn) switchTab(section, topTabBtn);
+                document.getElementById('col-left').scrollIntoView({ behavior: 'smooth' });
+            } else if (section === 'editor') {
+                document.getElementById('col-center').scrollIntoView({ behavior: 'smooth' });
+            } else if (section === 'slides') {
+                document.getElementById('col-right').scrollIntoView({ behavior: 'smooth' });
+            }
         }
 
         var channel = ('BroadcastChannel' in window) ? new BroadcastChannel('ide_opensource_projection') : { postMessage: function() {} };
@@ -1355,7 +1423,15 @@
 
         function initApp() {
             if (isProjectionMode) return;
-            initDailyMeditation(); updateNavLabels(); loadAllOfflineBibles(); initCharactersSelect(); initReadingPlan(); initTheologyDict(); initIllustrations(); changeFontSize(0);
+            initDailyMeditation();
+            updateNavLabels();
+            loadAllOfflineBibles();
+            initDirectoryLibrary();
+            initCharactersSelect();
+            initReadingPlan();
+            initTheologyDict();
+            initIllustrations();
+            changeFontSize(0);
             if (!sermons.length) {
                 sermons.push({ id: Date.now(), title: 'Exemplo: A Fé que Move Montanhas', date: today(), content: 'INTRODUÇÃO:\nO que significa confiar em Deus.\n\n"Se tiverdes fé como um grão de mostarda, direis a este monte: Passa daqui para acolá, e há de passar." (Mateus 17:20)\n\nCONCLUSÃO:\nOlhe para o tamanho do seu Deus.' });
                 saveAllToStorage();
@@ -1364,35 +1440,59 @@
         }
 
         function saveAllToStorage() { localStorage.setItem('ide_opensource_sermons', JSON.stringify(sermons)); }
+
         function renderSermonList() {
             var list = document.getElementById('sermonList'); list.innerHTML = '';
             var q = normalizeStr(document.getElementById('sermonSearch').value);
             sermons.filter(function(s) { return normalizeStr(s.title + ' ' + s.content).indexOf(q) !== -1; }).forEach(function(s) {
-                var div = document.createElement('div'); div.className = 'sermon-item' + (s.id === currentId ? ' active' : '');
+                var div = document.createElement('div');
+                div.className = 'sermon-item' + (s.id === currentId ? ' active' : '');
                 div.onclick = function() { selectSermon(s.id); };
                 div.innerHTML = '<div class="sermon-item-title">' + escapeHtml(s.title || 'Sem título') + '</div><div class="sermon-item-meta">' + escapeHtml(s.date || '') + '</div>';
                 list.appendChild(div);
             });
         }
+
         function selectSermon(id) {
-            currentId = id; var s = sermons.find(function(x) { return x.id === id; }); if (!s) return;
-            document.getElementById('sermonTitle').value = s.title; document.getElementById('sermonDate').value = s.date; document.getElementById('sermonContent').value = s.content;
-            renderSermonList(); generateSlidesFromContent(s.content);
+            currentId = id;
+            var s = sermons.find(function(x) { return x.id === id; }); if (!s) return;
+            document.getElementById('sermonTitle').value = s.title;
+            document.getElementById('sermonDate').value = s.date;
+            document.getElementById('sermonContent').value = s.content;
+            renderSermonList();
+            generateSlidesFromContent(s.content);
         }
+
         function saveCurrentSermon() {
             var s = sermons.find(function(x) { return x.id === currentId; }); if (!s) return;
-            s.title = document.getElementById('sermonTitle').value; s.date = document.getElementById('sermonDate').value; s.content = document.getElementById('sermonContent').value;
-            saveAllToStorage(); renderSermonList(); generateSlidesFromContent(s.content);
+            s.title = document.getElementById('sermonTitle').value;
+            s.date = document.getElementById('sermonDate').value;
+            s.content = document.getElementById('sermonContent').value;
+            saveAllToStorage();
+            renderSermonList();
+            generateSlidesFromContent(s.content);
         }
-        function createNewSermon() { var n = { id: Date.now(), title: 'Novo Esboço', date: today(), content: '' }; sermons.unshift(n); saveAllToStorage(); selectSermon(n.id); }
+
+        function createNewSermon() {
+            var n = { id: Date.now(), title: 'Novo Esboço', date: today(), content: '' };
+            sermons.unshift(n); saveAllToStorage(); selectSermon(n.id);
+        }
+
         function deleteCurrentSermon() {
             if (sermons.length <= 1) return alert('Mantenha ao menos um esboço.');
-            if (confirm('Excluir este esboço?')) { sermons = sermons.filter(function(s) { return s.id !== currentId; }); saveAllToStorage(); selectSermon(sermons[0].id); }
+            if (confirm('Excluir este esboço?')) {
+                sermons = sermons.filter(function(s) { return s.id !== currentId; });
+                saveAllToStorage(); selectSermon(sermons[0].id);
+            }
         }
+
         function insertTemplate() {
-            var ta = document.getElementById('sermonContent'), t = 'TEXTO BASE:\n"Versículo..." (Livro 0:0)\n\nINTRODUÇÃO:\nContexto.\n\n1. PONTO PRINCIPAL:\nExplicação.\n\nCONCLUSÃO:\nApelo.';
-            ta.value = ta.value ? ta.value + '\n\n' + t : t; saveCurrentSermon();
+            var ta = document.getElementById('sermonContent');
+            var t = 'TEXTO BASE:\n"Versículo..." (Livro 0:0)\n\nINTRODUÇÃO:\nContexto.\n\n1. PONTO PRINCIPAL:\nExplicação.\n\nCONCLUSÃO:\nApelo.';
+            ta.value = ta.value ? ta.value + '\n\n' + t : t;
+            saveCurrentSermon();
         }
+
         function generateSlidesFromContent(text) {
             var container = document.getElementById('slidesContainer');
             var words = (text.match(/\S+/g) || []).length;
@@ -1401,13 +1501,15 @@
             document.getElementById('slideCount').textContent = blocks.length + ' slide(s)';
             container.innerHTML = '';
             blocks.forEach(function(block, index) {
-                var card = document.createElement('div'); card.className = 'slide-card' + (index === liveIndex ? ' live' : '');
+                var card = document.createElement('div');
+                card.className = 'slide-card' + (index === liveIndex ? ' live' : '');
                 card.onclick = function() { sendToProjection(block, index); };
                 card.innerHTML = '<span class="slide-tag">SLIDE ' + (index + 1) + ' • Projetar</span><div class="slide-preview-text">' + escapeHtml(block) + '</div>';
                 container.appendChild(card);
             });
         }
         function escapeHtml(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+
         function changeFontSize(delta) {
             currentFontSize = Math.min(36, Math.max(14, currentFontSize + delta));
             document.documentElement.style.setProperty('--pulpit-font-size', currentFontSize + 'px');
@@ -1415,9 +1517,12 @@
         }
 
         var timerInterval = null, remainingSeconds = 40 * 60;
+
         function updateTimerDisplay() {
-            var mins = Math.floor(Math.abs(remainingSeconds) / 60), secs = Math.abs(remainingSeconds) % 60;
-            var d = document.getElementById('timerDisplay'), edge = document.getElementById('screenEdgeAlert');
+            var mins = Math.floor(Math.abs(remainingSeconds) / 60);
+            var secs = Math.abs(remainingSeconds) % 60;
+            var d = document.getElementById('timerDisplay');
+            var edge = document.getElementById('screenEdgeAlert');
             d.textContent = (remainingSeconds < 0 ? '-' : '') + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
             if (remainingSeconds <= 0) {
                 d.className = 'timer-display danger';
@@ -1430,6 +1535,7 @@
                 if (edge) edge.className = '';
             }
         }
+
         function testEdgeGlow() {
             var edge = document.getElementById('screenEdgeAlert');
             if (!edge) return;
@@ -1437,24 +1543,40 @@
             else if (edge.className === 'glow-warning') edge.className = 'glow-danger';
             else updateTimerDisplay();
         }
+
         function startTimer() {
             if (timerInterval) return;
             var end = Date.now() + remainingSeconds * 1000;
-            timerInterval = setInterval(function() { remainingSeconds = Math.round((end - Date.now()) / 1000); updateTimerDisplay(); }, 250);
+            timerInterval = setInterval(function() {
+                remainingSeconds = Math.round((end - Date.now()) / 1000);
+                updateTimerDisplay();
+            }, 250);
         }
-        function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
-        function resetTimer() { pauseTimer(); var m = parseInt(document.getElementById('timerMinutes').value, 10) || 40; remainingSeconds = m * 60; updateTimerDisplay(); }
 
-        function exportBackup() {
-            var a = document.createElement('a'); a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(sermons, null, 2)); a.download = 'backup-sermoes.json'; a.click();
+        function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+
+        function resetTimer() {
+            pauseTimer();
+            var m = parseInt(document.getElementById('timerMinutes').value, 10) || 40;
+            remainingSeconds = m * 60;
+            updateTimerDisplay();
         }
+        function exportBackup() {
+            var a = document.createElement('a');
+            a.href = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(sermons, null, 2));
+            a.download = 'backup-sermoes.json';
+            a.click();
+        }
+
         function importBackup(event) {
             var file = event.target.files[0]; if (!file) return;
             var reader = new FileReader();
             reader.onload = function(e) {
                 try {
                     var list = JSON.parse(e.target.result);
-                    if (Array.isArray(list) && list.length && confirm('Substituir esboços pelo backup?')) { sermons = list; saveAllToStorage(); selectSermon(sermons[0].id); }
+                    if (Array.isArray(list) && list.length && confirm('Substituir esboços pelo backup?')) {
+                        sermons = list; saveAllToStorage(); selectSermon(sermons[0].id);
+                    }
                 } catch (err) { alert('Arquivo inválido.'); }
             };
             reader.readAsText(file); event.target.value = '';
