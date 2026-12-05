@@ -1,66 +1,77 @@
-{
-  "id": "/marcos16/",
-  "name": "IDE Open Source — Púlpito, Strong & Projeção",
-  "short_name": "IDE Púlpito",
-  "description": "Assistente de pregação, Bíblias de domínio público offline, Strong, estudo PaRDeS e projeção.",
-  "start_url": "./index.html",
-  "scope": "./",
-  "display": "standalone",
-  "display_override": ["window-controls-overlay", "standalone"],
-  "orientation": "any",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
-  "lang": "pt-BR",
-  "dir": "ltr",
-  "categories": ["books", "education", "productivity", "utilities"],
-  "prefer_related_applications": false,
-  "launch_handler": {
-    "client_mode": "focus-existing"
-  },
-  "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ],
-  "screenshots": [
-    {
-      "src": "./screenshot-mobile.png",
-      "sizes": "540x960",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Modo Púlpito, Bíblia e Dicionário Strong no Celular"
-    },
-    {
-      "src": "./screenshot-desktop.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Editor de Sermões, Estudo PaRDeS e Projeção em Telão"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Novo Esboço",
-      "short_name": "Novo Esboço",
-      "description": "Abrir o editor de esboços e púlpito",
-      "url": "./index.html",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Tela de Projeção",
-      "short_name": "Telão",
-      "description": "Abrir janela de projeção em tela cheia",
-      "url": "./index.html?mode=projection",
-      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
-    }
-  ]
+importScripts('https://googleapis.com');
+
+const CACHE = "ide-opensource-v4-3";
+const offlineFallbackPage = "./index.html";
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => {
+      return cache.addAll([
+        './',
+        './index.html',
+        './manifest.json'
+      ]);
+    })
+  );
+});
+
+if (workbox && workbox.navigationPreload && workbox.navigationPreload.isSupported()) {
+  workbox.navigationPreload.enable();
 }
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate') {
+    event.respondWith((async () => {
+      try {
+        const preloadResp = await event.preloadResponse;
+        if (preloadResp) {
+          return preloadResp;
+        }
+        const networkResp = await fetch(event.request);
+        return networkResp;
+      } catch (error) {
+        const cache = await caches.open(CACHE);
+        const cachedResp = await cache.match(offlineFallbackPage);
+        return cachedResp;
+      }
+    })());
+  }
+});
+
+// Suporte a Notificações Push (PWABuilder)
+self.addEventListener('push', (event) => {
+  const data = event.data ? event.data.text() : 'Nova meditação diária disponível no IDE Púlpito!';
+  event.waitUntil(
+    self.registration.showNotification('📖 IDE Open Source', {
+      body: data,
+      icon: './icon-192.png',
+      badge: './icon-192.png'
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.openWindow('./index.html')
+  );
+});
+
+// Suporte a Sincronização em Segundo Plano (Background & Periodic Sync)
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'sync-sermons') {
+    event.waitUntil(Promise.resolve());
+  }
+});
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'daily-verse-sync') {
+    event.waitUntil(Promise.resolve());
+  }
+});
