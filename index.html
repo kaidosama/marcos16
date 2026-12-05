@@ -424,12 +424,49 @@
 
         function projectDailyVerse() { sendToProjection(currentDailyVerse); }
 
-        var PUBLIC_BIBLES = [
-            { id: 'blivre', name: 'Bíblia Livre (PT)', license: 'Domínio Público / CC0', apiCode: 'almeida', url: 'https://githubusercontent.com' },
-            { id: 'acf', name: 'Almeida ACF (PT)', license: 'Almeida Corrigida Fiel', apiCode: 'almeida', url: 'https://githubusercontent.com' },
-            { id: 'kjv', name: 'King James KJV (EN)', license: 'Domínio Público', apiCode: 'kjv', url: 'https://githubusercontent.com' },
-            { id: 'web', name: 'World English WEB (EN)', license: 'Domínio Público', apiCode: 'web', url: 'https://githubusercontent.com' }
+               var PUBLIC_BIBLES = [
+            {
+                id: 'blivre',
+                name: 'Bíblia Livre / NVI (PT)',
+                license: 'Uso livre — Português Moderno',
+                apiCode: 'almeida',
+                url: 'https://jsdelivr.net',
+                fallbackUrl: 'https://githubusercontent.com'
+            },
+            {
+                id: 'acf',
+                name: 'Almeida ACF (PT)',
+                license: 'Almeida Corrigida Fiel',
+                apiCode: 'almeida',
+                url: 'https://jsdelivr.net',
+                fallbackUrl: 'https://githubusercontent.com'
+            },
+            {
+                id: 'aa',
+                name: 'Almeida Revisada (PT)',
+                license: 'Domínio Público — João Ferreira de Almeida',
+                apiCode: 'almeida',
+                url: 'https://jsdelivr.net',
+                fallbackUrl: 'https://githubusercontent.com'
+            },
+            {
+                id: 'kjv',
+                name: 'King James KJV (EN)',
+                license: 'Domínio Público — King James Version',
+                apiCode: 'kjv',
+                url: 'https://jsdelivr.net',
+                fallbackUrl: 'https://githubusercontent.com'
+            },
+            {
+                id: 'web',
+                name: 'Basic English BBE (EN)',
+                license: 'Domínio Público — Bible in Basic English',
+                apiCode: 'bbe',
+                url: 'https://jsdelivr.net',
+                fallbackUrl: 'https://githubusercontent.com'
+            }
         ];
+
         var BIBLE_BOOKS_META = [
             { name: 'Gênesis', en: 'Genesis', abbrev: 'gn', chapters: 50, test: 'OT' }, { name: 'Êxodo', en: 'Exodus', abbrev: 'ex', chapters: 40, test: 'OT' },
             { name: 'Levítico', en: 'Leviticus', abbrev: 'lv', chapters: 27, test: 'OT' }, { name: 'Números', en: 'Numbers', abbrev: 'nm', chapters: 36, test: 'OT' },
@@ -605,11 +642,41 @@
 
         function downloadSelectedBible() {
             var ver = getCurrentVersionObj(), btn = document.getElementById('btnDownloadBible');
-            btn.textContent = '⏳ Baixando...'; btn.disabled = true;
-            fetch(ver.url).then(function(r) { return r.json(); }).then(function(j) { return storeBible(ver.id, j); })
-            .then(function() { alert(ver.name + ' salva offline!'); }).catch(function() { btn.textContent = '❌ Erro ao baixar'; })
-            .then(function() { btn.disabled = false; });
+            btn.textContent = '⏳ Baixando (~4 MB)...';
+            btn.disabled = true;
+
+            function fetchAndParse(targetUrl) {
+                return fetch(targetUrl).then(function(r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.text();
+                }).then(function(txt) {
+                    var clean = txt.replace(/^\uFEFF/, '').trim();
+                    var parsed = JSON.parse(clean);
+                    if (!Array.isArray(parsed) || !parsed.length) throw new Error('Formato inválido');
+                    return parsed;
+                });
+            }
+
+            fetchAndParse(ver.url)
+                .catch(function() {
+                    if (ver.fallbackUrl) return fetchAndParse(ver.fallbackUrl);
+                    throw new Error('Falha nas fontes');
+                })
+                .then(function(bibleArray) {
+                    return storeBible(ver.id, bibleArray);
+                })
+                .then(function() {
+                    alert('✅ ' + ver.name + ' baixada e salva para uso 100% offline!');
+                })
+                .catch(function(err) {
+                    alert('❌ Não foi possível baixar agora (' + err.message + '). Verifique sua internet ou importe o arquivo JSON manualmente.');
+                    btn.textContent = '⬇ Baixar Bíblia Offline';
+                })
+                .then(function() {
+                    btn.disabled = false;
+                });
         }
+
 
         function importBible(event) {
             var file = event.target.files[0]; event.target.value = ''; if (!file) return;
