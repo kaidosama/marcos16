@@ -232,13 +232,13 @@
                     <div id="concordanceResults" style="display:flex; flex-direction:column; gap:6px; max-height:210px; overflow-y:auto;"></div>
                 </div>
 
-                <div class="box-card">
-                    <strong>👤 História dos Personagens Bíblicos</strong>
+                                <div class="box-card">
+                    <strong>👤 Enciclopédia de Personagens &amp; Comparativos</strong>
+                    <input type="text" id="characterSearch" placeholder="🔍 Filtrar personagem, contexto ou paralelo..." oninput="filterCharactersSelect()">
                     <select id="characterSelect" onchange="renderCharacterProfile()"></select>
                     <div id="characterCard" class="study-result-card"></div>
-                    <button onclick="insertCharacterToSermon()">➕ Inserir Biografia no Esboço</button>
+                    <button onclick="insertCharacterToSermon()">➕ Inserir Estudo &amp; Comparativo no Esboço</button>
                 </div>
-
                 <div class="box-card">
                     <strong>✍️ Formulador Guiado de Esboços</strong>
                     <select id="builderType">
