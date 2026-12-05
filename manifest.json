@@ -1,13 +1,22 @@
 {
-  "name": "IDE Open Source",
-  "short_name": "IDE",
-  "description": "Ambiente de desenvolvimento integrado (IDE) web leve, rápido e com suporte offline.",
+  "id": "/marcos16/",
+  "name": "IDE Open Source — Púlpito, Strong & Projeção",
+  "short_name": "IDE Púlpito",
+  "description": "Assistente de pregação, Bíblias de domínio público offline, Strong, estudo PaRDeS e projeção.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
   "orientation": "any",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "categories": ["books", "education", "productivity", "utilities"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
       "src": "./icon-192.png",
@@ -16,38 +25,26 @@
       "purpose": "any"
     },
     {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
       "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ],
-  "screenshots": [
+  "shortcuts": [
     {
-      "src": "./screenshot-wide.png",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Tela principal da IDE no computador"
+      "name": "Novo Esboço",
+      "short_name": "Novo Esboço",
+      "description": "Abrir o editor de esboços e púlpito",
+      "url": "./index.html",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     },
     {
-      "src": "./screenshot-mobile.png",
-      "sizes": "720x1280",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Tela principal da IDE no celular"
+      "name": "Tela de Projeção",
+      "short_name": "Telão",
+      "description": "Abrir janela de projeção em tela cheia",
+      "url": "./index.html?mode=projection",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }]
     }
   ]
 }
