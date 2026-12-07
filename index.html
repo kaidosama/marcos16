@@ -1343,7 +1343,8 @@ function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
     '<button type="button" data-act="hl" data-color="rgba(59,130,246,.18)" style="min-height:30px;padding:2px 8px;background:rgba(59,130,246,.28)">Azul</button>' +
     '<button type="button" data-act="hl" data-color="" style="min-height:30px;padding:2px 8px">Limpar</button></div></div>' +
     '<div class="grid-2"><button type="button" data-act="compare">⚖️ Comparar versões</button><button type="button" data-act="hebrew">🕎 Hebraico translit.</button></div>' +
-    '<label class="visually-hidden" for="verseNoteInput">Nota pessoal</label>' +
+     '<button onclick="toggleParchmentTheme()">📜 Alternar Fundo Papel / Escuro (Modo Leitura)</button>' +
+     '<label class="visually-hidden" for="verseNoteInput">Nota pessoal</label>' +
     '<input type="text" id="verseNoteInput" placeholder="📝 Nota pessoal (salva automático)…" value="' + escapeAttr(savedNote) + '">';
   tools.classList.add('open');
 
