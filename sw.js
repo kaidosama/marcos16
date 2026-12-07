@@ -13,10 +13,12 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE).then((cache) => {
-      return cache.addAll([
+           return cache.addAll([
         './',
         './index.html',
         './manifest.json',
+        './vendor/peerjs.min.js',
+        './vendor/qrcode.min.js',
         './icon-192.png',
         './icon-512.png'
       ]);
