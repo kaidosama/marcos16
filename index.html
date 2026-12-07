@@ -4,18 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
-<meta name="description" content="IDE Open Source v7: estúdio de pregação, Bíblias offline, Strong, Hebraico Transliterado, PaRDeS, Biblioteca e Projeção.">
+<meta name="description" content="IDE Open Source v8: estúdio de pregação, Bíblias offline, Strong, Hebraico Transliterado, PaRDeS, Biblioteca e Projeção.">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="IDE Púlpito">
-<title>IDE Open Source v7 — Estúdio de Púlpito &amp; Projeção</title>
+<title>IDE Open Source v8 — Estúdio de Púlpito &amp; Projeção</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-      <script src="./vendor/peerjs.min.js"></script>
-    <script src="./vendor/qrcode.min.js"></script>
+<script>
+window.__libs=Promise.all([['Peer','./vendor/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'],['QRCode','./vendor/qrcode.min.js','https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js']].map(function(u){return new Promise(function(ok){function t(i){if(i>=u.length||window[u[0]])return ok();var e=document.createElement('script');e.src=u[i];e.onload=function(){window[u[0]]?ok():t(i+1)};e.onerror=function(){e.remove();t(i+1)};document.head.appendChild(e)}t(1)})}));
+</script>
 <style>
 :root {
   --bg-dark:#070b14; --bg-panel:#0f172a; --bg-card:#1e293b; --bg-input:#050810;
@@ -271,6 +272,31 @@ body.projection-mode #projectionScreen { display:flex; }
 body.projection-mode.theme-light #projectedRef { color:#1d4ed8; }
 #projectionHint { position:fixed; right:calc(16px + var(--sar)); bottom:calc(12px + var(--sab)); font-size:.74rem; opacity:.45; }
 
+/* ---------- v8 ---------- */
+[hidden]{display:none!important}
+.verse-result.parchment-theme{background-color:#f4ecd8;color:#3b2f1e;border-left-color:#a16207}
+.parchment-theme .strong-word{background:transparent;color:#7c2d12;border-bottom-color:#a16207}
+.parchment-theme .strong-sup{color:#a16207}
+body.proj-lower{background:transparent!important;justify-content:flex-end}
+body.proj-lower #projectionScreen{height:auto;width:min(94%,1500px);margin-bottom:3vh;padding:2vh 4vw;gap:8px;border-radius:14px;background:rgba(0,0,0,.74)}
+body.proj-lower.theme-light #projectionScreen{background:rgba(255,255,255,.85)}
+body.proj-lower #projectedText{font-size:clamp(1.2rem,2.8vw,3rem)}
+body.proj-lower #projectionHint,body.proj-lower.proj-empty #projectionScreen{display:none}
+#stageScreen{display:none;flex-direction:column;gap:14px;width:100%;height:100%;padding:3vw;overflow:hidden}
+body.stage-mode{background:#000}
+body.stage-mode #stageScreen{display:flex}
+body.stage-mode header,body.stage-mode main,body.stage-mode .daily-bar,body.stage-mode #splashScreen,body.stage-mode #screenEdgeAlert,body.stage-mode #mobileBottomNav,body.stage-mode #toastHost,body.stage-mode #projectionScreen{display:none!important}
+#stageTime{font-size:clamp(2rem,6vw,5rem);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#stageCur{flex:1;font-size:clamp(1.6rem,4vw,4rem);font-weight:700;line-height:1.35;white-space:pre-wrap;overflow:hidden}
+.stage-label{font-size:.8rem;letter-spacing:.1em;color:var(--text-muted)}
+#stageNext{max-height:22vh;overflow:hidden;font-size:clamp(1rem,2vw,2rem);color:var(--text-muted);white-space:pre-wrap}
+@media (max-width:980px) {
+  body.pulpit-clean-mode{padding-bottom:calc(76px + var(--sab))}
+  body.pulpit-clean-mode #mobileBottomNav{display:none}
+  body.pulpit-clean-mode #col-right{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:8600;padding:8px 12px calc(8px + var(--sab));background:var(--bg-panel);border-top:1px solid var(--border)}
+  body.pulpit-clean-mode #col-right>:not(.grid-2){display:none!important}
+}
+
 /* ---------- Breakpoints ---------- */
 @media (max-width:1180px) {
   main { grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,290px); }
@@ -320,7 +346,7 @@ body.projection-mode.theme-light #projectedRef { color:#1d4ed8; }
 
 <div id="splashScreen">
   <div class="splash-logo" aria-hidden="true">📖</div>
-  <div class="splash-title">IDE OPEN SOURCE v7</div>
+  <div class="splash-title">IDE OPEN SOURCE v8</div>
   <p class="helper-text">Estúdio de Púlpito • Strong • Hebraico • Biblioteca &amp; Projeção</p>
   <div class="splash-bar"><div class="splash-progress"></div></div>
 </div>
@@ -596,6 +622,12 @@ body.projection-mode.theme-light #projectedRef { color:#1d4ed8; }
         <option value="theme-royal">👑 Púrpura &amp; dourado</option>
         <option value="theme-light">☀️ Claro (igrejas iluminadas)</option>
       </select>
+      <label class="helper-text" for="projectionLayoutSelect">🖥️ Formato da projeção</label>
+      <select id="projectionLayoutSelect">
+        <option value="full">Tela cheia</option>
+        <option value="lower">Terço inferior (OBS / transmissão)</option>
+      </select>
+      <button type="button" data-act="stage-open">🎤 Visão de palco (pregador)</button>
     </div>
     <div class="grid-2">
       <button type="button" data-act="slide-prev">◀ Anterior</button>
@@ -615,7 +647,14 @@ body.projection-mode.theme-light #projectedRef { color:#1d4ed8; }
 <div id="projectionScreen">
   <div id="projectedText"></div>
   <div id="projectedRef"></div>
-  <div id="projectionHint">IDE Open Source v7 (GPLv3) • Toque ou pressione F11 para tela cheia</div>
+  <div id="projectionHint">IDE Open Source v8 (GPLv3) • Toque ou pressione F11 para tela cheia</div>
+</div>
+
+<div id="stageScreen">
+  <div id="stageTime">--:--</div>
+  <div id="stageCur"></div>
+  <div class="stage-label">PRÓXIMO</div>
+  <div id="stageNext"></div>
 </div>
 
 <div id="toastHost" aria-live="polite" aria-atomic="false"></div>
@@ -691,7 +730,7 @@ function idle(fn) {
 /* =====================================================================
    1. DADOS ESTÁTICOS
    ===================================================================== */
-const APP_VERSION = '7.0.0';
+const APP_VERSION = '8.0.0';
 const LS = {
   sermons: 'ide_opensource_sermons',
   font: 'ide_font',
@@ -701,8 +740,11 @@ const LS = {
   notes: 'ide_verse_notes',
   pardes: 'ide_pardes',
   plan: 'ide_reading_plan_done',
-  fbSermons: 'ide_sermons_fallback'
+  fbSermons: 'ide_sermons_fallback',
+  parchment: 'ide_parchment',
+  layout: 'ide_layout'
 };
+const EXTRA_KEYS = [LS.notes, LS.highlights, LS.pardes, LS.plan];
 
 const DAILY_VERSES = [
   '"Lâmpada para os meus pés é tua palavra, e luz para o meu caminho." (Salmos 119:105)',
@@ -715,8 +757,8 @@ const DAILY_VERSES = [
 ];
 
 const PUBLIC_BIBLES = [
-  { id: 'arc', name: 'Almeida ARC (PT)', license: 'Almeida Revista e Corrigida — uso local/livre', apiCode: 'almeida', file: './pt_arc.json' },
-  { id: 'aa', name: 'Almeida Clássica (PT)', license: 'Domínio público — J. F. de Almeida', apiCode: 'almeida', file: './pt_aa.json' },
+  { id: 'arc', name: 'Almeida ARC (PT)', license: 'Almeida Revista e Corrigida — uso local/livre', apiCode: 'arc1911', file: './pt_arc.json' },
+  { id: 'aa', name: 'Almeida Clássica (PT)', license: 'Domínio público — J. F. de Almeida', apiCode: 'arc1911', file: './pt_aa.json' },
   { id: 'kjv', name: 'King James (EN)', license: 'Domínio público — KJV', apiCode: 'kjv', file: './en_kjv.json' },
   { id: 'bbe', name: 'Bible in Basic English (EN)', license: 'Domínio público — BBE', apiCode: 'bbe', file: './en_bbe.json' }
 ];
@@ -878,10 +920,16 @@ const state = {
   planDone: {},
   libraryCatalog: [],
   libraryEntries: [],
-  projectionWindow: null
+  projectionWindow: null,
+  verseEnd: 0,
+  layout: localStorage.getItem(LS.layout) === 'lower' ? 'lower' : 'full',
+  parchment: localStorage.getItem(LS.parchment) === '1'
 };
 
-const isProjectionMode = new URLSearchParams(location.search).get('mode') === 'projection';
+const modeParam = new URLSearchParams(location.search).get('mode');
+const isProjectionMode = modeParam === 'projection';
+const isStageMode = modeParam === 'stage';
+const THEMES = ['theme-dark', 'theme-blue', 'theme-royal', 'theme-light'];
 
 /* =====================================================================
    3. PERSISTÊNCIA (IndexedDB com fallback)
@@ -993,13 +1041,61 @@ function sendMsg(msg) {
   try { localStorage.setItem('ide_projection_msg', JSON.stringify(Object.assign({ _t: Date.now() }, msg))); } catch (e) {}
 }
 
+function fitText() {
+  const t = $('projectedText');
+  if (!t) return;
+  t.style.fontSize = '';
+  const max = innerHeight * (document.body.classList.contains('proj-lower') ? 0.3 : 0.62);
+  let f = parseFloat(getComputedStyle(t).fontSize);
+  while (t.scrollHeight > max && f > 18) { f -= 2; t.style.fontSize = f + 'px'; }
+}
+
 function renderProjected(raw) {
   const tEl = $('projectedText'), rEl = $('projectedRef');
   if (!tEl) return;
-  if (!raw) { tEl.textContent = ''; rEl.textContent = ''; return; }
-  const m = raw.match(/^([\s\S]+?)\s*\(([^()]*\d[^()]*)\)\s*$/);
-  if (m) { tEl.textContent = m[1].trim(); rEl.textContent = '📖 ' + m[2].trim(); }
-  else { tEl.textContent = raw; rEl.textContent = ''; }
+  document.body.classList.toggle('proj-empty', !raw);
+  const m = raw && raw.match(/^([\s\S]+?)\s*\(([^()]*\d[^()]*)\)\s*$/);
+  tEl.textContent = !raw ? '' : m ? m[1].trim() : raw;
+  rEl.textContent = m ? '📖 ' + m[2].trim() : '';
+  fitText();
+}
+
+function onProjMsg(d) {
+  if (!d) return;
+  if (d.type === 'TEXT') renderProjected(String(d.text || ''));
+  else if (d.type === 'THEME' && THEMES.indexOf(d.theme) !== -1) applyProjectionTheme(d.theme);
+  else if (d.type === 'LAYOUT') { document.body.classList.toggle('proj-lower', d.layout === 'lower'); fitText(); }
+  else if (d.type === 'STAGE') renderStage(d);
+}
+
+function setLayout(v) {
+  state.layout = v === 'lower' ? 'lower' : 'full';
+  try { localStorage.setItem(LS.layout, state.layout); } catch (e) {}
+  sendMsg({ type: 'LAYOUT', layout: state.layout });
+}
+
+function fmtTime(sec) {
+  const a = Math.abs(sec);
+  return (sec < 0 ? '-' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+}
+
+function sendStage() {
+  if (isProjectionMode || isStageMode) return;
+  sendMsg({ type: 'STAGE', cur: state.currentText, next: state.slides[state.liveIndex + 1] || '', rem: timer.remaining });
+}
+
+function renderStage(d) {
+  $('stageCur').textContent = d.cur || '—';
+  $('stageNext').textContent = d.next || '(fim)';
+  const t = $('stageTime');
+  t.textContent = fmtTime(d.rem);
+  t.style.color = d.rem <= 0 ? 'var(--danger)' : d.rem <= 300 ? 'var(--warning)' : 'var(--success)';
+}
+
+function openStageWindow() {
+  const win = window.open(location.origin + location.pathname + '?mode=stage', 'IDE_Palco', 'width=900,height=600');
+  if (!win) { toast('Permita pop-ups para abrir a visão de palco.', 'warn'); return; }
+  setTimeout(() => sendMsg({ type: 'HELLO' }), 600);
 }
 
 function applyProjectionTheme(theme) {
@@ -1013,6 +1109,8 @@ function sendToProjection(text, index) {
   state.liveIndex = typeof index === 'number' ? index : -1;
   sendMsg({ type: 'TEXT', text: text });
   sendMsg({ type: 'THEME', theme: state.theme });
+  sendMsg({ type: 'LAYOUT', layout: state.layout });
+  sendStage();
   if (remoteConn && remoteConn.open) { try { remoteConn.send({ type: 'TEXT', text: text }); } catch (e) {} }
   qsa('.slide-card').forEach((c, i) => c.classList.toggle('live', i === state.liveIndex));
   if (navigator.vibrate) navigator.vibrate(reduceMotion ? 0 : 12);
@@ -1103,7 +1201,7 @@ function togglePicker(type) {
     const grid = document.createElement('div');
     grid.className = 'picker-grid-books';
     BIBLE_BOOKS_META.forEach((bk, idx) => grid.appendChild(makeBtn(bk.name, idx === state.bookIdx, () => {
-      state.bookIdx = idx; state.chapter = 1; state.verse = 1;
+      state.bookIdx = idx; state.chapter = 1; state.verse = 1; state.verseEnd = 0;
       updateNavLabels(); togglePicker('chapter');
     })));
     frag.appendChild(grid);
@@ -1112,7 +1210,7 @@ function togglePicker(type) {
     grid.className = 'picker-grid-nums';
     const total = BIBLE_BOOKS_META[state.bookIdx].chapters;
     for (let c = 1; c <= total; c++) grid.appendChild(makeBtn(String(c), c === state.chapter, () => {
-      state.chapter = c; state.verse = 1;
+      state.chapter = c; state.verse = 1; state.verseEnd = 0;
       updateNavLabels(); togglePicker('verse');
     }));
     frag.appendChild(grid);
@@ -1124,7 +1222,7 @@ function togglePicker(type) {
     const chapArr = data && data[state.bookIdx] && data[state.bookIdx].chapters[state.chapter - 1];
     if (Array.isArray(chapArr)) total = chapArr.length;
     for (let v = 1; v <= total; v++) grid.appendChild(makeBtn(String(v), v === state.verse, () => {
-      state.verse = v; closePicker(); updateNavLabels(); readPassage(false);
+      state.verse = v; state.verseEnd = 0; closePicker(); updateNavLabels(); readPassage(false);
     }));
     frag.appendChild(grid);
   }
@@ -1253,8 +1351,19 @@ function applyHighlight() {
   const box = $('bibleResultText');
   if (!box) return;
   const color = readJSON(LS.highlights)[state.verseKey] || '';
-  box.style.background = color || 'var(--bg-input)';
-  box.style.borderLeftColor = color ? 'var(--gold)' : 'var(--accent)';
+  box.style.backgroundImage = color ? 'linear-gradient(' + color + ',' + color + ')' : '';
+  box.style.borderLeftColor = color ? 'var(--gold)' : '';
+}
+
+function applyParchment() {
+  const box = $('bibleResultText');
+  if (box) box.classList.toggle('parchment-theme', state.parchment);
+}
+
+function toggleParchment() {
+  state.parchment = !state.parchment;
+  try { localStorage.setItem(LS.parchment, state.parchment ? '1' : '0'); } catch (e) {}
+  applyParchment();
 }
 
 function setHighlight(color) {
@@ -1327,8 +1436,8 @@ function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
   box.hidden = false;
 
   state.verseKey = bookMeta.name + ' ' + refLabel;
-  state.lastVerse = '"' + rawText + '" (' + state.verseKey + ' — ' + versionName + ')';
-  const annotated = annotateStrong(rawText, bookMeta.test || 'NT');
+  state.lastVerse = '"' + rawText + '" (' + state.verseKey + ' — ' + versionName.replace(/[()]/g, '') + ')';
+  const annotated = annotateStrong(rawText, bookMeta.test == null ? 'NT' : bookMeta.test);
   text.innerHTML = annotated.html + ' <strong>(' + escapeHtml(state.verseKey) + ')</strong>';
   applyHighlight();
 
@@ -1343,7 +1452,7 @@ function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
     '<button type="button" data-act="hl" data-color="rgba(59,130,246,.18)" style="min-height:30px;padding:2px 8px;background:rgba(59,130,246,.28)">Azul</button>' +
     '<button type="button" data-act="hl" data-color="" style="min-height:30px;padding:2px 8px">Limpar</button></div></div>' +
     '<div class="grid-2"><button type="button" data-act="compare">⚖️ Comparar versões</button><button type="button" data-act="hebrew">🕎 Hebraico translit.</button></div>' +
-     '<button onclick="toggleParchmentTheme()">📜 Alternar Fundo Papel / Escuro (Modo Leitura)</button>' +
+     '<button type="button" data-act="parchment">📜 Alternar Fundo Papel / Escuro (Modo Leitura)</button>' +
      '<label class="visually-hidden" for="verseNoteInput">Nota pessoal</label>' +
     '<input type="text" id="verseNoteInput" placeholder="📝 Nota pessoal (salva automático)…" value="' + escapeAttr(savedNote) + '">';
   tools.classList.add('open');
@@ -1380,10 +1489,11 @@ async function readPassage(fullChapter) {
     if (fullChapter) {
       renderBibleOutput(book, String(state.chapter), chap.map((v, i) => (i + 1) + '. ' + v).join(' '), ver.name);
     } else {
-      const idx = clamp(state.verse, 1, chap.length) - 1;
-      state.verse = idx + 1;
+      const a = clamp(state.verse, 1, chap.length);
+      const b = clamp(state.verseEnd || a, a, chap.length);
+      state.verse = a;
       updateNavLabels();
-      renderBibleOutput(book, state.chapter + ':' + (idx + 1), chap[idx], ver.name);
+      renderBibleOutput(book, state.chapter + ':' + a + (b > a ? '-' + b : ''), chap.slice(a - 1, b).map((v, i) => (b > a ? (a + i) + '. ' : '') + v).join(' '), ver.name);
     }
     return;
   }
@@ -1391,14 +1501,16 @@ async function readPassage(fullChapter) {
   const box = $('bibleResultBox'), text = $('bibleResultText');
   box.hidden = false;
   text.textContent = 'Carregando…';
-  const ref = book.en + ' ' + state.chapter + (fullChapter ? '' : ':' + state.verse);
+  const end = Math.max(state.verse, state.verseEnd || 0);
+  const vr = state.verse + (end > state.verse ? '-' + end : '');
+  const ref = book.en + ' ' + state.chapter + (fullChapter ? '' : ':' + vr);
   try {
     const data2 = await fetchJSON('https://bible-api.com/' + encodeURIComponent(ref) + '?translation=' + encodeURIComponent(ver.apiCode), 15000);
     const clean = data2.verses
-      ? data2.verses.map((v) => (fullChapter ? v.verse + '. ' : '') + String(v.text).trim()).join(' ')
+      ? data2.verses.map((v) => (fullChapter || end > state.verse ? v.verse + '. ' : '') + String(v.text).trim()).join(' ')
       : String(data2.text || '').trim();
     if (!clean) throw new Error('resposta vazia');
-    renderBibleOutput(book, fullChapter ? String(state.chapter) : state.chapter + ':' + state.verse, clean, ver.name);
+    renderBibleOutput(book, fullChapter ? String(state.chapter) : state.chapter + ':' + vr, clean, ver.name);
   } catch (e) {
     text.textContent = navigator.onLine
       ? 'Não foi possível carregar (' + e.message + ').'
@@ -1406,28 +1518,39 @@ async function readPassage(fullChapter) {
   }
 }
 
+function findBook(raw) {
+  const low = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+  const key = normalizeStr(raw).replace(/\s+/g, ' ');
+  const tests = [
+    (b) => b.name.toLowerCase() === low,
+    (b) => b.abbrev === low.replace(/\s/g, ''),
+    (b) => normalizeStr(b.name) === key,
+    (b) => b.abbrev === key.replace(/\s/g, ''),
+    (b) => normalizeStr(b.name).indexOf(key) === 0
+  ];
+  for (const t of tests) { const i = BIBLE_BOOKS_META.findIndex(t); if (i !== -1) return i; }
+  return -1;
+}
+
 async function searchBible() {
-  const input = $('bibleQuery');
-  const query = input.value.trim();
+  const query = $('bibleQuery').value.trim();
   if (!query) return;
-  const m = query.match(/^([1-3]?\s*[a-zA-ZÀ-ÿ\s]+?)\s+(\d+)(?::(\d+))?$/);
-  if (m) {
-    const bookKey = normalizeStr(m[1]);
-    const idx = BIBLE_BOOKS_META.findIndex((b) => normalizeStr(b.name) === bookKey || normalizeStr(b.abbrev) === bookKey || normalizeStr(b.name).indexOf(bookKey) === 0);
-    if (idx !== -1) {
-      state.bookIdx = idx;
-      state.chapter = clamp(parseInt(m[2], 10), 1, BIBLE_BOOKS_META[idx].chapters);
-      state.verse = m[3] ? parseInt(m[3], 10) : 1;
-      updateNavLabels();
-      readPassage(!m[3]);
-      return;
-    }
+  const m = query.match(/^([1-3]?\s*[a-zA-ZÀ-ÿ][a-zA-ZÀ-ÿ\s]*?)\s+(\d+)(?:[:.,](\d+)(?:\s*[-–]\s*(\d+))?)?$/);
+  const idx = m ? findBook(m[1]) : -1;
+  if (idx !== -1) {
+    state.bookIdx = idx;
+    state.chapter = clamp(parseInt(m[2], 10), 1, BIBLE_BOOKS_META[idx].chapters);
+    state.verse = m[3] ? parseInt(m[3], 10) : 1;
+    state.verseEnd = m[4] ? parseInt(m[4], 10) : 0;
+    updateNavLabels();
+    readPassage(!m[3]);
+    return;
   }
   try {
     const data = await fetchJSON('https://bible-api.com/' + encodeURIComponent(query) + '?translation=' + encodeURIComponent(currentVersion().apiCode), 15000);
     const body = String(data.text || '').trim();
     if (!body) throw new Error('não encontrado');
-    renderBibleOutput({ name: data.reference || query, test: 'NT' }, '', body, currentVersion().name);
+    renderBibleOutput({ name: data.reference || query, test: '' }, '', body, currentVersion().name);
   } catch (e) {
     toast('Passagem não encontrada.', 'warn');
   }
@@ -1551,12 +1674,13 @@ function runConcordance() {
   }
 
   const results = [];
+  const re = new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (Array.isArray(source)) {
     outer: for (let b = 0; b < source.length; b++) {
       const chapters = source[b].chapters || [];
       for (let c = 0; c < chapters.length; c++) {
         for (let v = 0; v < chapters[c].length; v++) {
-          if (normalizeStr(chapters[c][v]).indexOf(q) !== -1) {
+          if (re.test(normalizeStr(chapters[c][v]))) {
             results.push({ ref: BIBLE_BOOKS_META[b].name + ' ' + (c + 1) + ':' + (v + 1), text: chapters[c][v] });
             if (results.length >= 60) break outer;
           }
@@ -1893,10 +2017,33 @@ function updateWordCount(text) {
   if (info) info.textContent = words + ' palavras • ~' + Math.ceil(words / 130) + ' min';
 }
 
+function splitLong(b, max) {
+  max = max || 320;
+  if (b.length <= max) return [b];
+  const rm = b.match(/\s*(\([^()]*\d[^()]*\))\s*$/);
+  const ref = rm ? ' ' + rm[1] : '';
+  const parts = (rm ? b.slice(0, rm.index) : b).match(/[^.!?;\n]+[.!?;]*\s*/g) || [b];
+  const out = [];
+  let cur = '';
+  parts.forEach((p) => {
+    while (p.length > max) {
+      const cut = p.lastIndexOf(' ', max);
+      if (cur.trim()) out.push(cur);
+      cur = '';
+      out.push(p.slice(0, cut > 0 ? cut : max));
+      p = p.slice(cut > 0 ? cut : max).trimStart();
+    }
+    if (cur && (cur + p).length > max) { out.push(cur); cur = ''; }
+    cur += p;
+  });
+  if (cur.trim()) out.push(cur);
+  return out.map((x) => x.trim() + ref);
+}
+
 function renderSlides(text) {
   const container = $('slidesContainer');
   updateWordCount(text);
-  const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const blocks = [].concat(...text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => splitLong(b)));
   state.slides = blocks;
   if (state.liveIndex >= blocks.length) state.liveIndex = -1;
   const count = $('slideCount');
@@ -2014,7 +2161,7 @@ function exportBackup() {
   flushSave();
   try {
     const a = document.createElement('a');
-    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ app: APP_VERSION, exportedAt: new Date().toISOString(), sermons: state.sermons }, null, 2));
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ app: APP_VERSION, exportedAt: new Date().toISOString(), sermons: state.sermons, extras: EXTRA_KEYS.reduce((o, k) => { o[k] = readJSON(k); return o; }, {}) }, null, 2));
     a.download = 'backup-sermoes-' + today() + '.json';
     a.click();
     toast('Backup exportado.', 'ok');
@@ -2033,6 +2180,7 @@ async function importBackup(file) {
       .filter((s) => s && typeof s.content === 'string')
       .map((s, i) => ({ id: s.id || 'b' + Date.now() + i, title: s.title || 'Sem título', date: s.date || today(), content: s.content }));
     if (!state.sermons.length) throw new Error('itens inválidos');
+    if (parsed.extras && typeof parsed.extras === 'object') EXTRA_KEYS.forEach((k) => { const v = parsed.extras[k]; if (v && typeof v === 'object' && !Array.isArray(v)) writeJSON(k, v); });
     await SermonStore.replaceAll(state.sermons);
     selectSermon(state.sermons[0].id);
     toast('Backup importado.', 'ok');
@@ -2107,6 +2255,7 @@ function paintTimer() {
   const txt = (timer.remaining < 0 ? '-' : '') + String(Math.floor(abs / 60)).padStart(2, '0') + ':' + String(abs % 60).padStart(2, '0');
   el.textContent = txt;
   el.className = 'timer-display' + (timer.remaining <= 0 ? ' danger' : timer.remaining <= 300 ? ' warning' : '') + (timer.ringing ? ' ringing' : '');
+  sendStage();
   if (edge) edge.className = timer.remaining <= 0 ? 'glow-danger' : timer.remaining <= 300 ? 'glow-warning' : '';
 }
 
@@ -2151,17 +2300,27 @@ function testGlow() {
    12. MEDITAÇÃO DIÁRIA
    ===================================================================== */
 let dailyVerse = '';
+async function notify(title) {
+  const o = { body: dailyVerse, icon: './icon-192.png' };
+  try { new Notification(title, o); }
+  catch (e) { const reg = navigator.serviceWorker && await navigator.serviceWorker.ready; if (reg) reg.showNotification(title, o); }
+}
+
 function initDaily() {
   const idx = Math.floor(Date.now() / 86400000) % DAILY_VERSES.length;
   dailyVerse = DAILY_VERSES[idx];
   $('dailyVerseDisplay').textContent = '✨ Meditação do dia: ' + dailyVerse;
+  if (!isProjectionMode && !isStageMode && 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('ide_last_notified') !== today()) {
+    try { localStorage.setItem('ide_last_notified', today()); } catch (e) {}
+    notify('📖 Meditação diária');
+  }
 }
 
 async function enableNotifications() {
   if (!('Notification' in window)) { toast('Navegador sem suporte a notificações.', 'warn'); return; }
   try {
     const p = await Notification.requestPermission();
-    if (p === 'granted') { new Notification('📖 IDE Púlpito', { body: dailyVerse, icon: './icon-192.png' }); toast('Notificações ativadas.', 'ok'); }
+    if (p === 'granted') { await notify('📖 IDE Púlpito'); toast('Notificações ativadas.', 'ok'); }
     else toast('Permissão negada.', 'warn');
   } catch (e) { toast('Não foi possível notificar.', 'err'); }
 }
@@ -2172,7 +2331,7 @@ function createReminder() {
   const m = time.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
   if (!m) { toast('Horário inválido.', 'err'); return; }
   const start = today().replace(/-/g, '') + 'T' + m[1].padStart(2, '0') + m[2] + '00';
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:' + start, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', 'SUMMARY:Meditação diária (IDE)', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IDE Open Source//PT', 'BEGIN:VEVENT', 'UID:meditacao@ide-open-source', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + start, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', 'SUMMARY:Meditação diária (IDE)', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Meditação diária', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   a.download = 'meditacao-diaria.ics';
@@ -2227,27 +2386,36 @@ function initPeer() {
   });
 
   peer.on('error', (err) => {
+    if (err.type === 'unavailable-id' && !initPeer.retried) { initPeer.retried = true; peer.destroy(); initPeer(); return; }
     $('peerStatusText').textContent = 'P2P: ' + err.type;
     $('peerStatusDot').classList.remove('online');
   });
 
   peer.on('connection', (conn) => {
-    remoteConn = conn;
     conn.on('open', () => {
-      $('peerStatusText').textContent = 'PC conectado';
+      if (!confirm('Um aparelho quer controlar o telão. Permitir?')) { conn.close(); return; }
+      conn.approved = true;
+      remoteConn = conn;
+      $('peerStatusText').textContent = 'Aparelho conectado';
       conn.send({ type: 'THEME', theme: state.theme });
       if (state.currentText) conn.send({ type: 'TEXT', text: state.currentText });
     });
-    conn.on('data', (d) => { if (d && d.type === 'TEXT') sendToProjection(d.text); });
+    conn.on('data', (d) => {
+      if (!conn.approved || !d) return;
+      if (d.type === 'TEXT' && typeof d.text === 'string' && d.text.length < 6000) sendToProjection(d.text);
+      else if (d.type === 'THEME' && THEMES.indexOf(d.theme) !== -1) { applyTheme(d.theme); sendMsg({ type: 'THEME', theme: d.theme }); }
+    });
   });
 }
 
 function connectPeer() {
   const id = $('remotePeerInput').value.trim().toUpperCase();
   if (!id) { toast('Informe o código.', 'warn'); return; }
-  if (!peer) { toast('P2P não inicializado.', 'err'); return; }
+  if (!peer || !peer.open) { toast('Rede P2P ainda iniciando.', 'warn'); return; }
+  $('peerStatusText').textContent = 'Aguardando aprovação no computador…';
   remoteConn = peer.connect(id);
-  remoteConn.on('open', () => { $('peerStatusText').textContent = 'Mensagens espelhadas para ' + id; toast('Conectado.', 'ok'); });
+  remoteConn.on('open', () => { $('peerStatusText').textContent = 'Conectado a ' + id; toast('Conectado.', 'ok'); });
+  remoteConn.on('close', () => { $('peerStatusText').textContent = 'Desconectado'; });
   remoteConn.on('error', () => toast('Falha na conexão P2P.', 'err'));
 }
 
@@ -2313,7 +2481,9 @@ const ACTIONS = {
   'insert-illustration': insertIllustration,
   'build-sermon': buildGuidedSermon,
   'plan-today': goToday,
-  'connect-pc': connectPeer
+  'connect-pc': connectPeer,
+  'parchment': toggleParchment,
+  'stage-open': openStageWindow
 };
 
 document.addEventListener('click', (e) => {
@@ -2347,7 +2517,12 @@ function bindInputs() {
 
   document.addEventListener('input', (e) => { if (e.target && e.target.id === 'verseNoteInput') saveNote(); });
 
-  $('projectionThemeSelect').addEventListener('change', (e) => { applyTheme(e.target.value); sendMsg({ type: 'THEME', theme: state.theme }); });
+  $('projectionThemeSelect').addEventListener('change', (e) => {
+    applyTheme(e.target.value);
+    sendMsg({ type: 'THEME', theme: state.theme });
+    if (remoteConn && remoteConn.open) { try { remoteConn.send({ type: 'THEME', theme: state.theme }); } catch (err) {} }
+  });
+  $('projectionLayoutSelect').addEventListener('change', (e) => setLayout(e.target.value));
 
   $('fileImportBackup').addEventListener('change', (e) => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
   $('fileImportBible').addEventListener('change', (e) => { if (e.target.files[0]) importBible(e.target.files[0]); e.target.value = ''; });
@@ -2380,22 +2555,24 @@ const debounceRenderList = debounce(() => {
 
 /* Teclado */
 document.addEventListener('keydown', (e) => {
-  const tag = document.activeElement && document.activeElement.tagName;
-  const typing = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT';
-  if (!typing && !isProjectionMode) {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stepSlide(1); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepSlide(-1); }
+  const el = document.activeElement, tag = el && el.tagName;
+  const typing = (tag === 'TEXTAREA' && !el.readOnly) || tag === 'INPUT' || tag === 'SELECT';
+  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const remote = isProjectionMode || isStageMode;
+    const d = (e.key === 'ArrowRight' || e.key === 'PageDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'PageUp') ? -1 : 0;
+    if (d) { e.preventDefault(); if (remote) sendMsg({ type: 'NAV', d: d }); else stepSlide(d); }
+    else if (e.key === 'b' || e.key === 'B' || e.key === '.') { if (remote) sendMsg({ type: 'BLANK' }); else clearProjection(); }
   }
   if (e.key === 'Escape') closePicker();
 });
 
 /* Ciclo de vida */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { flushSave(); savePardes.flush(); pauseTimer(); }
+  if (document.hidden) { flushSave(); savePardes.flush(); }
   else {
-    if (timer.interval === null && timer.remaining > 0 && timer.endAt) startTimer();
+    if (timer.interval) tick();
     if (document.body.classList.contains('pulpit-clean-mode')) acquireWakeLock();
-    document.title = 'IDE Open Source v7 — Estúdio de Púlpito & Projeção';
+    document.title = 'IDE Open Source v8 — Estúdio de Púlpito & Projeção';
   }
 });
 
@@ -2407,23 +2584,27 @@ window.addEventListener('offline', () => { updateNetIndicator(); toast('Sem cone
    17. PROJEÇÃO (modo secundário)
    ===================================================================== */
 function bootProjection() {
+  document.body.classList.add('projection-mode');
   applyProjectionTheme(state.theme);
+  document.body.classList.toggle('proj-lower', state.layout === 'lower');
   renderProjected('');
   $('projectionScreen').addEventListener('click', () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
   });
-  if (channel) channel.onmessage = (e) => {
-    const d = e.data || {};
-    if (d.type === 'TEXT') renderProjected(d.text);
-    else if (d.type === 'THEME') applyProjectionTheme(d.theme);
-  };
+  if (channel) channel.onmessage = (e) => onProjMsg(e.data);
   window.addEventListener('storage', (e) => {
     if (e.key !== 'ide_projection_msg' || !e.newValue) return;
-    try { const d = JSON.parse(e.newValue); if (d.type === 'TEXT') renderProjected(d.text); if (d.type === 'THEME') applyProjectionTheme(d.theme); } catch (err) {}
+    try { onProjMsg(JSON.parse(e.newValue)); } catch (err) {}
   });
+  window.addEventListener('resize', fitText);
   sendMsg({ type: 'HELLO' });
-  if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+}
+
+function bootStage() {
+  document.body.classList.add('stage-mode');
+  if (channel) channel.onmessage = (e) => onProjMsg(e.data);
+  sendMsg({ type: 'HELLO' });
 }
 
 /* =====================================================================
@@ -2459,24 +2640,33 @@ async function bootApp() {
   safeInit(bindInputs, 'inputs');
 
   if (isProjectionMode) { bootProjection(); hideSplash(); return; }
+  if (isStageMode) { bootStage(); hideSplash(); return; }
+  $('projectionLayoutSelect').value = state.layout;
 
   if (channel) channel.onmessage = (e) => {
     const d = e.data || {};
     if (d.type === 'NAV') stepSlide(d.d);
-    if (d.type === 'HELLO') { sendMsg({ type: 'THEME', theme: state.theme }); if (state.currentText) sendMsg({ type: 'TEXT', text: state.currentText }); }
+    else if (d.type === 'BLANK') clearProjection();
+    else if (d.type === 'HELLO') {
+      sendMsg({ type: 'THEME', theme: state.theme });
+      sendMsg({ type: 'LAYOUT', layout: state.layout });
+      if (state.currentText) sendMsg({ type: 'TEXT', text: state.currentText });
+      sendStage();
+    }
   };
 
   await seedSermons();
   selectSermon(state.sermons[0].id);
 
+  applyParchment();
   safeInit(loadOfflineBibles, 'biblia');
   safeInit(() => { $('concordanceResults'); }, 'concordancia');
 
-  idle(() => safeInit(initPeer, 'p2p'));
+  (window.__libs || Promise.resolve()).then(() => idle(() => safeInit(initPeer, 'p2p')));
   idle(() => safeInit(renderTheologySelect, 'teologia'));
   idle(() => safeInit(renderIllustrationsEarly, 'ilustracoes'));
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => reg.update.apply(reg).catch(() => {}))
       .catch(() => {});
