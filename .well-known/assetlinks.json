@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.kaidosama.twa",
+        "sha256_cert_fingerprints": ["9A:25:BF:7D:58:A7:45:8F:AD:5D:B6:AD:17:A5:9D:E2:43:C1:52:4E:79:D3:E8:F5:2A:B5:7C:3B:EE:FC:A6:66"]
+      }
+    }]
