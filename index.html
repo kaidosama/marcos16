@@ -4,19 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070b14">
-<meta name="description" content="IDE Open Source v8: estúdio de pregação, Bíblias offline, Strong, Hebraico Transliterado, PaRDeS, Biblioteca e Projeção.">
+<meta name="description" content="IDE Open Source v7: estúdio de pregação, Bíblias offline, Strong, Hebraico Transliterado, Projeto Shema, PaRDeS, Biblioteca e Projeção.">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="IDE Púlpito">
-<title>IDE Open Source v8 — Estúdio de Púlpito &amp; Projeção</title>
+<title>IDE Open Source v7 — Estúdio de Púlpito, Shema &amp; Projeção</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<script>
-window.__libs=Promise.all([['Peer','./vendor/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'],['QRCode','./vendor/qrcode.min.js','https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js']].map(function(u){return new Promise(function(ok){function t(i){if(i>=u.length||window[u[0]])return ok();var e=document.createElement('script');e.src=u[i];e.onload=function(){window[u[0]]?ok():t(i+1)};e.onerror=function(){e.remove();t(i+1)};document.head.appendChild(e)}t(1)})}));
-</script>
+<script src="./vendor/peerjs.min.js"></script>
+<script src="./vendor/qrcode.min.js"></script>
 <style>
 :root {
   --bg-dark:#070b14; --bg-panel:#0f172a; --bg-card:#1e293b; --bg-input:#050810;
@@ -79,8 +78,7 @@ header {
 .timer-display.danger { color:var(--danger); }
 .timer-display.ringing { animation:blink .8s steps(2,end) infinite; }
 @keyframes blink { 50% { opacity:.35; } }
-
-/* ---------- Buttons ---------- */
+  /* ---------- Buttons ---------- */
 button {
   font:inherit; font-size:.8rem; font-weight:600; cursor:pointer;
   background:var(--bg-card); color:var(--text-main);
@@ -173,15 +171,18 @@ label.file-btn {
 .picker-item-btn { font-size:.76rem; padding:6px 4px; min-height:32px; background:var(--bg-card); }
 .picker-item-btn.selected { background:#2563eb; border-color:#60a5fa; color:#fff; }
 
-/* ---------- Verse ---------- */
-.verse-result { font-family:Georgia,"Times New Roman",serif; font-size:.95rem; line-height:1.72; letter-spacing:.01em; padding:13px; border-radius:10px; border-left:4px solid var(--accent); background:var(--bg-input); max-height:min(240px,38vh); overflow-y:auto; }
-.strong-word { font-family:Georgia,serif; color:#fef08a; border-bottom:1px dashed var(--gold); border-radius:3px; padding:0 2px; cursor:pointer; }
+/* ---------- Verse & Modo Leitura ---------- */
+.verse-result { font-family:Georgia,"Times New Roman",serif; font-size:.95rem; line-height:1.72; letter-spacing:.01em; padding:13px; border-radius:10px; border-left:4px solid var(--accent); background:var(--bg-input); max-height:min(240px,38vh); overflow-y:auto; transition:background .25s, color .25s; }
+.verse-result.parchment { background:#f5eedc !important; color:#1c1917 !important; border-left-color:#b45309 !important; }
+.verse-result.parchment .strong-word { color:#78350f; border-bottom-color:#b45309; }
+.verse-result.parchment .strong-sup { color:#92400e; }
+.strong-word { font-family:Georgia,serif; color:#fef08a; border-bottom:1px dashed var(--gold); border-radius:3px; padding:0 2px; cursor:pointer; background:transparent; border-top:none; border-left:none; border-right:none; min-height:auto; font-size:inherit; }
 .strong-word.active-word { background:rgba(234,179,8,.25); }
 .strong-sup { font-size:.66rem; color:var(--gold); font-weight:800; }
 .panel { display:none; flex-direction:column; gap:5px; padding:10px; border-radius:8px; font-size:.8rem; }
 .panel.open { display:flex; }
 #strongPopupCard { background:rgba(234,179,8,.14); border:1px solid rgba(234,179,8,.45); }
-.note-box { background:rgba(15,23,42,.95); border:1px solid var(--border); border-top:2px solid var(--gold); max-height:190px; overflow-y:auto; font-size:.78rem; }
+.note-box { background:rgba(15,23,42,.95); border:1px solid var(--border); border-top:2px solid var(--gold); max-height:240px; overflow-y:auto; font-size:.78rem; }
 #crossRefsBox { border-top-color:#60a5fa; }
 .pardes-panel { display:none; flex-direction:column; gap:8px; padding:12px; border-radius:10px; font-size:.82rem; background:rgba(234,179,8,.08); border:1px solid rgba(234,179,8,.35); }
 .pardes-panel.open { display:flex; }
@@ -190,6 +191,47 @@ label.file-btn {
 .qr-wrapper { display:flex; justify-content:center; align-items:center; min-height:176px; min-width:176px; margin:0 auto; padding:12px; border-radius:10px; background:#fff; color:#000; }
 .qr-wrapper img,.qr-wrapper canvas { display:block; }
 
+/* ---------- Projeto Shema: Hebraico Interativo, Áudio & Minicurso ---------- */
+.shema-panel {
+  display:none; flex-direction:column; gap:10px; padding:12px; border-radius:10px;
+  background:linear-gradient(145deg,rgba(15,23,42,.98),rgba(30,41,59,.85));
+  border:1px solid rgba(234,179,8,.4); border-top:3px solid var(--gold);
+}
+.shema-panel.open { display:flex; }
+.shema-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; }
+.shema-audio-controls { display:flex; gap:6px; flex-wrap:wrap; }
+.shema-words-grid {
+  display:flex; flex-direction:row-reverse; flex-wrap:wrap; gap:8px;
+  padding:10px; border-radius:8px; background:rgba(5,8,16,.7); border:1px solid var(--border);
+}
+.shema-word-chip {
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:8px 10px; border-radius:8px; background:var(--bg-card);
+  border:1px solid rgba(234,179,8,.25); cursor:pointer; min-width:64px;
+  transition:transform .12s, border-color .15s, background .15s;
+}
+.shema-word-chip:hover, .shema-word-chip.speaking {
+  border-color:var(--gold); background:rgba(234,179,8,.2); transform:translateY(-2px);
+}
+.shema-heb { font-size:1.35rem; color:#fef08a; font-family:"SBL Hebrew","Ezra SIL","Times New Roman",serif; line-height:1.4; }
+.shema-trans { font-size:.74rem; color:#93c5fd; font-weight:700; }
+.shema-gloss { font-size:.68rem; color:var(--text-muted); text-align:center; }
+.shema-word-detail {
+  display:none; flex-direction:column; gap:6px; padding:10px; border-radius:8px;
+  background:rgba(234,179,8,.1); border:1px solid rgba(234,179,8,.35); font-size:.8rem;
+}
+.shema-word-detail.open { display:flex; }
+.shema-ext-links { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+.shema-ext-links a {
+  font-size:.72rem; padding:4px 8px; border-radius:6px; text-decoration:none;
+  background:rgba(59,130,246,.2); color:#93c5fd; border:1px solid rgba(59,130,246,.35);
+}
+.shema-ext-links a:hover { background:rgba(59,130,246,.35); color:#fff; }
+.shema-course-box {
+  display:flex; flex-direction:column; gap:6px; padding:10px; border-radius:8px;
+  background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.3); font-size:.79rem;
+}
+.shema-course-nav { display:flex; justify-content:space-between; align-items:center; gap:6px; }
 /* ---------- Editor ---------- */
 .editor-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:8px; border-radius:10px; background:var(--bg-panel); border:1px solid var(--border); }
 #readingInfo { margin-left:auto; }
@@ -272,31 +314,6 @@ body.projection-mode #projectionScreen { display:flex; }
 body.projection-mode.theme-light #projectedRef { color:#1d4ed8; }
 #projectionHint { position:fixed; right:calc(16px + var(--sar)); bottom:calc(12px + var(--sab)); font-size:.74rem; opacity:.45; }
 
-/* ---------- v8 ---------- */
-[hidden]{display:none!important}
-.verse-result.parchment-theme{background-color:#f4ecd8;color:#3b2f1e;border-left-color:#a16207}
-.parchment-theme .strong-word{background:transparent;color:#7c2d12;border-bottom-color:#a16207}
-.parchment-theme .strong-sup{color:#a16207}
-body.proj-lower{background:transparent!important;justify-content:flex-end}
-body.proj-lower #projectionScreen{height:auto;width:min(94%,1500px);margin-bottom:3vh;padding:2vh 4vw;gap:8px;border-radius:14px;background:rgba(0,0,0,.74)}
-body.proj-lower.theme-light #projectionScreen{background:rgba(255,255,255,.85)}
-body.proj-lower #projectedText{font-size:clamp(1.2rem,2.8vw,3rem)}
-body.proj-lower #projectionHint,body.proj-lower.proj-empty #projectionScreen{display:none}
-#stageScreen{display:none;flex-direction:column;gap:14px;width:100%;height:100%;padding:3vw;overflow:hidden}
-body.stage-mode{background:#000}
-body.stage-mode #stageScreen{display:flex}
-body.stage-mode header,body.stage-mode main,body.stage-mode .daily-bar,body.stage-mode #splashScreen,body.stage-mode #screenEdgeAlert,body.stage-mode #mobileBottomNav,body.stage-mode #toastHost,body.stage-mode #projectionScreen{display:none!important}
-#stageTime{font-size:clamp(2rem,6vw,5rem);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
-#stageCur{flex:1;font-size:clamp(1.6rem,4vw,4rem);font-weight:700;line-height:1.35;white-space:pre-wrap;overflow:hidden}
-.stage-label{font-size:.8rem;letter-spacing:.1em;color:var(--text-muted)}
-#stageNext{max-height:22vh;overflow:hidden;font-size:clamp(1rem,2vw,2rem);color:var(--text-muted);white-space:pre-wrap}
-@media (max-width:980px) {
-  body.pulpit-clean-mode{padding-bottom:calc(76px + var(--sab))}
-  body.pulpit-clean-mode #mobileBottomNav{display:none}
-  body.pulpit-clean-mode #col-right{display:block!important;position:fixed;left:0;right:0;bottom:0;z-index:8600;padding:8px 12px calc(8px + var(--sab));background:var(--bg-panel);border-top:1px solid var(--border)}
-  body.pulpit-clean-mode #col-right>:not(.grid-2){display:none!important}
-}
-
 /* ---------- Breakpoints ---------- */
 @media (max-width:1180px) {
   main { grid-template-columns:minmax(0,340px) minmax(0,1fr) minmax(0,290px); }
@@ -346,8 +363,8 @@ body.stage-mode header,body.stage-mode main,body.stage-mode .daily-bar,body.stag
 
 <div id="splashScreen">
   <div class="splash-logo" aria-hidden="true">📖</div>
-  <div class="splash-title">IDE OPEN SOURCE v8</div>
-  <p class="helper-text">Estúdio de Púlpito • Strong • Hebraico • Biblioteca &amp; Projeção</p>
+  <div class="splash-title">IDE OPEN SOURCE v7</div>
+  <p class="helper-text">Estúdio de Púlpito • Strong • Hebraico Shema • Biblioteca &amp; Projeção</p>
   <div class="splash-bar"><div class="splash-progress"></div></div>
 </div>
 
@@ -441,6 +458,34 @@ body.stage-mode header,body.stage-mode main,body.stage-mode .daily-bar,body.stag
         <div id="verseToolsBox" class="panel" style="border-top:1px solid var(--border)"></div>
         <div id="strongFootnotesBox" class="panel note-box"></div>
         <div id="crossRefsBox" class="panel note-box"></div>
+
+        <!-- Painel Interativo Projeto Shema (Hebraico + Áudio + Minicurso) -->
+        <div id="shemaPanel" class="shema-panel">
+          <div class="shema-header">
+            <strong>✡️ Projeto Shema — Hebraico &amp; Áudio</strong>
+            <div class="shema-audio-controls">
+              <button type="button" class="gold" data-act="shema-play-all" style="min-height:30px;padding:4px 8px;font-size:.74rem">🔊 Ouvir verso</button>
+              <button type="button" data-act="shema-play-slow" style="min-height:30px;padding:4px 8px;font-size:.74rem">🐢 Lento</button>
+            </div>
+          </div>
+          <span class="helper-text">Toque em cada palavra hebraica para ouvir a pronúncia, ver a raiz e abrir links de estudo:</span>
+          <div id="shemaWordsGrid" class="shema-words-grid"></div>
+          <div id="shemaWordDetail" class="shema-word-detail"></div>
+
+          <div class="shema-course-box">
+            <div class="shema-course-nav">
+              <strong id="shemaLessonTitle">🎓 Minicurso de Hebraico Bíblico</strong>
+              <div class="row-gap">
+                <button type="button" data-act="shema-lesson-prev" style="min-height:26px;padding:2px 7px;font-size:.72rem">◀</button>
+                <span id="shemaLessonCounter" class="helper-text">1/7</span>
+                <button type="button" data-act="shema-lesson-next" style="min-height:26px;padding:2px 7px;font-size:.72rem">▶</button>
+              </div>
+            </div>
+            <div id="shemaLessonBody" style="line-height:1.5;color:#e2e8f0"></div>
+            <button type="button" data-act="shema-insert-study" style="min-height:30px;padding:4px 8px;font-size:.74rem;margin-top:4px">➕ Inserir estudo hebraico no esboço</button>
+          </div>
+        </div>
+
         <div class="grid-2">
           <button type="button" data-act="insert-verse">➕ Texto no esboço</button>
           <button type="button" data-act="insert-verse-strong">📝 + Notas Strong</button>
@@ -622,12 +667,6 @@ body.stage-mode header,body.stage-mode main,body.stage-mode .daily-bar,body.stag
         <option value="theme-royal">👑 Púrpura &amp; dourado</option>
         <option value="theme-light">☀️ Claro (igrejas iluminadas)</option>
       </select>
-      <label class="helper-text" for="projectionLayoutSelect">🖥️ Formato da projeção</label>
-      <select id="projectionLayoutSelect">
-        <option value="full">Tela cheia</option>
-        <option value="lower">Terço inferior (OBS / transmissão)</option>
-      </select>
-      <button type="button" data-act="stage-open">🎤 Visão de palco (pregador)</button>
     </div>
     <div class="grid-2">
       <button type="button" data-act="slide-prev">◀ Anterior</button>
@@ -647,14 +686,7 @@ body.stage-mode header,body.stage-mode main,body.stage-mode .daily-bar,body.stag
 <div id="projectionScreen">
   <div id="projectedText"></div>
   <div id="projectedRef"></div>
-  <div id="projectionHint">IDE Open Source v8 (GPLv3) • Toque ou pressione F11 para tela cheia</div>
-</div>
-
-<div id="stageScreen">
-  <div id="stageTime">--:--</div>
-  <div id="stageCur"></div>
-  <div class="stage-label">PRÓXIMO</div>
-  <div id="stageNext"></div>
+  <div id="projectionHint">IDE Open Source v7 (GPLv3) • Toque ou pressione F11 para tela cheia</div>
 </div>
 
 <div id="toastHost" aria-live="polite" aria-atomic="false"></div>
@@ -730,7 +762,7 @@ function idle(fn) {
 /* =====================================================================
    1. DADOS ESTÁTICOS
    ===================================================================== */
-const APP_VERSION = '8.0.0';
+const APP_VERSION = '7.1.0-SHEMA';
 const LS = {
   sermons: 'ide_opensource_sermons',
   font: 'ide_font',
@@ -740,11 +772,8 @@ const LS = {
   notes: 'ide_verse_notes',
   pardes: 'ide_pardes',
   plan: 'ide_reading_plan_done',
-  fbSermons: 'ide_sermons_fallback',
-  parchment: 'ide_parchment',
-  layout: 'ide_layout'
+  fbSermons: 'ide_sermons_fallback'
 };
-const EXTRA_KEYS = [LS.notes, LS.highlights, LS.pardes, LS.plan];
 
 const DAILY_VERSES = [
   '"Lâmpada para os meus pés é tua palavra, e luz para o meu caminho." (Salmos 119:105)',
@@ -757,8 +786,8 @@ const DAILY_VERSES = [
 ];
 
 const PUBLIC_BIBLES = [
-  { id: 'arc', name: 'Almeida ARC (PT)', license: 'Almeida Revista e Corrigida — uso local/livre', apiCode: 'arc1911', file: './pt_arc.json' },
-  { id: 'aa', name: 'Almeida Clássica (PT)', license: 'Domínio público — J. F. de Almeida', apiCode: 'arc1911', file: './pt_aa.json' },
+  { id: 'arc', name: 'Almeida ARC (PT)', license: 'Almeida Revista e Corrigida — uso local/livre', apiCode: 'almeida', file: './pt_arc.json' },
+  { id: 'aa', name: 'Almeida Clássica (PT)', license: 'Domínio público — J. F. de Almeida', apiCode: 'almeida', file: './pt_aa.json' },
   { id: 'kjv', name: 'King James (EN)', license: 'Domínio público — KJV', apiCode: 'kjv', file: './en_kjv.json' },
   { id: 'bbe', name: 'Bible in Basic English (EN)', license: 'Domínio público — BBE', apiCode: 'bbe', file: './en_bbe.json' }
 ];
@@ -798,32 +827,299 @@ const BIBLE_BOOKS_META = [
   { name: '2 João', en: '2 John', abbrev: '2jo', chapters: 1, test: 'NT' }, { name: '3 João', en: '3 John', abbrev: '3jo', chapters: 1, test: 'NT' },
   { name: 'Judas', en: 'Jude', abbrev: 'jd', chapters: 1, test: 'NT' }, { name: 'Apocalipse', en: 'Revelation', abbrev: 'ap', chapters: 22, test: 'NT' }
 ];
-
 const STRONG_LEXICON = [
-  { code: 'H3378', test: 'OT', words: ['jerubaal'], orig: 'יְרֻבַּעַל', translit: 'Yerubbaal', def: 'Literal: "Que Baal contenda por si mesmo" — nome dado a Gideão após derrubar o altar pagão.', second: 'Segundo sentido: confronto espiritual dentro de casa; antes de vencer inimigos externos, o chamado exige derrubar os altares ocultos da família.' },
-  { code: 'H6084', test: 'OT', words: ['ofra'], orig: 'עָפְרָה', translit: 'Ophrah', def: 'Literal: "Filhote de gazela" ou "pó/terra"; cidade de Manassés onde habitava Joás, pai de Gideão.', second: 'Segundo sentido: lugar humilde e insignificante escolhido por Deus para manifestar Sua glória.' },
-  { code: 'H424', test: 'OT', words: ['carvalho', 'carvalhos'], orig: 'אֵלָה', translit: 'Elah / Alon', def: 'Literal: árvore frondosa (terebinto/carvalho), usada como marco geográfico ou local de encontro.', second: 'Segundo sentido: firmeza, sombra e ponto de aliança — onde o Anjo do Senhor se assenta para comissionar Seus servos.' },
-  { code: 'H1660', test: 'OT', words: ['lagar'], orig: 'גַּת', translit: 'Gath', def: 'Literal: tanque escavado na rocha no fundo do vale para pisar uvas.', second: 'Segundo sentido: lugar de pressão e isolamento — é na pressão que Deus chama o servo de "homem valente".' },
-  { code: 'H1439', test: 'OT', words: ['gideao'], orig: 'גִּדְעוֹן', translit: 'Gideon', def: 'Literal: "Cortador", "derrubador" (da raiz gada, cortar árvores/ídolos).', second: 'Segundo sentido: identidade profética — Deus chama o servo não pelo medo de hoje, mas pelo libertador que ele será.' },
-  { code: 'H4080', test: 'OT', words: ['midia', 'midianitas'], orig: 'מִדְיָן', translit: 'Midian', def: 'Literal: "Contenda" ou "julgamento"; povo nômade que saqueava as colheitas de Israel.', second: 'Segundo sentido: opressão cíclica que rouba os frutos até que o povo clame ao Senhor.' },
-  { code: 'H7225', test: 'OT', words: ['principio', 'primicias'], orig: 'רֵאשִׁית', translit: 'reshith', def: 'Literal: princípio absoluto do tempo, primeiro em ordem e preeminência.', second: 'Segundo sentido: primazia de Cristo (Cl 1:18) — tudo começa Nele.' },
-  { code: 'H1254', test: 'OT', words: ['criou', 'criar'], orig: 'בָּרָא', translit: 'bara', def: 'Literal: criar algo novo a partir do nada (verbo exclusivo da ação de Deus).', second: 'Segundo sentido: novo nascimento (2Co 5:17).' },
-  { code: 'H430', test: 'OT', words: ['deus', 'deuses'], orig: 'אֱלֹהִים', translit: 'Elohim', def: 'Literal: Deus supremo, Criador e Juiz (plural de majestade com verbo no singular).', second: 'Segundo sentido: pluralidade na unidade divina, apontando para a Trindade.' },
-  { code: 'H7307', test: 'OT', words: ['espirito', 'vento', 'sopro'], orig: 'רוּחַ', translit: 'ruach', def: 'Literal: sopro, vento impetuoso, fôlego de vida.', second: 'Segundo sentido: presença vivificadora do Espírito que transforma ossos secos em exército (Ez 37).' },
-  { code: 'H3068', test: 'OT', words: ['senhor', 'jeova'], orig: 'יְהוָה', translit: 'YHWH', def: 'Literal: Nome pactual do Eterno, autoexistente e imutável.', second: 'Segundo sentido: fidelidade pactual — Deus não depende de circunstâncias para cumprir promessas.' },
-  { code: 'H7462', test: 'OT', words: ['pastor', 'apascenta'], orig: 'רָעָה', translit: 'raah', def: 'Literal: pastorear, conduzir a pastos verdes, proteger com cajado.', second: 'Segundo sentido: cuidado sacrificial de Jesus, o Bom Pastor (Jo 10:11).' },
-  { code: 'H7965', test: 'OT', words: ['paz'], orig: 'שָׁלוֹם', translit: 'shalom', def: 'Literal: integridade, saúde, prosperidade, ausência de guerra.', second: 'Segundo sentido: restauração completa da alma reconciliada com Deus (YHWH-Shalom, Jz 6:24).' },
-  { code: 'H2617', test: 'OT', words: ['misericordia', 'benignidade', 'bondade'], orig: 'חֶסֶד', translit: 'chesed', def: 'Literal: amor leal, fidelidade à aliança, bondade perseverante.', second: 'Segundo sentido: graça fiel que permanece firme mesmo quando o ser humano falha.' },
-  { code: 'G3056', test: 'NT', words: ['palavra', 'verbo'], orig: 'λόγος', translit: 'logos', def: 'Literal: palavra falada, razão divina, expressão inteligente.', second: 'Segundo sentido: Cristo como revelação pessoal do Deus invisível (Jo 1:1,14).' },
-  { code: 'G26', test: 'NT', words: ['amor'], orig: 'ἀγάπη', translit: 'agape', def: 'Literal: amor deliberado, sacrificial e incondicional.', second: 'Segundo sentido: a própria natureza de Deus demonstrada na cruz (Rm 5:8).' },
-  { code: 'G4102', test: 'NT', words: ['fe'], orig: 'πίστις', translit: 'pistis', def: 'Literal: confiança firme, fidelidade, convicção inabalável.', second: 'Segundo sentido: canal pelo qual o crente se apropria das promessas (Hb 11:1).' },
-  { code: 'G5485', test: 'NT', words: ['graca'], orig: 'χάρις', translit: 'charis', def: 'Literal: favor imerecido, dádiva gratuita que produz alegria.', second: 'Segundo sentido: poder capacitador que perdoa e sustenta (2Co 12:9).' },
-  { code: 'G1515', test: 'NT', words: ['paz'], orig: 'εἰρήνη', translit: 'eirene', def: 'Literal: união, tranquilidade, cessação de hostilidade.', second: 'Segundo sentido: reconciliação conquistada na cruz (Rm 5:1).' },
-  { code: 'G4151', test: 'NT', words: ['espirito'], orig: 'πνεῦμα', translit: 'pneuma', def: 'Literal: vento, sopro, princípio espiritual imaterial.', second: 'Segundo sentido: o Consolador que habita no crente e o reveste de poder (At 1:8).' },
-  { code: 'G2222', test: 'NT', words: ['vida'], orig: 'ζωή', translit: 'zoe', def: 'Literal: vida plena em qualidade e intensidade.', second: 'Segundo sentido: vida eterna de Deus comunicada em Cristo (Jo 10:10).' },
-  { code: 'G2424', test: 'NT', words: ['jesus'], orig: 'Ἰησοῦς', translit: 'Iesous', def: 'Literal: forma grega de Yeshua ("YHWH é salvação").', second: 'Segundo sentido: o Nome acima de todo nome, único mediador (At 4:12).' }
+  // === NOMES E TÍTULOS DE DEUS ===
+  { code: 'H3068', test: 'OT', words: ['senhor', 'jeova', 'yahweh'], orig: 'יְהוָה', translit: 'YHWH', root: 'היה (hayah - ser/existir)', def: 'Literal: "EU SOU O QUE SOU" — o Tetragrama sagrado, nome pactual e autoexistente do Deus eterno.', second: 'Tipologia: Revelado plenamente em Jesus Cristo (Jo 8:58), aquele que era, que é e que há de vir.' },
+  { code: 'H430', test: 'OT', words: ['deus', 'deuses', 'elohim'], orig: 'אֱלֹהִים', translit: 'Elohim', root: 'אלה (alah - poder/reverência)', def: 'Literal: "Poderoso", "Criador Supremo" — substantivo plural de majestade usado com verbos no singular para o Deus único.', second: 'Tipologia: Aponta para a pluralidade de pessoas na unidade divina (Trindade) desde Gênesis 1:1.' },
+  { code: 'H7706', test: 'OT', words: ['todo-poderoso', 'shaddai'], orig: 'שַׁדַּי', translit: 'El Shaddai', root: 'שדד (shadad - ser forte / nutrir)', def: 'Literal: "Deus Todo-Poderoso" ou "O Deus que basta e sustenta como uma mãe nutre seu filho".', second: 'Tipologia: Nome da aliança com Abraão (Gn 17:1), garantindo cumprimento de promessas humanamente impossíveis.' },
+  { code: 'H136', test: 'OT', words: ['soberano', 'adonai'], orig: 'אֲדֹנָי', translit: 'Adonai', root: 'אדן (adon - senhor/mestre)', def: 'Literal: "Meu Senhor", "Soberano Governante" — título de autoridade absoluta, propriedade e cuidado.', second: 'Tipologia: Reconhecimento de Cristo como Senhor absoluto sobre a Igreja e a história (Fp 2:11).' },
+  { code: 'H3070', test: 'OT', words: ['jeova-jire', 'provera'], orig: 'יְהוָה יִרְאֶה', translit: 'YHWH-Yireh', root: 'ראה (raah - ver/prover)', def: 'Literal: "O Senhor Verá / Proverá" — nome dado por Abraão ao monte Moriá após o livramento de Isaque (Gn 22:14).', second: 'Tipologia: Profecia direta do Cordeiro de Deus providenciado no Calvário em nosso lugar.' },
+  { code: 'H3073', test: 'OT', words: ['jeova-salom', 'shalom'], orig: 'יְהוָה שָׁלוֹם', translit: 'YHWH-Shalom', root: 'שלם (shalam - ser completo/paz)', def: 'Literal: "O Senhor é Paz" — altar erguido por Gideão em Ofra após o encontro com o Anjo do Senhor (Jz 6:24).', second: 'Tipologia: Cristo é a nossa paz, que derrubou a parede de separação e reconciliou o homem com Deus (Ef 2:14).' },
+  { code: 'H3072', test: 'OT', words: ['justica'], orig: 'יְהוָה צִדְקֵנוּ', translit: 'YHWH-Tsidkenu', root: 'צדק (tsadak - ser justo)', def: 'Literal: "O Senhor Justiça Nossa" — título messiânico profetizado por Jeremias (Jr 23:6).', second: 'Tipologia: Jesus Cristo feito por Deus para nós sabedoria, justiça, santificação e redenção (1Co 1:30).' },
+  { code: 'H3071', test: 'OT', words: ['bandeira', 'estandarte'], orig: 'יְהוָה נִסִּי', translit: 'YHWH-Nissi', root: 'נסס (nasas - erguer/brilhar)', def: 'Literal: "O Senhor é a Minha Bandeira" — altar edificado por Moisés após a vitória sobre Amaleque (Êx 17:15).', second: 'Tipologia: A cruz levantada como estandarte de vitória espiritual para todos os povos (Is 11:10).' },
+
+  // === NOMES PRÓPRIOS: ORIGENS E PATRIARCAS ===
+  { code: 'H121', test: 'OT', words: ['adao'], orig: 'אָדָם', translit: 'Adam', root: 'אדם (adam - ser vermelho/terra)', def: 'Literal: "Homem", "Humanidade", "Tirado da terra vermelha (adamah)" — o primeiro ser humano criado à imagem de Deus.', second: 'Tipologia: Figura daquele que havia de vir; Cristo é o "Último Adão" que traz vida espiritual (1Co 15:45).' },
+  { code: 'H2332', test: 'OT', words: ['eva'], orig: 'חַוָּה', translit: 'Chavvah', root: 'חיה (chayah - viver)', def: 'Literal: "Vivente" ou "Mãe de todos os viventes" — nome dado por Adão à sua esposa após a promessa de redenção (Gn 3:20).', second: 'Tipologia: Retrato da Igreja, tirada do lado de Cristo e geradora de vida espiritual.' },
+  { code: 'H7014', test: 'OT', words: ['caim'], orig: 'קַיִן', translit: 'Qayin', root: 'קנה (qanah - adquirir/forjar)', def: 'Literal: "Adquirido" ou "Lança/Forjado" — primogênito de Adão e Eva, símbolo da religiosidade sem fé e sem sangue.', second: 'Tipologia: Representa o caminho da justiça própria e da inveja religiosa alertado em Judas 1:11.' },
+  { code: 'H1893', test: 'OT', words: ['abel'], orig: 'הֶבֶל', translit: 'Hevel', root: 'הבל (haval - sopro/vapor)', def: 'Literal: "Sopro", "Vapor", "Transitoriedade" — segundo filho de Adão, primeiro mártir da fé (Gn 4:4).', second: 'Tipologia: Seu sacrifício excelente prefigura o sangue de Cristo, que fala melhor do que o de Abel (Hb 12:24).' },
+  { code: 'H2585', test: 'OT', words: ['enoque'], orig: 'חֲנוֹךְ', translit: 'Chanokh', root: 'חנך (chanakh - dedicar/instruir)', def: 'Literal: "Dedicado", "Consagrado", "Iniciado" — sétimo depois de Adão, andou com Deus e foi trasladado sem ver a morte.', second: 'Tipologia: Símbolo da Igreja fiel que anda em intimidade com Deus e será arrebatada antes do juízo (Hb 11:5).' },
+  { code: 'H5146', test: 'OT', words: ['noe'], orig: 'נֹחַ', translit: 'Noach', root: 'נוח (nuach - descansar/consolar)', def: 'Literal: "Descanso", "Repouso", "Consolo" — pregador da justiça que construiu a arca para salvação de sua casa (Gn 5:29).', second: 'Tipologia: A arca de Noé é tipo de Cristo: o único refúgio seguro contra o juízo vindouro (1Pe 3:20-21).' },
+  { code: 'H85', test: 'OT', words: ['abraao', 'abrao'], orig: 'אַבְרָהָם', translit: 'Avraham', root: 'אב + המון (pai de multidão)', def: 'Literal: "Pai de uma multidão de nações" (alterado de Avram, "Pai exaltado", em Gn 17:5).', second: 'Tipologia: Pai de todos os que creem pela fé, justificado antes da Lei (Rm 4:11-16).' },
+  { code: 'H8283', test: 'OT', words: ['sara', 'sarai'], orig: 'שָׂרָה', translit: 'Sarah', root: 'שרר (sarar - governar/reinar)', def: 'Literal: "Princesa", "Nobre" — esposa de Abraão e mãe da promessa na velhice (Gn 17:15).', second: 'Tipologia: Representa a Nova Aliança e a Jerusalém celestial, livre e mãe dos filhos da promessa (Gl 4:26).' },
+  { code: 'H4442', test: 'OT', words: ['melquisedeque'], orig: 'מַלְכִּי־צֶדֶק', translit: 'Malki-Tsedeq', root: 'מלך + צדק (rei + justiça)', def: 'Literal: "Rei de Justiça" e Rei de Salém ("Paz") — sacerdote do Deus Altíssimo que abençoou Abraão com pão e vinho (Gn 14:18).', second: 'Tipologia: Tipo direto do sacerdócio eterno de Jesus Cristo, superior ao sacerdócio levítico (Hb 7:1-3).' },
+  { code: 'H3327', test: 'OT', words: ['isaque'], orig: 'יִצְחָק', translit: 'Yitschaq', root: 'צחק (tsachaq - rir/alegrar-se)', def: 'Literal: "Ele ri" ou "Riso de alegria" — filho da promessa nascido sobrenaturalmente de Abraão e Sara (Gn 21:3).', second: 'Tipologia: Filho amado oferecido em sacrifício no monte Moriá carregando a lenha sobre os ombros, prefigurando Cristo.' },
+  { code: 'H7259', test: 'OT', words: ['rebeca'], orig: 'רִבְקָה', translit: 'Rivqah', root: 'רבק (ravaq - atar/cativar)', def: 'Literal: "A que cativa" ou "Laço de união" — esposa escolhida para Isaque na Mesopotâmia pelo servo de Abraão (Gn 24).', second: 'Tipologia: Retrato da Noiva de Cristo, chamada de longe pelo Espírito Santo para encontrar o Noivo.' },
+  { code: 'H3290', test: 'OT', words: ['jaco'], orig: 'יַעֲקֹב', translit: 'Yaaqov', root: 'עקב (aqav - calcanhar/suplantar)', def: 'Literal: "Aquele que segura o calcanhar" ou "Suplantador" — patriarca transformado após lutar com Deus em Peniel.', second: 'Tipologia: Mostra a graça soberana de Deus que transforma o caráter humano através do quebrantamento.' },
+  { code: 'H3478', test: 'OT', words: ['israel'], orig: 'יִשְׂרָאֵל', translit: 'Yisrael', root: 'שרה + אל (lutar/prevalecer + Deus)', def: 'Literal: "Príncipe com Deus" ou "Aquele que luta com Deus e prevalece" — novo nome dado a Jacó (Gn 32:28).', second: 'Tipologia: Identidade espiritual do povo da aliança que vence não pela astúcia carnal, mas pela dependência de Deus.' },
+  { code: 'H3063', test: 'OT', words: ['juda'], orig: 'יְהוּדָה', translit: 'Yehudah', root: 'ידה (yadah - louvar/celebrar)', def: 'Literal: "Louvor" ou "Ele será louvado" — quarto filho de Jacó e Lia, tribo real da qual procedeu Davi e o Messias (Gn 29:35).', second: 'Tipologia: O "Leão da tribo de Judá" (Ap 5:5); o louvor precede a vitória espiritual.' },
+  { code: 'H3130', test: 'OT', words: ['jose'], orig: 'יוֹסֵף', translit: 'Yosef', root: 'יסף (yasaf - acrescentar/aumentar)', def: 'Literal: "Que Ele acrescente" — filho amado de Jacó, vendido pelos irmãos e exaltado como governador do Egito (Gn 30:24).', second: 'Tipologia: Um dos tipos mais completos de Cristo: amado do Pai, rejeitado pelos irmãos, tentado, exaltado e salvador do mundo.' },
+  // === NOMES PRÓPRIOS: ÊXODO, JUÍZES, REIS E PROFETAS ===
+  { code: 'H4872', test: 'OT', words: ['moises'], orig: 'מֹשֶׁה', translit: 'Mosheh', root: 'משה (mashah - tirar das águas)', def: 'Literal: "Tirado das águas" — libertador, legislador e mediador da Antiga Aliança no Sinai (Êx 2:10).', second: 'Tipologia: Prefigura Cristo como Profeta maior, Libertador do cativeiro do pecado e Mediador de uma superior aliança (Dt 18:15; Hb 3:1-6).' },
+  { code: 'H175', test: 'OT', words: ['arao'], orig: 'אַהֲרֹן', translit: 'Aharon', root: 'אור / הרר (iluminado / montanha)', def: 'Literal: "Portador de luz" ou "Exaltado" — irmão de Moisés e primeiro Sumo Sacerdote de Israel (Êx 28:1).', second: 'Tipologia: Seu ministério no tabernáculo ilustra a obra intercessória de Cristo como nosso Sumo Sacerdote eterno (Hb 5:1-5).' },
+  { code: 'H3091', test: 'OT', words: ['josue'], orig: 'יְהוֹשֻׁעַ', translit: 'Yehoshua', root: 'יהוה + ישע (YHWH salva)', def: 'Literal: "YHWH é Salvação" (forma original hebraica do nome Jesus) — sucessor de Moisés que introduziu Israel em Canaã (Nm 13:16).', second: 'Tipologia: Onde a Lei (Moisés) não pôde levar o povo, Jesus (Yeshua) conduz à herança e ao descanso eterno (Hb 4:8-9).' },
+  { code: 'H3612', test: 'OT', words: ['calebe'], orig: 'כָּלֵב', translit: 'Kalev', root: 'כלב (kelev - cão fiel / todo coração)', def: 'Literal: "Fiel", "Devotado de todo o coração" — espia que creu na promessa de Deus e conquistou Hebrom aos 85 anos (Nm 14:24).', second: 'Tipologia: Modelo de perseverança e fé inabalável que não se intimida diante de gigantes.' },
+  { code: 'H1683', test: 'OT', words: ['debora'], orig: 'דְּבוֹרָה', translit: 'Devorah', root: 'דבר (davar - palavra / abelha)', def: 'Literal: "Abelha" ou "Palavra" — profetisa e juíza que despertou Israel para a vitória contra Sísera (Jz 4:4).', second: 'Tipologia: A liderança ungida pela Palavra traz doçura ao povo de Deus e ferroada contra os inimigos.' },
+  { code: 'H1439', test: 'OT', words: ['gideao', 'jerubaal'], orig: 'גִּדְעוֹן', translit: 'Gideon', root: 'גדע (gada - cortar/derrubar)', def: 'Literal: "Cortador", "Derrubador de ídolos" — libertador chamado no lagar que derrotou Midiã com 300 homens (Jz 6:12).', second: 'Tipologia: Deus escolhe os fracos para confundir os fortes, garantindo que toda glória pertença ao Senhor (1Co 1:27).' },
+  { code: 'H8123', test: 'OT', words: ['sansao'], orig: 'שִׁמְשׁוֹן', translit: 'Shimshon', root: 'שמש (shemesh - sol)', def: 'Literal: "Pequeno Sol" ou "Semelhante ao Sol" — nazireu dotado de força sobrenatural pelo Espírito para julgar Israel (Jz 13:24).', second: 'Tipologia: Na sua morte derrotou mais inimigos do que em vida, prefigurando a vitória de Cristo através da cruz (Jz 16:30).' },
+  { code: 'H7327', test: 'OT', words: ['rute'], orig: 'רוּת', translit: 'Rut', root: 'רעה (raah - amiga/companheira)', def: 'Literal: "Amiga fiel", "Companheira" — moabita resgatada por Boaz que entrou na genealogia real de Davi e de Cristo (Rt 1:16).', second: 'Tipologia: Retrato da Igreja gentílica enxertada na oliveira de Israel pela graça e pelo Resgatador.' },
+  { code: 'H1162', test: 'OT', words: ['boaz'], orig: 'בֹּעַז', translit: 'Boaz', root: 'עזז (azaz - força/vigor)', def: 'Literal: "Nele há força" — parente remidor (Goel) em Belém que redimiu Rute e a herança de Noemi (Rt 2:1).', second: 'Tipologia: Tipo direto de Cristo como nosso Parente Remidor que paga o preço total da nossa redenção.' },
+  { code: 'H8050', test: 'OT', words: ['samuel'], orig: 'שְׁמוּאֵל', translit: 'Shemuel', root: 'שמע + אל (ouvido por Deus)', def: 'Literal: "Ouvido por Deus" ou "Pedido a Deus" — último juiz, profeta e sacerdote que ungiu Saul e Davi (1Sm 1:20).', second: 'Tipologia: Exemplo de intercessão contínua e fidelidade profética desde a infância.' },
+  { code: 'H1732', test: 'OT', words: ['davi'], orig: 'דָּוִד', translit: 'David', root: 'דוד (dod - amado)', def: 'Literal: "Amado" — pastor de Belém, salmista e rei segundo o coração de Deus, com quem o Senhor firmou aliança eterna (2Sm 7:16).', second: 'Tipologia: Tipo messiânico central: Jesus é o "Filho de Davi" que se assenta no trono eterno (Lc 1:32).' },
+  { code: 'H8010', test: 'OT', words: ['salomao'], orig: 'שְׁלֹמֹה', translit: 'Shelomoh', root: 'שלם (shalom - paz/integridade)', def: 'Literal: "Pacífico", "Homem de Paz" — filho de Davi que recebeu sabedoria celestial e edificou o Templo em Jerusalém (1Rs 4:29).', second: 'Tipologia: Prefigura o reinado milenar de paz de Cristo, aquele que é "maior do que Salomão" (Mt 12:42).' },
+  { code: 'H452', test: 'OT', words: ['elias'], orig: 'אֵלִיָּהוּ', translit: 'Eliyahu', root: 'אל + יהוה (Meu Deus é YHWH)', def: 'Literal: "Meu Deus é YHWH" — profeta de fogo que confrontou Baal no monte Carmelo e foi arrebatado num redemoinho (2Rs 2:11).', second: 'Tipologia: Representa o ministério profético de restauração e avivamento antes do grande dia do Senhor (Ml 4:5).' },
+  { code: 'H3470', test: 'OT', words: ['isaias'], orig: 'יְשַׁעְיָהוּ', translit: 'Yeshayahu', root: 'ישע + יהוה (YHWH é salvação)', def: 'Literal: "YHWH é Salvação" — o profeta messiânico que anunciou o nascimento virginal e o Servo Sofredor (Is 7:14; 53).', second: 'Tipologia: Seus escritos são chamados de "Quinto Evangelho" pela clareza com que descrevem a paixão e glória de Cristo.' },
+  { code: 'H1840', test: 'OT', words: ['daniel'], orig: 'דָּנִיֵּאל', translit: 'Daniyyel', root: 'דין + אל (Deus é meu Juiz)', def: 'Literal: "Deus é o meu Juiz" — profeta fiel na Babilônia que interpretou sonhos reais e recebeu visões sobre o Reino eterno (Dn 7:13).', second: 'Tipologia: Demonstra a soberania absoluta de Deus sobre os impérios humanos até a vinda do Filho do Homem.' },
+
+  // === LOCAIS E GEOGRAFIA BÍBLICA DO AT ===
+  { code: 'H5731', test: 'OT', words: ['eden'], orig: 'עֵדֶן', translit: 'Eden', root: 'עדן (adan - delícia/prazer)', def: 'Literal: "Delícia", "Prazer", "Jardim de deleite" — o paraíso original plantado por Deus no oriente (Gn 2:8).', second: 'Tipologia: Restaurado plenamente na Nova Jerusalém, onde a árvore da vida volta a estar acessível (Ap 22:2).' },
+  { code: 'H894', test: 'OT', words: ['babel', 'babilonia'], orig: 'בָּבֶל', translit: 'Bavel', root: 'בלל (balal - confundir/misturar)', def: 'Literal: "Confusão" (em acádio Bab-ili, "Porta dos deuses") — torre construída em rebelião contra Deus e império do exílio (Gn 11:9).', second: 'Tipologia: Símbolo profético do sistema mundial rebelde e da religião apóstata que cairá no juízo final (Ap 18:2).' },
+  { code: 'H1008', test: 'OT', words: ['betel'], orig: 'בֵּית־אֵל', translit: 'Beit-El', root: 'בית + אל (Casa de Deus)', def: 'Literal: "Casa de Deus" — local onde Jacó viu a escada que tocava o céu e ungiu a pedra como coluna (Gn 28:19).', second: 'Tipologia: Prefigura Cristo como a verdadeira escada que conecta o céu e a terra (Jo 1:51).' },
+  { code: 'H2275', test: 'OT', words: ['hebrom'], orig: 'חֶבְרוֹן', translit: 'Chevron', root: 'חבר (chavar - unir/comunhão)', def: 'Literal: "Comunhão", "Aliança", "Associação" — cidade dos patriarcas, herança de Calebe e primeira capital de Davi (2Sm 2:1).', second: 'Tipologia: Representa o lugar de intimidade, aliança e reinado espiritual conquistado pela fé.' },
+  { code: 'H4179', test: 'OT', words: ['moria'], orig: 'מֹרִיָּה', translit: 'Moriyyah', root: 'ראה + יה (Provido por YHWH)', def: 'Literal: "Escolhido/Provido por YHWH" — monte onde Abraão ofereceu Isaque e onde Salomão construiu o Templo (2Cr 3:1).', second: 'Tipologia: Mesma cadeia montanhosa do Calvário (Gólgota), onde Deus entregou Seu próprio Filho.' },
+  { code: 'H4714', test: 'OT', words: ['egito'], orig: 'מִצְרַיִם', translit: 'Mitsrayim', root: 'מצר (matsor - cerco/estreiteza)', def: 'Literal: "Dupla estreiteza", "Lugar de aperto/opressão" — terra da escravidão de onde Deus libertou Israel com mão forte (Êx 20:2).', second: 'Tipologia: Símbolo do mundo e da escravidão do pecado do qual somos resgatados pelo sangue do Cordeiro.' },
+  { code: 'H5514', test: 'OT', words: ['sinai', 'horebe'], orig: 'סִינַי', translit: 'Sinay', root: 'סנה (seneh - sarça)', def: 'Literal: "Relativo à sarça" — monte sagrado no deserto onde Deus entregou os Dez Mandamentos a Moisés (Êx 19:20).', second: 'Tipologia: Contrasta com o monte Sião em Hebreus 12:18-22: a Lei que revela o pecado versus a Graça que salva.' },
+  { code: 'H3383', test: 'OT', words: ['jordao'], orig: 'יַרְדֵּן', translit: 'Yarden', root: 'ירד (yarad - descer)', def: 'Literal: "O que desce" — principal rio de Israel, atravessado a seco por Josué e local do batismo de Jesus (Js 3:17).', second: 'Tipologia: Simboliza o morrer para a velha vida (batismo) e a travessia para a vida vitoriosa em Cristo.' },
+  { code: 'H3405', test: 'OT', words: ['jerico'], orig: 'יְרִיחוֹ', translit: 'Yericho', root: 'ירח / ריח (lua / fragrância)', def: 'Literal: "Lugar perfumado" ou "Cidade da Lua" — primeira fortaleza cananeia cujas muralhas caíram pela fé (Js 6:20).', second: 'Tipologia: Representa as fortalezas espirituais derrubadas não por força humana, mas pela obediência e louvor (2Co 10:4).' },
+  { code: 'H3389', test: 'OT', words: ['jerusalem'], orig: 'יְרוּשָׁלַיִם', translit: 'Yerushalayim', root: 'ירה + שלם (Fundação de Paz)', def: 'Literal: "Fundação de Paz" ou "Posse de Paz" — cidade escolhida por Deus para habitação do Seu Nome e trono de Davi (Sl 122:6).', second: 'Tipologia: Aponta para a Nova Jerusalém celestial, a cidade eterna preparada por Deus para os remidos (Ap 21:2).' },
+  { code: 'H6726', test: 'OT', words: ['siao'], orig: 'צִיּוֹן', translit: 'Tsiyyon', root: 'ציון (marco / fortaleza ensolarada)', def: 'Literal: "Fortaleza", "Marco elevado" — colina de Jerusalém conquistada por Davi e símbolo da presença de Deus (Sl 48:2).', second: 'Tipologia: Na Nova Aliança, representa a Igreja do Deus vivo e o monte celestial ao qual chegamos pela fé (Hb 12:22).' },
+  { code: 'H1035', test: 'OT', words: ['belem'], orig: 'בֵּית לֶחֶם', translit: 'Beit-Lechem', root: 'בית + לחם (Casa do Pão)', def: 'Literal: "Casa do Pão" — cidade de Rute, Boaz e Davi, profetizada por Miqueias como berço do Messias (Mq 5:2).', second: 'Tipologia: Lugar onde nasceu Jesus, o verdadeiro "Pão Vivo que desceu do céu" para saciar a humanidade (Jo 6:51).' },
+  { code: 'H6439', test: 'OT', words: ['peniel'], orig: 'פְּנִיאֵל', translit: 'Peniel', root: 'פנה + אל (Face de Deus)', def: 'Literal: "Face de Deus" — local junto ao ribeiro de Jaboque onde Jacó lutou com o Anjo e foi transformado em Israel (Gn 32:30).', second: 'Tipologia: Representa o encontro pessoal e transformador com Deus onde o velho homem é quebrantado.' },
+
+  // === CONCEITOS-CHAVE E NOVO TESTAMENTO ===
+  { code: 'H7225', test: 'OT', words: ['principio', 'primicias'], orig: 'רֵאשִׁית', translit: 'Reshith', root: 'ראש (rosh - cabeça/início)', def: 'Literal: "No princípio", "Primícias", "Cabeça" — primeira palavra da Torá (Bereshit, Gn 1:1).', second: 'Tipologia: Cristo é o Princípio e o Cabeça da criação e da Igreja (Cl 1:18).' },
+  { code: 'H1254', test: 'OT', words: ['criou', 'criar'], orig: 'בָּרָא', translit: 'Bara', root: 'ברא (criar do nada)', def: 'Literal: "Criar do nada" (ex nihilo) — verbo utilizado na Bíblia exclusivamente tendo Deus como sujeito (Gn 1:1).', second: 'Tipologia: Aponta para a nova criação espiritual operada exclusivamente por Deus no novo nascimento (2Co 5:17).' },
+  { code: 'H7307', test: 'OT', words: ['espirito', 'vento', 'sopro'], orig: 'רוּחַ', translit: 'Ruach', root: 'רוח (soprar/respirar)', def: 'Literal: "Sopro", "Vento", "Espírito", "Fôlego de vida" — a presença ativa e vivificadora de Deus (Gn 1:2; Ez 37).', second: 'Tipologia: O Espírito Santo que regenera, capacita e dá vida ao Corpo de Cristo.' },
+  { code: 'H2617', test: 'OT', words: ['misericordia', 'benignidade', 'bondade'], orig: 'חֶסֶד', translit: 'Chesed', root: 'חסד (amor leal/aliança)', def: 'Literal: "Amor leal", "Fidelidade pactual", "Misericórdia perseverante" — o amor de Deus que não desiste da aliança (Lm 3:22).', second: 'Tipologia: A graça fiel revelada na cruz de Cristo.' },
+  { code: 'H7965', test: 'OT', words: ['paz'], orig: 'שָׁלוֹם', translit: 'Shalom', root: 'שלם (integridade/completude)', def: 'Literal: "Integridade total", "Bem-estar completo", "Harmonia com Deus e com o próximo" (Nm 6:26).', second: 'Tipologia: A paz plena conquistada pelo sangue de Cristo.' },
+  { code: 'G3056', test: 'NT', words: ['palavra', 'verbo'], orig: 'λόγος', translit: 'Logos', root: 'λέγω (falar/expressar)', def: 'Literal: "Palavra falada", "Razão divina", "Expressão inteligente" (Jo 1:1).', second: 'Tipologia: Cristo como a revelação pessoal e eterna do Pai.' },
+  { code: 'G26', test: 'NT', words: ['amor'], orig: 'ἀγάπη', translit: 'Agape', root: 'ἀγαπάω (amar incondicionalmente)', def: 'Literal: "Amor deliberado, sacrificial e incondicional" (Rm 5:8).', second: 'Tipologia: A própria natureza de Deus derramada em nossos corações pelo Espírito.' },
+  { code: 'G4102', test: 'NT', words: ['fe'], orig: 'πίστις', translit: 'Pistis', root: 'πείθω (persuadir/confiar)', def: 'Literal: "Confiança firme", "Fidelidade", "Convicção inabalável" (Hb 11:1).', second: 'Tipologia: Instrumento pelo qual recebemos a justificação pela graça.' },
+  { code: 'G5485', test: 'NT', words: ['graca'], orig: 'χάρις', translit: 'Charis', root: 'χαίρω (alegrar-se/favor)', def: 'Literal: "Favor imerecido", "Dádiva gratuita" (Ef 2:8).', second: 'Tipologia: Poder capacitador de Deus que salva e sustenta o crente.' }
+];
+/* =====================================================================
+   1B. MOTOR PROJETO SHEMA (ÁUDIO, MORFOLOGIA E MINICURSO)
+   ===================================================================== */
+const SHEMA_LESSONS = [
+  {
+    title: 'Lição 1: O Alfabeto (Alef-Bet) e a Direção da Leitura',
+    body: 'O hebraico é lido da direita para a esquerda (←) e possui 22 letras consonantais. As vogais (Niqud) são os pontos e traços colocados abaixo ou acima das consoantes, preservados pelos massoretas para garantir a pronúncia exata das Escrituras.'
+  },
+  {
+    title: 'Lição 2: A Raiz Trilateral (Shoresh)',
+    body: 'Quase todas as palavras no Antigo Testamento nascem de uma raiz de 3 consoantes (Shoresh). Por exemplo, a raiz מ-ל-כ (M-L-K) gera Melekh (Rei), Malkah (Rainha) e Malkhut (Reino). Descobrir a raiz revela o conceito original do autor bíblico.'
+  },
+  {
+    title: 'Lição 3: Prefixos Inseparáveis (Vav, Bet, Lamed, Ha)',
+    body: 'No hebraico, preposições e artigos grudam no início da palavra: הַ (Ha = "o/a"), וְ (Ve = "e"), בְּ (Be = "em/com"), לְ (Le = "para"), מִ (Mi = "de/desde"). Ao separar o prefixo, você enxerga a palavra-raiz pura.'
+  },
+  {
+    title: 'Lição 4: O Sinal do Objeto Direto (Et — אֵת)',
+    body: 'A partícula אֵת (Et) aparece milhares de vezes no Antigo Testamento antes de um objeto direto definido e não tem tradução em português. Composta pela primeira (Alef) e última (Tav) letras do alfabeto, aponta para a totalidade da Palavra.'
+  },
+  {
+    title: 'Lição 5: Construto (Smikhut) — Posse e Relação',
+    body: 'O hebraico não usa a palavra "de" entre dois substantivos. Em vez disso, une as palavras em cadeia (Smikhut). Exemplo: בֵּית־לֶחֶם (Beit-Lechem = "Casa [de] Pão") ou בֶּן־דָּוִד (Ben-David = "Filho [de] Davi").'
+  },
+  {
+    title: 'Lição 6: Verbos — Ação Completa vs. Incompleta',
+    body: 'Os verbos hebraicos não focam apenas em passado ou futuro, mas no estado da ação: Qatal (ação concluída/perfeita) e Yiqtol (ação contínua, habitual ou futura). Isso explica por que profecias usam o tempo "perfeito" como algo já garantido por Deus.'
+  },
+  {
+    title: 'Lição 7: Paralelismo Poético e Nomes Teofóricos',
+    body: 'Na poesia hebraica (Salmos e Provérbios), o ritmo é de ideias (paralelismo), não de rimas. Além disso, muitos nomes próprios carregam o nome de Deus: El (אֵל) no início/fim (Israel, Daniel) ou Yah (יָהּ) como sufixo (Eliyahu/Elias, Yeshayahu/Isaías).'
+  }
 ];
 
+const shemaState = {
+  lessonIdx: 0,
+  currentHebrewVerse: '',
+  currentRef: '',
+  wordsData: []
+};
+
+function speakHebrew(text, rate, chipEl) {
+  if (!('speechSynthesis' in window)) {
+    toast('Seu navegador não suporta síntese de voz.', 'warn');
+    return;
+  }
+  window.speechSynthesis.cancel();
+  const cleanText = String(text || '').replace(/[׃׀]/g, '').trim();
+  if (!cleanText) return;
+
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = 'he-IL';
+  utter.rate = rate || 0.92;
+  utter.pitch = 1.0;
+
+  const voices = window.speechSynthesis.getVoices();
+  const hebVoice = voices.find((v) => v.lang && v.lang.toLowerCase().indexOf('he') === 0);
+  if (hebVoice) utter.voice = hebVoice;
+
+  qsa('.shema-word-chip').forEach((c) => c.classList.remove('speaking'));
+  if (chipEl) {
+    chipEl.classList.add('speaking');
+    utter.onend = () => chipEl.classList.remove('speaking');
+    utter.onerror = () => chipEl.classList.remove('speaking');
+  }
+  window.speechSynthesis.speak(utter);
+}
+
+function analyzeHebrewWord(rawWord) {
+  const cleanConsonants = rawWord.replace(/[^\u05D0-\u05EA]/g, '');
+  const trans = transliterate(rawWord);
+  const gem = computeGematria(cleanConsonants);
+
+  let prefixNote = '';
+  if (cleanConsonants.length > 3) {
+    const first = cleanConsonants[0];
+    if (first === 'ו') prefixNote = 'Prefixo ו (Vav): "e / então"';
+    else if (first === 'ה') prefixNote = 'Prefixo ה (He): artigo "o / a"';
+    else if (first === 'ב') prefixNote = 'Prefixo ב (Bet): "em / com"';
+    else if (first === 'ל') prefixNote = 'Prefixo ל (Lamed): "para / a"';
+    else if (first === 'מ') prefixNote = 'Prefixo מ (Mem): "de / desde"';
+  }
+
+  const strongMatch = STRONG_LEXICON.find((item) => {
+    if (!item.orig || item.test !== 'OT') return false;
+    const entryCons = item.orig.replace(/[^\u05D0-\u05EA]/g, '');
+    return entryCons && (cleanConsonants === entryCons || cleanConsonants.indexOf(entryCons) !== -1);
+  });
+
+  return {
+    orig: rawWord,
+    consonants: cleanConsonants,
+    translit: trans || '—',
+    gematria: gem,
+    prefix: prefixNote,
+    strong: strongMatch || null
+  };
+}
+
+function renderShemaLesson() {
+  const lesson = SHEMA_LESSONS[shemaState.lessonIdx] || SHEMA_LESSONS[0];
+  const titleEl = $('shemaLessonTitle');
+  const bodyEl = $('shemaLessonBody');
+  const countEl = $('shemaLessonCounter');
+  if (titleEl) titleEl.textContent = '🎓 ' + lesson.title;
+  if (bodyEl) bodyEl.textContent = lesson.body;
+  if (countEl) countEl.textContent = (shemaState.lessonIdx + 1) + '/' + SHEMA_LESSONS.length;
+}
+
+function stepShemaLesson(delta) {
+  shemaState.lessonIdx = (shemaState.lessonIdx + delta + SHEMA_LESSONS.length) % SHEMA_LESSONS.length;
+  renderShemaLesson();
+}
+
+function showShemaWordDetail(idx, chipEl) {
+  const info = shemaState.wordsData[idx];
+  if (!info) return;
+  speakHebrew(info.orig, 0.85, chipEl);
+
+  const detail = $('shemaWordDetail');
+  if (!detail) return;
+  detail.classList.add('open');
+
+  const queryEnc = encodeURIComponent(info.consonants || info.orig);
+  let html = '<div class="row-gap" style="justify-content:space-between">' +
+    '<strong style="font-size:1rem;color:#fef08a">' + escapeHtml(info.orig) + ' (' + escapeHtml(info.translit) + ')</strong>' +
+    '<span style="color:#fde047;font-weight:700">Guematria: ' + info.gematria + '</span></div>';
+
+  if (info.prefix) {
+    html += '<span style="color:#34d399"><b>Morfologia:</b> ' + escapeHtml(info.prefix) + '</span>';
+  }
+  if (info.strong) {
+    html += '<span><b>Strong ' + escapeHtml(info.strong.code) + ' — Raiz:</b> ' + escapeHtml(info.strong.root || '—') + '</span>' +
+      '<span>' + escapeHtml(info.strong.def) + '</span>' +
+      (info.strong.second ? '<span style="color:#93c5fd">' + escapeHtml(info.strong.second) + '</span>' : '');
+  } else {
+    html += '<span class="helper-text">Consoantes radicais: <b>' + escapeHtml(info.consonants) + '</b>. Consulte nos léxicos online abaixo:</span>';
+  }
+
+  html += '<div class="shema-ext-links">' +
+    '<a href="https://blueletterbible.org' + queryEnc + '" target="_blank" rel="noopener">🔍 Blue Letter Bible</a>' +
+    '<a href="https://sefaria.org' + queryEnc + '" target="_blank" rel="noopener">📜 Sefaria</a>' +
+    '<a href="https://biblehub.com' + queryEnc + '" target="_blank" rel="noopener">📖 BibleHub</a>' +
+    '</div>';
+
+  detail.innerHTML = html;
+}
+
+async function loadShemaVerse(bookMeta, chapNum, verseNum) {
+  const panel = $('shemaPanel');
+  const grid = $('shemaWordsGrid');
+  const detail = $('shemaWordDetail');
+  if (!panel || !grid) return;
+
+  if (bookMeta.test !== 'OT') {
+    panel.classList.remove('open');
+    return;
+  }
+
+  panel.classList.add('open');
+  detail.classList.remove('open');
+  grid.innerHTML = '<span class="helper-text">⏳ Carregando texto massorético e análise…</span>';
+  renderShemaLesson();
+
+  let hebrewText = '';
+  try {
+    const wlc = await fetchJSON('./biblioteca/he_wlc.json', 10000);
+    const chap = wlc[state.bookIdx] && wlc[state.bookIdx].chapters[chapNum - 1];
+    hebrewText = (chap && chap[verseNum - 1]) || '';
+  } catch (e) { /* tenta API online */ }
+
+  if (!hebrewText && navigator.onLine) {
+    try {
+      const sefRef = bookMeta.en.replace(/\s+/g, '_') + '.' + chapNum + '.' + verseNum;
+      const res = await fetchJSON('https://sefaria.org' + encodeURIComponent(sefRef) + '?context=0', 12000);
+      if (res && res.he) {
+        const rawHe = Array.isArray(res.he) ? res.he.join(' ') : String(res.he);
+        hebrewText = rawHe.replace(/<[^>]+>/g, '').trim();
+      }
+    } catch (e) { /* fallback offline */ }
+  }
+
+  if (!hebrewText) {
+    grid.innerHTML = '<span class="helper-text">⚠️ Texto hebraico indisponível offline para este verso. Conecte-se à internet ou adicione <b>biblioteca/he_wlc.json</b>.</span>';
+    shemaState.currentHebrewVerse = '';
+    return;
+  }
+
+  shemaState.currentHebrewVerse = hebrewText;
+  shemaState.currentRef = bookMeta.name + ' ' + chapNum + ':' + verseNum;
+
+  const rawTokens = hebrewText.split(/\s+/).filter(Boolean);
+  shemaState.wordsData = rawTokens.map(analyzeHebrewWord);
+
+  grid.innerHTML = '';
+  shemaState.wordsData.forEach((w, idx) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'shema-word-chip';
+    chip.innerHTML = '<span class="shema-heb" dir="rtl" lang="he">' + escapeHtml(w.orig) + '</span>' +
+      '<span class="shema-trans">' + escapeHtml(w.translit) + '</span>' +
+      '<span class="shema-gloss">' + (w.strong ? escapeHtml(w.strong.code) : '🔊 ouvir') + '</span>';
+    chip.addEventListener('click', () => showShemaWordDetail(idx, chip));
+    grid.appendChild(chip);
+  });
+}
+
+function insertShemaStudy() {
+  if (!shemaState.currentHebrewVerse) {
+    toast('Nenhum texto hebraico carregado neste versículo.', 'warn');
+    return;
+  }
+  const lesson = SHEMA_LESSONS[shemaState.lessonIdx];
+  const wordsSummary = shemaState.wordsData
+    .map((w) => w.orig + ' (' + w.translit + ')' + (w.strong ? ' [' + w.strong.code + ': ' + w.strong.def + ']' : ''))
+    .join(' | ');
+  appendToSermon(
+    'ESTUDO HEBRAICO — PROJETO SHEMA (' + shemaState.currentRef + '):\n' +
+    'Texto Massorético: ' + shemaState.currentHebrewVerse + '\n' +
+    'Análise Palavra por Palavra: ' + wordsSummary + '\n' +
+    'Nota Gramatical (' + lesson.title + '): ' + lesson.body
+  );
+}
 const CROSS_REF_THEMES = [
   { keys: ['jerubaal', 'gideao', 'lagar', 'carvalho', 'midia'], refs: ['Juízes 6:12-14', 'Juízes 6:24', 'Juízes 7:7', 'Hebreus 11:32-34'] },
   { keys: ['principio', 'criou', 'luz', 'palavra', 'verbo'], refs: ['Gênesis 1:1', 'João 1:1-4', 'Colossenses 1:16-17', 'Hebreus 11:3'] },
@@ -874,7 +1170,7 @@ const THEOLOGY_TERMS = [
   { term: 'Santificação', orig: 'ἁγιασμός (hagiasmos)', def: 'Separação progressiva do crente para Deus e transformação do caráter pelo Espírito.', refs: '1Ts 4:3; Hb 12:14; Fp 2:12-13' },
   { term: 'Redenção', orig: 'ἀπολύτρωσις (apolytrôsis)', def: 'Resgate mediante pagamento de preço; libertação da escravidão do pecado.', refs: 'Ef 1:7; Cl 1:14; 1Pe 1:18-19' },
   { term: 'Regeneração', orig: 'παλιγγενεσία (palingenesia)', def: 'Novo nascimento operado pelo Espírito Santo, que dá vida espiritual.', refs: 'Jo 3:3-8; Tt 3:5; 1Pe 1:23' },
-  { term: 'Expiação', orig: 'כָּפַר / ἱλαστήριο��', def: 'Cobertura e remoção do pecado pelo sacrifício substitutivo de Cristo.', refs: 'Lv 16; Rm 3:25; 1Jo 2:2' },
+  { term: 'Expiação', orig: 'כָּפַר / ἱλαστήριον', def: 'Cobertura e remoção do pecado pelo sacrifício substitutivo de Cristo.', refs: 'Lv 16; Rm 3:25; 1Jo 2:2' },
   { term: 'Escatologia', orig: 'ἔσχατος (eschatos)', def: 'Doutrina das últimas coisas: volta de Cristo, ressurreição e juízo final.', refs: 'Mt 24; 1Ts 4:16-17; Ap 20-22' },
   { term: 'Aliança', orig: 'בְּרִית (berith) / διαθήκη', def: 'Pacto solene pelo qual Deus se compromete com Seu povo; cumprido em Cristo.', refs: 'Gn 15; Jr 31:31-34; Lc 22:20' },
   { term: 'Arrependimento', orig: 'μετάνοια (metanoia)', def: 'Mudança de mente e direção que se afasta do pecado e se volta para Deus.', refs: 'At 2:38; 2Co 7:10; Lc 15:7' },
@@ -888,7 +1184,15 @@ const SERMON_ILLUSTRATIONS = [
   { title: 'As raízes do bambu chinês', theme: 'Perseverança / Fé', ref: 'Gálatas 6:9', story: 'O agricultor rega o solo por quatro anos sem ver broto. No quinto ano, o bambu cresce vinte metros em semanas, sustentado pelas raízes que formou em silêncio.', application: 'O tempo de espera não é perdido: Deus aprofunda raízes antes de manifestar o crescimento.' },
   { title: 'A ponte paga pelo construtor', theme: 'Graça / Salvação', ref: 'Efésios 2:8-9', story: 'Um homem não conseguia vencer a correnteza. Um engenheiro construiu uma ponte a custo enorme e colocou a placa: "Travessia gratuita para quem confiar."', application: 'Ninguém atravessa o abismo do pecado pelas próprias forças; a graça oferece a ponte que custou o sangue de Cristo.' },
   { title: 'A águia e os ventos contrários', theme: 'Oração / Renovação', ref: 'Isaías 40:31', story: 'Enquanto outras aves fogem da tempestade, a águia abre as asas e usa o vento contrário para ganhar altitude acima das nuvens.', application: 'A oração transforma pressões em impulso espiritual para nos elevar mais perto de Deus.' },
-  { title: 'O fio de carvão longe da brasa', theme: 'Comunhão / Unidade', ref: 'Hebreus 10:25', story: 'Uma brasa retirada da lareira brilha por minutos, mas isolada vira cinza. Devolvida ao meio das brasas, volta a arder.', application: 'Ninguém mantém o fervor isolado da comunhão; precisamos uns dos outros para permanecer acesos.' }
+  { title: 'O fio de carvão longe da brasa', theme: 'Comunhão / Unidade', ref: 'Hebreus 10:25', story: 'Uma brasa retirada da lareira brilha por minutos, mas isolada vira cinza. Devolvida ao meio das brasas, volta a arder.', application: 'Ninguém mantém o fervor isolado da comunhão; precisamos uns dos outros para permanecer acesos.' },
+  { title: 'O maestro e a partitura', theme: 'Soberania / Propósito', ref: 'Romanos 8:28', story: 'Um músico de orquestra toca apenas notas isoladas que, sozinhas, parecem sem sentido. Somente o maestro enxerga a partitura inteira e sabe como cada nota se une para formar uma sinfonia.', application: 'Muitas vezes vemos apenas notas isoladas da nossa história, mas Deus rege todas as coisas para o bem daqueles que O amam.' },
+  { title: 'O vaso de alabastro quebrado', theme: 'Adoração / Entrega', ref: 'Marcos 14:3', story: 'O perfume mais caro ficava selado dentro de um frasco de alabastro. Enquanto o vaso estava intacto, ninguém sentia sua fragrância; foi preciso quebrá-lo para encher toda a casa.', application: 'A verdadeira adoração exige quebrantamento e entrega total aos pés de Jesus.' },
+  { title: 'O lenhador e o machado cego', theme: 'Preparo / Sabedoria', ref: 'Eclesiastes 10:10', story: 'Dois lenhadores competiam para cortar árvores. Um trabalhava sem parar; o outro parava dez minutos a cada hora. No fim do dia, o segundo cortou o dobro porque usava as pausas para afiar o machado.', application: 'O tempo gasto em oração e estudo da Palavra não atrasa a obra: afia o instrumento espiritual.' },
+  { title: 'A semente sob a terra escura', theme: 'Fé / Ressurreição', ref: 'João 12:24', story: 'Enterrada no escuro e coberta de terra fria, a semente parece ter chegado ao fim. Mas é exatamente na escuridão do solo que a casca se rompe e a vida brota.', application: 'Momentos de silêncio e enterro de planos humanos são o ambiente onde Deus germina novos frutos.' },
+  { title: 'O piloto e o painel de instrumentos', theme: 'Fé vs. Sentimentos', ref: '2 Coríntios 5:7', story: 'Dentro de uma tempestade densa, o piloto perde a referência visual e tem a sensação física de estar voando de cabeça para baixo. Para sobreviver, ele precisa ignorar o próprio instinto e confiar 100% nos instrumentos da cabine.', application: 'Andamos por fé e não pelo que sentimos; a Palavra de Deus é o painel confiável na tempestade.' },
+  { title: 'O oleiro e o barro teimoso', theme: 'Submissão / Caráter', ref: 'Jeremias 18:4', story: 'Quando o vaso se estraga nas mãos do oleiro por causa de uma pedra escondida na massa, ele não joga o barro fora: amassa tudo de novo e recomeça pacientemente.', application: 'Deus não descarta vidas quebradas; Ele refaz o vaso quando nos rendemos às Suas mãos.' },
+  { title: 'As duas janelas do quarto', theme: 'Gratidão / Perspectiva', ref: 'Filipenses 4:8', story: 'Dois homens dividiam o mesmo quarto de hospital. Um passava o dia reclamando do muro cinza pela janela da esquerda; o outro se alegrava descrevendo o jardim florido pela janela da direita.', application: 'A alegria cristã não depende da ausência de problemas, mas de onde fixamos os nossos olhos.' },
+  { title: 'O relógio sem corda', theme: 'Espírito Santo / Avivamento', ref: 'Zacarias 4:6', story: 'Um relógio antigo tinha ponteiros de ouro e engrenagens perfeitas, mas não marcava as horas. Não faltava beleza externa, faltava apenas a força interna da mola principal.', application: 'Estrutura, música e programas não substituem o poder vivificador do Espírito Santo.' }
 ];
 
 const HEBREW_GEMATRIA = { 'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5, 'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10, 'כ': 20, 'ך': 20, 'ל': 30, 'מ': 40, 'ם': 40, 'נ': 50, 'ן': 50, 'ס': 60, 'ע': 70, 'פ': 80, 'ף': 80, 'צ': 90, 'ץ': 90, 'ק': 100, 'ר': 200, 'ש': 300, 'ת': 400 };
@@ -920,16 +1224,10 @@ const state = {
   planDone: {},
   libraryCatalog: [],
   libraryEntries: [],
-  projectionWindow: null,
-  verseEnd: 0,
-  layout: localStorage.getItem(LS.layout) === 'lower' ? 'lower' : 'full',
-  parchment: localStorage.getItem(LS.parchment) === '1'
+  projectionWindow: null
 };
 
-const modeParam = new URLSearchParams(location.search).get('mode');
-const isProjectionMode = modeParam === 'projection';
-const isStageMode = modeParam === 'stage';
-const THEMES = ['theme-dark', 'theme-blue', 'theme-royal', 'theme-light'];
+const isProjectionMode = new URLSearchParams(location.search).get('mode') === 'projection';
 
 /* =====================================================================
    3. PERSISTÊNCIA (IndexedDB com fallback)
@@ -949,7 +1247,7 @@ const DB = (function () {
       catch (e) { broken = true; reject(e); return; }
       req.onupgradeneeded = () => {
         const db = req.result;
-        ['bibles', 'strong', 'sermons'].forEach((s) => { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s); });
+        ['bibles', 'strong'].forEach((s) => { if (!db.objectStoreNames.contains(s)) db.createObjectStore(s); });
         if (!db.objectStoreNames.contains('sermons')) db.createObjectStore('sermons', { keyPath: 'id' });
       };
       req.onsuccess = () => resolve(req.result);
@@ -1007,9 +1305,8 @@ const SermonStore = {
     writeJSON(LS.fbSermons, list);
   }
 };
-
 /* =====================================================================
-   4. SPLASH + TEMA + REDE
+   4. SPLASH + TEMA + REDE + MODO PAPEL
    ===================================================================== */
 function hideSplash() {
   const sp = $('splashScreen');
@@ -1031,6 +1328,11 @@ function updateNetIndicator() {
   el.style.display = navigator.onLine ? 'none' : 'inline-block';
 }
 
+function toggleParchmentTheme() {
+  const box = $('bibleResultText');
+  if (box) box.classList.toggle('parchment');
+}
+
 /* =====================================================================
    5. CANAL DE PROJEÇÃO
    ===================================================================== */
@@ -1041,61 +1343,13 @@ function sendMsg(msg) {
   try { localStorage.setItem('ide_projection_msg', JSON.stringify(Object.assign({ _t: Date.now() }, msg))); } catch (e) {}
 }
 
-function fitText() {
-  const t = $('projectedText');
-  if (!t) return;
-  t.style.fontSize = '';
-  const max = innerHeight * (document.body.classList.contains('proj-lower') ? 0.3 : 0.62);
-  let f = parseFloat(getComputedStyle(t).fontSize);
-  while (t.scrollHeight > max && f > 18) { f -= 2; t.style.fontSize = f + 'px'; }
-}
-
 function renderProjected(raw) {
   const tEl = $('projectedText'), rEl = $('projectedRef');
   if (!tEl) return;
-  document.body.classList.toggle('proj-empty', !raw);
-  const m = raw && raw.match(/^([\s\S]+?)\s*\(([^()]*\d[^()]*)\)\s*$/);
-  tEl.textContent = !raw ? '' : m ? m[1].trim() : raw;
-  rEl.textContent = m ? '📖 ' + m[2].trim() : '';
-  fitText();
-}
-
-function onProjMsg(d) {
-  if (!d) return;
-  if (d.type === 'TEXT') renderProjected(String(d.text || ''));
-  else if (d.type === 'THEME' && THEMES.indexOf(d.theme) !== -1) applyProjectionTheme(d.theme);
-  else if (d.type === 'LAYOUT') { document.body.classList.toggle('proj-lower', d.layout === 'lower'); fitText(); }
-  else if (d.type === 'STAGE') renderStage(d);
-}
-
-function setLayout(v) {
-  state.layout = v === 'lower' ? 'lower' : 'full';
-  try { localStorage.setItem(LS.layout, state.layout); } catch (e) {}
-  sendMsg({ type: 'LAYOUT', layout: state.layout });
-}
-
-function fmtTime(sec) {
-  const a = Math.abs(sec);
-  return (sec < 0 ? '-' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
-}
-
-function sendStage() {
-  if (isProjectionMode || isStageMode) return;
-  sendMsg({ type: 'STAGE', cur: state.currentText, next: state.slides[state.liveIndex + 1] || '', rem: timer.remaining });
-}
-
-function renderStage(d) {
-  $('stageCur').textContent = d.cur || '—';
-  $('stageNext').textContent = d.next || '(fim)';
-  const t = $('stageTime');
-  t.textContent = fmtTime(d.rem);
-  t.style.color = d.rem <= 0 ? 'var(--danger)' : d.rem <= 300 ? 'var(--warning)' : 'var(--success)';
-}
-
-function openStageWindow() {
-  const win = window.open(location.origin + location.pathname + '?mode=stage', 'IDE_Palco', 'width=900,height=600');
-  if (!win) { toast('Permita pop-ups para abrir a visão de palco.', 'warn'); return; }
-  setTimeout(() => sendMsg({ type: 'HELLO' }), 600);
+  if (!raw) { tEl.textContent = ''; rEl.textContent = ''; return; }
+  const m = raw.match(/^([\s\S]+?)\s*\(([^()]*\d[^()]*)\)\s*$/);
+  if (m) { tEl.textContent = m[1].trim(); rEl.textContent = '📖 ' + m[2].trim(); }
+  else { tEl.textContent = raw; rEl.textContent = ''; }
 }
 
 function applyProjectionTheme(theme) {
@@ -1109,8 +1363,6 @@ function sendToProjection(text, index) {
   state.liveIndex = typeof index === 'number' ? index : -1;
   sendMsg({ type: 'TEXT', text: text });
   sendMsg({ type: 'THEME', theme: state.theme });
-  sendMsg({ type: 'LAYOUT', layout: state.layout });
-  sendStage();
   if (remoteConn && remoteConn.open) { try { remoteConn.send({ type: 'TEXT', text: text }); } catch (e) {} }
   qsa('.slide-card').forEach((c, i) => c.classList.toggle('live', i === state.liveIndex));
   if (navigator.vibrate) navigator.vibrate(reduceMotion ? 0 : 12);
@@ -1136,7 +1388,7 @@ function stepSlide(delta) {
 }
 
 /* =====================================================================
-   6. BÍBLIA — CACHE, PICKERS, LEITURA
+   6. BÍBLIA — CACHE, PICKERS, LEITURA & INTEGRAÇÃO SHEMA
    ===================================================================== */
 const currentVersion = () => PUBLIC_BIBLES.find((v) => v.id === state.versionId) || PUBLIC_BIBLES[0];
 
@@ -1201,7 +1453,7 @@ function togglePicker(type) {
     const grid = document.createElement('div');
     grid.className = 'picker-grid-books';
     BIBLE_BOOKS_META.forEach((bk, idx) => grid.appendChild(makeBtn(bk.name, idx === state.bookIdx, () => {
-      state.bookIdx = idx; state.chapter = 1; state.verse = 1; state.verseEnd = 0;
+      state.bookIdx = idx; state.chapter = 1; state.verse = 1;
       updateNavLabels(); togglePicker('chapter');
     })));
     frag.appendChild(grid);
@@ -1210,7 +1462,7 @@ function togglePicker(type) {
     grid.className = 'picker-grid-nums';
     const total = BIBLE_BOOKS_META[state.bookIdx].chapters;
     for (let c = 1; c <= total; c++) grid.appendChild(makeBtn(String(c), c === state.chapter, () => {
-      state.chapter = c; state.verse = 1; state.verseEnd = 0;
+      state.chapter = c; state.verse = 1;
       updateNavLabels(); togglePicker('verse');
     }));
     frag.appendChild(grid);
@@ -1222,22 +1474,19 @@ function togglePicker(type) {
     const chapArr = data && data[state.bookIdx] && data[state.bookIdx].chapters[state.chapter - 1];
     if (Array.isArray(chapArr)) total = chapArr.length;
     for (let v = 1; v <= total; v++) grid.appendChild(makeBtn(String(v), v === state.verse, () => {
-      state.verse = v; state.verseEnd = 0; closePicker(); updateNavLabels(); readPassage(false);
+      state.verse = v; closePicker(); updateNavLabels(); readPassage(false);
     }));
     frag.appendChild(grid);
   }
   drawer.appendChild(frag);
 }
-
 async function loadOfflineBibles() {
   try {
-    const ids = await DB.getAll('bibles');
     const keys = PUBLIC_BIBLES.map((v) => v.id);
     for (const id of keys) {
       const data = await DB.get('bibles', id);
       if (data) state.bibles[id] = data;
     }
-    void ids;
   } catch (e) { /* sem cache */ }
   try {
     const custom = await DB.get('strong', 'custom');
@@ -1343,6 +1592,7 @@ function showStrongDetail(code, el) {
   if (!item || !card) return;
   card.classList.add('open');
   card.innerHTML = '<strong>📖 Strong ' + escapeHtml(code) + ' — ' + escapeHtml(item.orig) + ' (' + escapeHtml(item.translit) + ')</strong>' +
+    (item.root ? '<span style="color:#34d399"><b>Raiz:</b> ' + escapeHtml(item.root) + '</span>' : '') +
     '<span>' + escapeHtml(item.def) + '</span>' +
     (item.second ? '<span style="color:#93c5fd">' + escapeHtml(item.second) + '</span>' : '');
 }
@@ -1351,19 +1601,8 @@ function applyHighlight() {
   const box = $('bibleResultText');
   if (!box) return;
   const color = readJSON(LS.highlights)[state.verseKey] || '';
-  box.style.backgroundImage = color ? 'linear-gradient(' + color + ',' + color + ')' : '';
-  box.style.borderLeftColor = color ? 'var(--gold)' : '';
-}
-
-function applyParchment() {
-  const box = $('bibleResultText');
-  if (box) box.classList.toggle('parchment-theme', state.parchment);
-}
-
-function toggleParchment() {
-  state.parchment = !state.parchment;
-  try { localStorage.setItem(LS.parchment, state.parchment ? '1' : '0'); } catch (e) {}
-  applyParchment();
+  box.style.background = color || 'var(--bg-input)';
+  box.style.borderLeftColor = color ? 'var(--gold)' : 'var(--accent)';
 }
 
 function setHighlight(color) {
@@ -1411,24 +1650,6 @@ function transliterate(heb) {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-async function showHebrewLayer() {
-  if (state.bookIdx >= 39) { toast('A camada hebraica aplica-se ao Antigo Testamento.', 'warn'); return; }
-  const box = $('strongFootnotesBox');
-  box.classList.add('open');
-  box.innerHTML = '<span class="helper-text">⏳ Buscando camada hebraica…</span>';
-  try {
-    const wlc = await fetchJSON('./biblioteca/he_wlc.json', 20000);
-    const chap = wlc[state.bookIdx] && wlc[state.bookIdx].chapters[state.chapter - 1];
-    const verse = (chap && chap[state.verse - 1]) || '';
-    if (!verse) throw new Error('vazio');
-    box.innerHTML = '<strong>🕎 Camada hebraica (' + escapeHtml(state.verseKey) + ')</strong>' +
-      '<div dir="rtl" lang="he" style="font-size:1.15rem;color:#fef08a">' + escapeHtml(verse) + '</div>' +
-      '<div style="color:#93c5fd;font-style:italic"><b>Transliteração:</b> ' + escapeHtml(transliterate(verse)) + '</div>';
-  } catch (e) {
-    box.innerHTML = '<span class="helper-text">⚠️ Envie <b>biblioteca/he_wlc.json</b> no repositório para ativar.</span>';
-  }
-}
-
 function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
   const box = $('bibleResultBox'), text = $('bibleResultText');
   const fnBox = $('strongFootnotesBox'), crossBox = $('crossRefsBox');
@@ -1436,12 +1657,11 @@ function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
   box.hidden = false;
 
   state.verseKey = bookMeta.name + ' ' + refLabel;
-  state.lastVerse = '"' + rawText + '" (' + state.verseKey + ' — ' + versionName.replace(/[()]/g, '') + ')';
-  const annotated = annotateStrong(rawText, bookMeta.test == null ? 'NT' : bookMeta.test);
+  state.lastVerse = '"' + rawText + '" (' + state.verseKey + ' — ' + versionName + ')';
+  const annotated = annotateStrong(rawText, bookMeta.test || 'NT');
   text.innerHTML = annotated.html + ' <strong>(' + escapeHtml(state.verseKey) + ')</strong>';
   applyHighlight();
 
-  // Ferramentas
   const tools = $('verseToolsBox');
   const savedNote = readJSON(LS.notes)[state.verseKey] || '';
   tools.innerHTML =
@@ -1451,9 +1671,8 @@ function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
     '<button type="button" data-act="hl" data-color="rgba(16,185,129,.18)" style="min-height:30px;padding:2px 8px;background:rgba(16,185,129,.28)">Verde</button>' +
     '<button type="button" data-act="hl" data-color="rgba(59,130,246,.18)" style="min-height:30px;padding:2px 8px;background:rgba(59,130,246,.28)">Azul</button>' +
     '<button type="button" data-act="hl" data-color="" style="min-height:30px;padding:2px 8px">Limpar</button></div></div>' +
-    '<div class="grid-2"><button type="button" data-act="compare">⚖️ Comparar versões</button><button type="button" data-act="hebrew">🕎 Hebraico translit.</button></div>' +
-     '<button type="button" data-act="parchment">📜 Alternar Fundo Papel / Escuro (Modo Leitura)</button>' +
-     '<label class="visually-hidden" for="verseNoteInput">Nota pessoal</label>' +
+    '<div class="grid-2"><button type="button" data-act="compare">⚖️ Comparar versões</button><button type="button" data-act="parchment">📜 Fundo Papel</button></div>' +
+    '<label class="visually-hidden" for="verseNoteInput">Nota pessoal</label>' +
     '<input type="text" id="verseNoteInput" placeholder="📝 Nota pessoal (salva automático)…" value="' + escapeAttr(savedNote) + '">';
   tools.classList.add('open');
 
@@ -1477,8 +1696,15 @@ function renderBibleOutput(bookMeta, refLabel, rawText, versionName) {
   crossBox.innerHTML = '';
   buildPardes(bookMeta.name, refLabel, annotated.footnotes);
   $('btnOpenPardes').hidden = false;
+  // Ativa o Projeto Shema automaticamente para versículos do Antigo Testamento
+  if (bookMeta.test === 'OT' && refLabel.indexOf(':') !== -1) {
+    const parts = refLabel.split(':');
+    loadShemaVerse(bookMeta, parseInt(parts[0], 10), parseInt(parts[1], 10));
+  } else {
+    const sp = $('shemaPanel');
+    if (sp) sp.classList.remove('open');
+  }
 }
-
 async function readPassage(fullChapter) {
   const book = BIBLE_BOOKS_META[state.bookIdx];
   const ver = currentVersion();
@@ -1489,11 +1715,10 @@ async function readPassage(fullChapter) {
     if (fullChapter) {
       renderBibleOutput(book, String(state.chapter), chap.map((v, i) => (i + 1) + '. ' + v).join(' '), ver.name);
     } else {
-      const a = clamp(state.verse, 1, chap.length);
-      const b = clamp(state.verseEnd || a, a, chap.length);
-      state.verse = a;
+      const idx = clamp(state.verse, 1, chap.length) - 1;
+      state.verse = idx + 1;
       updateNavLabels();
-      renderBibleOutput(book, state.chapter + ':' + a + (b > a ? '-' + b : ''), chap.slice(a - 1, b).map((v, i) => (b > a ? (a + i) + '. ' : '') + v).join(' '), ver.name);
+      renderBibleOutput(book, state.chapter + ':' + (idx + 1), chap[idx], ver.name);
     }
     return;
   }
@@ -1501,16 +1726,14 @@ async function readPassage(fullChapter) {
   const box = $('bibleResultBox'), text = $('bibleResultText');
   box.hidden = false;
   text.textContent = 'Carregando…';
-  const end = Math.max(state.verse, state.verseEnd || 0);
-  const vr = state.verse + (end > state.verse ? '-' + end : '');
-  const ref = book.en + ' ' + state.chapter + (fullChapter ? '' : ':' + vr);
+  const ref = book.en + ' ' + state.chapter + (fullChapter ? '' : ':' + state.verse);
   try {
-    const data2 = await fetchJSON('https://bible-api.com/' + encodeURIComponent(ref) + '?translation=' + encodeURIComponent(ver.apiCode), 15000);
+    const data2 = await fetchJSON('https://bible-api.com' + encodeURIComponent(ref) + '?translation=' + encodeURIComponent(ver.apiCode), 15000);
     const clean = data2.verses
-      ? data2.verses.map((v) => (fullChapter || end > state.verse ? v.verse + '. ' : '') + String(v.text).trim()).join(' ')
+      ? data2.verses.map((v) => (fullChapter ? v.verse + '. ' : '') + String(v.text).trim()).join(' ')
       : String(data2.text || '').trim();
     if (!clean) throw new Error('resposta vazia');
-    renderBibleOutput(book, fullChapter ? String(state.chapter) : state.chapter + ':' + vr, clean, ver.name);
+    renderBibleOutput(book, fullChapter ? String(state.chapter) : state.chapter + ':' + state.verse, clean, ver.name);
   } catch (e) {
     text.textContent = navigator.onLine
       ? 'Não foi possível carregar (' + e.message + ').'
@@ -1518,39 +1741,28 @@ async function readPassage(fullChapter) {
   }
 }
 
-function findBook(raw) {
-  const low = raw.trim().toLowerCase().replace(/\s+/g, ' ');
-  const key = normalizeStr(raw).replace(/\s+/g, ' ');
-  const tests = [
-    (b) => b.name.toLowerCase() === low,
-    (b) => b.abbrev === low.replace(/\s/g, ''),
-    (b) => normalizeStr(b.name) === key,
-    (b) => b.abbrev === key.replace(/\s/g, ''),
-    (b) => normalizeStr(b.name).indexOf(key) === 0
-  ];
-  for (const t of tests) { const i = BIBLE_BOOKS_META.findIndex(t); if (i !== -1) return i; }
-  return -1;
-}
-
 async function searchBible() {
-  const query = $('bibleQuery').value.trim();
+  const input = $('bibleQuery');
+  const query = input.value.trim();
   if (!query) return;
-  const m = query.match(/^([1-3]?\s*[a-zA-ZÀ-ÿ][a-zA-ZÀ-ÿ\s]*?)\s+(\d+)(?:[:.,](\d+)(?:\s*[-–]\s*(\d+))?)?$/);
-  const idx = m ? findBook(m[1]) : -1;
-  if (idx !== -1) {
-    state.bookIdx = idx;
-    state.chapter = clamp(parseInt(m[2], 10), 1, BIBLE_BOOKS_META[idx].chapters);
-    state.verse = m[3] ? parseInt(m[3], 10) : 1;
-    state.verseEnd = m[4] ? parseInt(m[4], 10) : 0;
-    updateNavLabels();
-    readPassage(!m[3]);
-    return;
+  const m = query.match(/^([1-3]?\s*[a-zA-ZÀ-ÿ\s]+?)\s+(\d+)(?::(\d+))?$/);
+  if (m) {
+    const bookKey = normalizeStr(m[1]);
+    const idx = BIBLE_BOOKS_META.findIndex((b) => normalizeStr(b.name) === bookKey || normalizeStr(b.abbrev) === bookKey || normalizeStr(b.name).indexOf(bookKey) === 0);
+    if (idx !== -1) {
+      state.bookIdx = idx;
+      state.chapter = clamp(parseInt(m[2], 10), 1, BIBLE_BOOKS_META[idx].chapters);
+      state.verse = m[3] ? parseInt(m[3], 10) : 1;
+      updateNavLabels();
+      readPassage(!m[3]);
+      return;
+    }
   }
   try {
-    const data = await fetchJSON('https://bible-api.com/' + encodeURIComponent(query) + '?translation=' + encodeURIComponent(currentVersion().apiCode), 15000);
+    const data = await fetchJSON('https://bible-api.com' + encodeURIComponent(query) + '?translation=' + encodeURIComponent(currentVersion().apiCode), 15000);
     const body = String(data.text || '').trim();
     if (!body) throw new Error('não encontrado');
-    renderBibleOutput({ name: data.reference || query, test: '' }, '', body, currentVersion().name);
+    renderBibleOutput({ name: data.reference || query, test: 'NT' }, '', body, currentVersion().name);
   } catch (e) {
     toast('Passagem não encontrada.', 'warn');
   }
@@ -1657,7 +1869,6 @@ function insertPardes() {
   const gemText = gem.hidden ? '' : '\n' + gem.textContent;
   appendToSermon('ESTUDO EXEGÉTICO PaRDeS (' + state.pardesRef + '):\n' + lines.join('\n') + gemText);
 }
-
 /* =====================================================================
    8. FERRAMENTAS DE ESTUDO
    ===================================================================== */
@@ -1674,13 +1885,12 @@ function runConcordance() {
   }
 
   const results = [];
-  const re = new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   if (Array.isArray(source)) {
     outer: for (let b = 0; b < source.length; b++) {
       const chapters = source[b].chapters || [];
       for (let c = 0; c < chapters.length; c++) {
         for (let v = 0; v < chapters[c].length; v++) {
-          if (re.test(normalizeStr(chapters[c][v]))) {
+          if (normalizeStr(chapters[c][v]).indexOf(q) !== -1) {
             results.push({ ref: BIBLE_BOOKS_META[b].name + ' ' + (c + 1) + ':' + (v + 1), text: chapters[c][v] });
             if (results.length >= 60) break outer;
           }
@@ -1891,7 +2101,6 @@ function renderPlanDay() {
   row.appendChild(read); row.appendChild(toggle);
   card.appendChild(row);
 }
-
 function renderTheologySelect() {
   const sel = $('theologySelect');
   if (!sel) return;
@@ -1978,7 +2187,6 @@ function buildGuidedSermon() {
   renderSlides($('sermonContent').value);
   toast('Esboço gerado e dividido em 7 slides.', 'ok');
 }
-
 /* =====================================================================
    9. ESBOÇOS E SLIDES
    ===================================================================== */
@@ -2017,33 +2225,10 @@ function updateWordCount(text) {
   if (info) info.textContent = words + ' palavras • ~' + Math.ceil(words / 130) + ' min';
 }
 
-function splitLong(b, max) {
-  max = max || 320;
-  if (b.length <= max) return [b];
-  const rm = b.match(/\s*(\([^()]*\d[^()]*\))\s*$/);
-  const ref = rm ? ' ' + rm[1] : '';
-  const parts = (rm ? b.slice(0, rm.index) : b).match(/[^.!?;\n]+[.!?;]*\s*/g) || [b];
-  const out = [];
-  let cur = '';
-  parts.forEach((p) => {
-    while (p.length > max) {
-      const cut = p.lastIndexOf(' ', max);
-      if (cur.trim()) out.push(cur);
-      cur = '';
-      out.push(p.slice(0, cut > 0 ? cut : max));
-      p = p.slice(cut > 0 ? cut : max).trimStart();
-    }
-    if (cur && (cur + p).length > max) { out.push(cur); cur = ''; }
-    cur += p;
-  });
-  if (cur.trim()) out.push(cur);
-  return out.map((x) => x.trim() + ref);
-}
-
 function renderSlides(text) {
   const container = $('slidesContainer');
   updateWordCount(text);
-  const blocks = [].concat(...text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => splitLong(b)));
+  const blocks = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
   state.slides = blocks;
   if (state.liveIndex >= blocks.length) state.liveIndex = -1;
   const count = $('slideCount');
@@ -2161,7 +2346,7 @@ function exportBackup() {
   flushSave();
   try {
     const a = document.createElement('a');
-    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ app: APP_VERSION, exportedAt: new Date().toISOString(), sermons: state.sermons, extras: EXTRA_KEYS.reduce((o, k) => { o[k] = readJSON(k); return o; }, {}) }, null, 2));
+    a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify({ app: APP_VERSION, exportedAt: new Date().toISOString(), sermons: state.sermons }, null, 2));
     a.download = 'backup-sermoes-' + today() + '.json';
     a.click();
     toast('Backup exportado.', 'ok');
@@ -2180,7 +2365,6 @@ async function importBackup(file) {
       .filter((s) => s && typeof s.content === 'string')
       .map((s, i) => ({ id: s.id || 'b' + Date.now() + i, title: s.title || 'Sem título', date: s.date || today(), content: s.content }));
     if (!state.sermons.length) throw new Error('itens inválidos');
-    if (parsed.extras && typeof parsed.extras === 'object') EXTRA_KEYS.forEach((k) => { const v = parsed.extras[k]; if (v && typeof v === 'object' && !Array.isArray(v)) writeJSON(k, v); });
     await SermonStore.replaceAll(state.sermons);
     selectSermon(state.sermons[0].id);
     toast('Backup importado.', 'ok');
@@ -2188,7 +2372,6 @@ async function importBackup(file) {
     toast('Backup inválido: ' + e.message, 'err');
   }
 }
-
 /* =====================================================================
    10. TABS, NAVEGAÇÃO, FONTE, PÚLPITO
    ===================================================================== */
@@ -2255,7 +2438,6 @@ function paintTimer() {
   const txt = (timer.remaining < 0 ? '-' : '') + String(Math.floor(abs / 60)).padStart(2, '0') + ':' + String(abs % 60).padStart(2, '0');
   el.textContent = txt;
   el.className = 'timer-display' + (timer.remaining <= 0 ? ' danger' : timer.remaining <= 300 ? ' warning' : '') + (timer.ringing ? ' ringing' : '');
-  sendStage();
   if (edge) edge.className = timer.remaining <= 0 ? 'glow-danger' : timer.remaining <= 300 ? 'glow-warning' : '';
 }
 
@@ -2300,27 +2482,17 @@ function testGlow() {
    12. MEDITAÇÃO DIÁRIA
    ===================================================================== */
 let dailyVerse = '';
-async function notify(title) {
-  const o = { body: dailyVerse, icon: './icon-192.png' };
-  try { new Notification(title, o); }
-  catch (e) { const reg = navigator.serviceWorker && await navigator.serviceWorker.ready; if (reg) reg.showNotification(title, o); }
-}
-
 function initDaily() {
   const idx = Math.floor(Date.now() / 86400000) % DAILY_VERSES.length;
   dailyVerse = DAILY_VERSES[idx];
   $('dailyVerseDisplay').textContent = '✨ Meditação do dia: ' + dailyVerse;
-  if (!isProjectionMode && !isStageMode && 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem('ide_last_notified') !== today()) {
-    try { localStorage.setItem('ide_last_notified', today()); } catch (e) {}
-    notify('📖 Meditação diária');
-  }
 }
 
 async function enableNotifications() {
   if (!('Notification' in window)) { toast('Navegador sem suporte a notificações.', 'warn'); return; }
   try {
     const p = await Notification.requestPermission();
-    if (p === 'granted') { await notify('📖 IDE Púlpito'); toast('Notificações ativadas.', 'ok'); }
+    if (p === 'granted') { new Notification('📖 IDE Púlpito', { body: dailyVerse, icon: './icon-192.png' }); toast('Notificações ativadas.', 'ok'); }
     else toast('Permissão negada.', 'warn');
   } catch (e) { toast('Não foi possível notificar.', 'err'); }
 }
@@ -2331,7 +2503,7 @@ function createReminder() {
   const m = time.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
   if (!m) { toast('Horário inválido.', 'err'); return; }
   const start = today().replace(/-/g, '') + 'T' + m[1].padStart(2, '0') + m[2] + '00';
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//IDE Open Source//PT', 'BEGIN:VEVENT', 'UID:meditacao@ide-open-source', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + start, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', 'SUMMARY:Meditação diária (IDE)', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Meditação diária', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'DTSTART:' + start, 'DURATION:PT10M', 'RRULE:FREQ=DAILY', 'SUMMARY:Meditação diária (IDE)', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
   a.download = 'meditacao-diaria.ics';
@@ -2340,7 +2512,7 @@ function createReminder() {
 }
 
 /* =====================================================================
-   13. PWA
+   13. PWA & P2P
    ===================================================================== */
 let deferredPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -2357,16 +2529,9 @@ async function installApp() {
   $('btnInstallApp').hidden = true;
 }
 
-/* =====================================================================
-   14. P2P
-   ===================================================================== */
 let peer = null, remoteConn = null;
-
 function initPeer() {
-  if (typeof Peer === 'undefined') {
-    $('peerStatusText').textContent = 'Biblioteca P2P não carregada';
-    return;
-  }
+  if (typeof Peer === 'undefined') { $('peerStatusText').textContent = 'Biblioteca P2P não carregada'; return; }
   try { peer = new Peer('IDE-' + Math.random().toString(36).slice(2, 8).toUpperCase()); }
   catch (e) { $('peerStatusText').textContent = 'P2P indisponível'; return; }
 
@@ -2378,49 +2543,34 @@ function initPeer() {
     if (qrBox && typeof QRCode !== 'undefined') {
       qrBox.innerHTML = '';
       new QRCode(qrBox, { text: location.origin + location.pathname + '?connect=' + id, width: 152, height: 152, correctLevel: QRCode.CorrectLevel.M });
-    } else if (qrBox) {
-      qrBox.textContent = id;
-    }
+    } else if (qrBox) { qrBox.textContent = id; }
     const alvo = new URLSearchParams(location.search).get('connect');
     if (alvo && /^IDE-[A-Z0-9]{6}$/.test(alvo)) { $('remotePeerInput').value = alvo; connectPeer(); }
   });
 
-  peer.on('error', (err) => {
-    if (err.type === 'unavailable-id' && !initPeer.retried) { initPeer.retried = true; peer.destroy(); initPeer(); return; }
-    $('peerStatusText').textContent = 'P2P: ' + err.type;
-    $('peerStatusDot').classList.remove('online');
-  });
-
+  peer.on('error', (err) => { $('peerStatusText').textContent = 'P2P: ' + err.type; $('peerStatusDot').classList.remove('online'); });
   peer.on('connection', (conn) => {
+    remoteConn = conn;
     conn.on('open', () => {
-      if (!confirm('Um aparelho quer controlar o telão. Permitir?')) { conn.close(); return; }
-      conn.approved = true;
-      remoteConn = conn;
-      $('peerStatusText').textContent = 'Aparelho conectado';
+      $('peerStatusText').textContent = 'PC conectado';
       conn.send({ type: 'THEME', theme: state.theme });
       if (state.currentText) conn.send({ type: 'TEXT', text: state.currentText });
     });
-    conn.on('data', (d) => {
-      if (!conn.approved || !d) return;
-      if (d.type === 'TEXT' && typeof d.text === 'string' && d.text.length < 6000) sendToProjection(d.text);
-      else if (d.type === 'THEME' && THEMES.indexOf(d.theme) !== -1) { applyTheme(d.theme); sendMsg({ type: 'THEME', theme: d.theme }); }
-    });
+    conn.on('data', (d) => { if (d && d.type === 'TEXT') sendToProjection(d.text); });
   });
 }
 
 function connectPeer() {
   const id = $('remotePeerInput').value.trim().toUpperCase();
   if (!id) { toast('Informe o código.', 'warn'); return; }
-  if (!peer || !peer.open) { toast('Rede P2P ainda iniciando.', 'warn'); return; }
-  $('peerStatusText').textContent = 'Aguardando aprovação no computador…';
+  if (!peer) { toast('P2P não inicializado.', 'err'); return; }
   remoteConn = peer.connect(id);
-  remoteConn.on('open', () => { $('peerStatusText').textContent = 'Conectado a ' + id; toast('Conectado.', 'ok'); });
-  remoteConn.on('close', () => { $('peerStatusText').textContent = 'Desconectado'; });
+  remoteConn.on('open', () => { $('peerStatusText').textContent = 'Mensagens espelhadas para ' + id; toast('Conectado.', 'ok'); });
   remoteConn.on('error', () => toast('Falha na conexão P2P.', 'err'));
 }
 
 /* =====================================================================
-   15. LAZY INIT DAS ABAS PESADAS
+   14. LAZY INIT & DELEGAÇÃO DE EVENTOS (INCLUINDO PROJETO SHEMA)
    ===================================================================== */
 const lazyDone = {};
 function initLazy(name) {
@@ -2433,9 +2583,6 @@ function initLazy(name) {
   else if (name === 'plan') initPlan();
 }
 
-/* =====================================================================
-   16. DELEGAÇÃO DE EVENTOS
-   ===================================================================== */
 const ACTIONS = {
   'install-app': installApp,
   'pulpit': togglePulpit,
@@ -2473,7 +2620,7 @@ const ACTIONS = {
   'pardes-autofill': autofillPardes,
   'pardes-insert': insertPardes,
   'compare': compareVersions,
-  'hebrew': showHebrewLayer,
+  'parchment': toggleParchmentTheme,
   'hl': (el) => setHighlight(el.dataset.color),
   'concordance': runConcordance,
   'insert-character': insertCharacter,
@@ -2482,8 +2629,11 @@ const ACTIONS = {
   'build-sermon': buildGuidedSermon,
   'plan-today': goToday,
   'connect-pc': connectPeer,
-  'parchment': toggleParchment,
-  'stage-open': openStageWindow
+  'shema-play-all': () => speakHebrew(shemaState.currentHebrewVerse, 0.92),
+  'shema-play-slow': () => speakHebrew(shemaState.currentHebrewVerse, 0.62),
+  'shema-lesson-prev': () => stepShemaLesson(-1),
+  'shema-lesson-next': () => stepShemaLesson(1),
+  'shema-insert-study': insertShemaStudy
 };
 
 document.addEventListener('click', (e) => {
@@ -2497,16 +2647,19 @@ document.addEventListener('click', (e) => {
   if (word) showStrongDetail(word.dataset.code, word);
 });
 
-/* Inputs e seleções */
+const debounceRenderList = debounce(() => {
+  if (!state.sermons.some((s) => s.id === state.currentId)) return;
+  const s = state.sermons.find((x) => x.id === state.currentId);
+  const item = qsa('.sermon-item')[state.sermons.indexOf(s)];
+  if (item) { const t = item.querySelector('.sermon-item-title'); if (t) t.textContent = s.title || 'Sem título'; }
+  else renderSermonList();
+}, 400);
+
 function bindInputs() {
   $('sermonSearch').addEventListener('input', debounce(renderSermonList, 180));
   $('sermonTitle').addEventListener('input', () => { saveSoon(); refreshSlides.flush(); debounceRenderList(); });
   $('sermonDate').addEventListener('input', saveSoon);
-  $('sermonContent').addEventListener('input', () => {
-    updateWordCount($('sermonContent').value);
-    saveSoon();
-    refreshSlides();
-  });
+  $('sermonContent').addEventListener('input', () => { updateWordCount($('sermonContent').value); saveSoon(); refreshSlides(); });
   $('sermonContent').addEventListener('blur', flushSave);
 
   $('bibleQuery').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); searchBible(); } });
@@ -2514,15 +2667,8 @@ function bindInputs() {
   $('hebrewInput').addEventListener('input', updateCustomGematria);
 
   ['P', 'R', 'D', 'S'].forEach((k) => $('pardes' + k).addEventListener('input', savePardes));
-
   document.addEventListener('input', (e) => { if (e.target && e.target.id === 'verseNoteInput') saveNote(); });
-
-  $('projectionThemeSelect').addEventListener('change', (e) => {
-    applyTheme(e.target.value);
-    sendMsg({ type: 'THEME', theme: state.theme });
-    if (remoteConn && remoteConn.open) { try { remoteConn.send({ type: 'THEME', theme: state.theme }); } catch (err) {} }
-  });
-  $('projectionLayoutSelect').addEventListener('change', (e) => setLayout(e.target.value));
+  $('projectionThemeSelect').addEventListener('change', (e) => { applyTheme(e.target.value); sendMsg({ type: 'THEME', theme: state.theme }); });
 
   $('fileImportBackup').addEventListener('change', (e) => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; });
   $('fileImportBible').addEventListener('change', (e) => { if (e.target.files[0]) importBible(e.target.files[0]); e.target.value = ''; });
@@ -2536,7 +2682,6 @@ function bindInputs() {
   $('illustrationSearch').addEventListener('input', debounce(renderIllustrationSelect, 180));
   $('illustrationSelect').addEventListener('change', renderIllustrationCard);
   $('planDaySelect').addEventListener('change', renderPlanDay);
-
   $('timerMinutes').addEventListener('change', () => { if (!timer.interval) resetTimer(); });
 
   document.addEventListener('toggle', (e) => {
@@ -2544,35 +2689,22 @@ function bindInputs() {
     if (d && d.matches && d.matches('details[data-lazy]') && d.open) initLazy(d.dataset.lazy);
   }, true);
 }
-
-const debounceRenderList = debounce(() => {
-  if (!state.sermons.some((s) => s.id === state.currentId)) return;
-  const s = state.sermons.find((x) => x.id === state.currentId);
-  const item = qsa('.sermon-item')[state.sermons.indexOf(s)];
-  if (item) { const t = item.querySelector('.sermon-item-title'); if (t) t.textContent = s.title || 'Sem título'; }
-  else renderSermonList();
-}, 400);
-
-/* Teclado */
 document.addEventListener('keydown', (e) => {
-  const el = document.activeElement, tag = el && el.tagName;
-  const typing = (tag === 'TEXTAREA' && !el.readOnly) || tag === 'INPUT' || tag === 'SELECT';
-  if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    const remote = isProjectionMode || isStageMode;
-    const d = (e.key === 'ArrowRight' || e.key === 'PageDown') ? 1 : (e.key === 'ArrowLeft' || e.key === 'PageUp') ? -1 : 0;
-    if (d) { e.preventDefault(); if (remote) sendMsg({ type: 'NAV', d: d }); else stepSlide(d); }
-    else if (e.key === 'b' || e.key === 'B' || e.key === '.') { if (remote) sendMsg({ type: 'BLANK' }); else clearProjection(); }
+  const tag = document.activeElement && document.activeElement.tagName;
+  const typing = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT';
+  if (!typing && !isProjectionMode) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stepSlide(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepSlide(-1); }
   }
   if (e.key === 'Escape') closePicker();
 });
 
-/* Ciclo de vida */
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { flushSave(); savePardes.flush(); }
+  if (document.hidden) { flushSave(); savePardes.flush(); pauseTimer(); }
   else {
-    if (timer.interval) tick();
+    if (timer.interval === null && timer.remaining > 0 && timer.endAt) startTimer();
     if (document.body.classList.contains('pulpit-clean-mode')) acquireWakeLock();
-    document.title = 'IDE Open Source v8 — Estúdio de Púlpito & Projeção';
+    document.title = 'IDE Open Source v7 — Estúdio de Púlpito, Shema & Projeção';
   }
 });
 
@@ -2581,35 +2713,28 @@ window.addEventListener('online', () => { updateNetIndicator(); toast('Conexão 
 window.addEventListener('offline', () => { updateNetIndicator(); toast('Sem conexão — modo offline.', 'warn'); });
 
 /* =====================================================================
-   17. PROJEÇÃO (modo secundário)
+   15. PROJEÇÃO & INICIALIZAÇÃO
    ===================================================================== */
 function bootProjection() {
-  document.body.classList.add('projection-mode');
   applyProjectionTheme(state.theme);
-  document.body.classList.toggle('proj-lower', state.layout === 'lower');
   renderProjected('');
   $('projectionScreen').addEventListener('click', () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     else document.exitFullscreen().catch(() => {});
   });
-  if (channel) channel.onmessage = (e) => onProjMsg(e.data);
+  if (channel) channel.onmessage = (e) => {
+    const d = e.data || {};
+    if (d.type === 'TEXT') renderProjected(d.text);
+    else if (d.type === 'THEME') applyProjectionTheme(d.theme);
+  };
   window.addEventListener('storage', (e) => {
     if (e.key !== 'ide_projection_msg' || !e.newValue) return;
-    try { onProjMsg(JSON.parse(e.newValue)); } catch (err) {}
+    try { const d = JSON.parse(e.newValue); if (d.type === 'TEXT') renderProjected(d.text); if (d.type === 'THEME') applyProjectionTheme(d.theme); } catch (err) {}
   });
-  window.addEventListener('resize', fitText);
   sendMsg({ type: 'HELLO' });
+  if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
 }
 
-function bootStage() {
-  document.body.classList.add('stage-mode');
-  if (channel) channel.onmessage = (e) => onProjMsg(e.data);
-  sendMsg({ type: 'HELLO' });
-}
-
-/* =====================================================================
-   18. INICIALIZAÇÃO
-   ===================================================================== */
 async function seedSermons() {
   let list = await SermonStore.all();
   if (!list.length) {
@@ -2640,33 +2765,21 @@ async function bootApp() {
   safeInit(bindInputs, 'inputs');
 
   if (isProjectionMode) { bootProjection(); hideSplash(); return; }
-  if (isStageMode) { bootStage(); hideSplash(); return; }
-  $('projectionLayoutSelect').value = state.layout;
 
   if (channel) channel.onmessage = (e) => {
     const d = e.data || {};
     if (d.type === 'NAV') stepSlide(d.d);
-    else if (d.type === 'BLANK') clearProjection();
-    else if (d.type === 'HELLO') {
-      sendMsg({ type: 'THEME', theme: state.theme });
-      sendMsg({ type: 'LAYOUT', layout: state.layout });
-      if (state.currentText) sendMsg({ type: 'TEXT', text: state.currentText });
-      sendStage();
-    }
+    if (d.type === 'HELLO') { sendMsg({ type: 'THEME', theme: state.theme }); if (state.currentText) sendMsg({ type: 'TEXT', text: state.currentText }); }
   };
 
   await seedSermons();
   selectSermon(state.sermons[0].id);
-
-  applyParchment();
   safeInit(loadOfflineBibles, 'biblia');
-  safeInit(() => { $('concordanceResults'); }, 'concordancia');
 
-  (window.__libs || Promise.resolve()).then(() => idle(() => safeInit(initPeer, 'p2p')));
+  idle(() => safeInit(initPeer, 'p2p'));
   idle(() => safeInit(renderTheologySelect, 'teologia'));
-  idle(() => safeInit(renderIllustrationsEarly, 'ilustracoes'));
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => reg.update.apply(reg).catch(() => {}))
       .catch(() => {});
@@ -2675,9 +2788,6 @@ async function bootApp() {
   setTimeout(hideSplash, 550);
 }
 
-function renderIllustrationsEarly() { /* pré-aquece selects leves */ }
-
-/* Arranque */
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { bootApp().catch((e) => { console.error(e); hideSplash(); }); });
 else bootApp().catch((e) => { console.error(e); hideSplash(); });
 })();
